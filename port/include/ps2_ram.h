@@ -7,7 +7,11 @@
 
 #define DPL_PS2_END_OF_BSS 0x4d471cu                // _end
 #define DPL_PS2_STACK_SIZE 0x10000u                 // _stack_size
+#ifdef DPL_PC_BUILD   // the standalone PC build: PC objects are bigger (8-byte pointers), so the heap is 512 MB
+#define DPL_PS2_STACK_START (DPL_PS2_END_OF_BSS + 0x20000000u)
+#else
 #define DPL_PS2_STACK_START (0x2000000u - DPL_PS2_STACK_SIZE)
+#endif
 #define DPL_PS2_HEAP_RAM_SIZE (DPL_PS2_STACK_START - DPL_PS2_END_OF_BSS)
 
 alignas(16) inline unsigned char g_ps2_heap_ram[(DPL_PS2_END_OF_BSS & 0xfu) + DPL_PS2_HEAP_RAM_SIZE];

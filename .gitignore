@@ -9,3 +9,5 @@
 *.o
 *.pyc
 __pycache__/
+/pc/build/
+/pc/gen/

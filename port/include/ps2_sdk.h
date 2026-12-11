@@ -7,8 +7,36 @@
 // exactly the original arguments, in the original order.
 #pragma once
 #include <cstdint>
+#include <type_traits>
 
-#ifndef DPL_SDK_BACKEND
+#if defined(DPL_PC_BUILD)
+// Standalone PC build: every entry point forwards to `pcsdk_<name>(argc, args)` (pc/platform/sdk.cpp), with each
+// argument widened to 64 bits (pointers as addresses) and the result converted back.
+namespace dpl_pcsdk {
+template <class T> inline int64_t arg(T &&x) {
+	using U = std::remove_cv_t<std::remove_reference_t<T>>;
+	if constexpr (std::is_pointer_v<U> || std::is_array_v<U>) return (int64_t)(intptr_t)(x);
+	else if constexpr (std::is_null_pointer_v<U>) return 0;
+	else return (int64_t)(x);
+}
+template <class R> inline R ret(int64_t v) {
+	if constexpr (std::is_pointer_v<R>) return (R)(intptr_t)v;
+	else return (R)v;
+}
+}  // namespace dpl_pcsdk
+#define DPL_SDK_FN(ret_t, name) \
+	extern "C" int64_t pcsdk_##name(int argc, const int64_t *argv); \
+	template <class... A> inline ret_t name(A &&...x) { \
+		const int64_t a[] = {0, dpl_pcsdk::arg(x)...}; \
+		return dpl_pcsdk::ret<ret_t>(pcsdk_##name((int)sizeof...(A), a + 1)); \
+	}
+#define DPL_SDK_VOID(name) \
+	extern "C" int64_t pcsdk_##name(int argc, const int64_t *argv); \
+	template <class... A> inline void name(A &&...x) { \
+		const int64_t a[] = {0, dpl_pcsdk::arg(x)...}; \
+		pcsdk_##name((int)sizeof...(A), a + 1); \
+	}
+#elif !defined(DPL_SDK_BACKEND)
 #define DPL_SDK_FN(ret, name) \
 	template <class... A> inline ret name(A &&...) { return static_cast<ret>(0); }
 #define DPL_SDK_VOID(name) \

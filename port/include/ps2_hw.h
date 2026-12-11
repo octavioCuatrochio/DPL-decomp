@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <cstring>
 
-#ifndef DPL_HW_BACKEND
+#if !defined(DPL_HW_BACKEND) && !defined(DPL_PC_BUILD)   // the standalone PC build: pc/platform/hw.cpp
 inline uint8_t *dpl_hw_mem(uint32_t addr, unsigned n) {
 	static uint8_t io[0x10000];     // EE I/O page
 	static uint8_t gs[0x2000];      // GS privileged registers
