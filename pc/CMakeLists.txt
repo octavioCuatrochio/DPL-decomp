@@ -33,6 +33,10 @@ add_custom_command(OUTPUT ${GEN}/stl_instances.cpp
   COMMAND Python3::Interpreter ${ROOT}/pc/tools/gen_stl_instances.py
   DEPENDS ${ROOT}/pc/tools/gen_stl_instances.py ${ROOT}/port/include/dpl.h)
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3)
+pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)
+
 add_executable(dpl_pc
   ${GAME_SRCS}
   ${ROOT}/pc/gen/tables_pc.cpp
@@ -41,9 +45,16 @@ add_executable(dpl_pc
   ${ROOT}/pc/gen/stl_instances.cpp
   ${ROOT}/pc/rt/pc_rt.cpp
   ${ROOT}/pc/rt/pc_alloc.cpp
+  ${ROOT}/pc/rt/pc_arena.cpp
+  ${ROOT}/pc/render/gl_device.cpp
+  ${ROOT}/pc/render/gl_hooks.cpp
+  ${ROOT}/pc/render/gs_memory.cpp
+  ${ROOT}/pc/render/ps2_texture.cpp
   ${ROOT}/pc/platform/sdk.cpp
   ${ROOT}/pc/platform/sdk_dpl.cpp
-  ${ROOT}/pc/platform/hw.cpp)
+  ${ROOT}/pc/platform/hw.cpp
+  ${ROOT}/pc/platform/input.cpp
+  ${ROOT}/pc/platform/iop_servers.cpp)
 
 set_target_properties(dpl_pc PROPERTIES CXX_STANDARD 20 CXX_EXTENSIONS ON)
 target_include_directories(dpl_pc PRIVATE ${ROOT}/pc/include ${ROOT}/port/include ${ROOT}/port/test)
@@ -55,4 +66,9 @@ target_compile_definitions(dpl_pc PRIVATE DPL_PC_BUILD=1 main=dpl_ps2_main)
 # pc_glue.o emits strong copies of vtables whose key function it defines weakly; the ported file comes first on
 # the link line and its (identical) copy wins.
 target_link_options(dpl_pc PRIVATE -rdynamic -no-pie -Wl,--allow-multiple-definition
-  -Wl,--wrap=malloc,--wrap=free,--wrap=realloc,--wrap=memalign,--wrap=calloc)
+  -Wl,--wrap=malloc,--wrap=free,--wrap=realloc,--wrap=memalign,--wrap=calloc
+  # renderer hooks (pc/render/gl_hooks.cpp)
+  -Wl,--wrap=_ZN11DisplayList12startDrawingEv
+  -Wl,--wrap=_ZN12SpritePacket4initEP9SubstanceP15SSpriteInstanceP11PS2Viewportb
+  -Wl,--wrap=_ZN22UntexturedSpritePacket4initEP9SubstanceP15SSpriteInstanceP11PS2Viewport)
+target_link_libraries(dpl_pc PRIVATE PkgConfig::SDL3 PkgConfig::EPOXY)

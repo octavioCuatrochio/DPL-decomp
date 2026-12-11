@@ -17,6 +17,8 @@
 #include <cstring>
 #include <ctime>
 #include <dirent.h>
+#include <iterator>
+#include <map>
 #include <fcntl.h>
 #include <mutex>
 #include <string>
@@ -136,7 +138,6 @@ bool disc_read(uint32_t lsn, uint32_t sectors, void *buf) {
 
 // ---- IOP memory: 2 MB, addressed by offset (sceSifAllocIopHeap results, sceCdReadIOPm targets) ------------
 unsigned char g_iop_ram[2 * 1024 * 1024];
-uint32_t g_iop_heap_top = 0x100000;   // the lower MB holds the "modules"
 
 // ---- sifdev files ----------------------------------------------------------------------------------------
 std::string host_path(const char *ps2name) {
@@ -159,10 +160,32 @@ std::string host_path(const char *ps2name) {
 
 // ---- EE kernel -----------------------------------------------------------------------------------------
 QUIET(FlushCache, 0)
-QUIET(AddIntcHandler, 1)
-QUIET(RemoveIntcHandler, 0)
-QUIET(EnableIntc, 1)
-QUIET(DisableIntc, 1)
+// INTC handlers: kept here, raised by the PC frame pump (pc_raise_intc: vsync from real time, see pc/render).
+namespace {
+struct IntcHandler { int cause; int (*fn)(int); bool live; };
+std::vector<IntcHandler> &intc_handlers() { static std::vector<IntcHandler> v; return v; }
+uint32_t g_intc_enabled = 0;
+}  // namespace
+SDK(AddIntcHandler) {
+	auto &v = intc_handlers();
+	v.push_back({(int)argv[0], P<int(int)>(argv[1]), true});
+	(void)argc;
+	return (int64_t)v.size();   // handler id (> 0)
+}
+SDK(RemoveIntcHandler) {
+	auto &v = intc_handlers();
+	int64_t id = argc > 1 ? argv[1] : 0;
+	if (id > 0 && (size_t)id <= v.size()) v[id - 1].live = false;
+	return 0;
+}
+SDK(EnableIntc) { (void)argc; g_intc_enabled |= 1u << (argv[0] & 31); return 1; }
+SDK(DisableIntc) { (void)argc; g_intc_enabled &= ~(1u << (argv[0] & 31)); return 1; }
+extern "C" void pc_raise_intc(int cause) {
+	if (!(g_intc_enabled & (1u << (cause & 31)))) return;
+	auto &v = intc_handlers();
+	for (size_t i = 0; i < v.size(); i++)
+		if (v[i].live && v[i].cause == cause) v[i].fn(cause);
+}
 QUIET(DIntr, 1)
 QUIET(EIntr, 1)
 QUIET(CreateSema, 1)
@@ -243,6 +266,8 @@ QUIET(sceFsReset, 0)
 // ---- SIF / IOP -------------------------------------------------------------------------------------------
 QUIET(sceSifInitRpc, 0)
 QUIET(sceSifSyncIop, 1)
+extern "C" unsigned char *pc_iop_ram() { return g_iop_ram; }
+
 QUIET(sceSifRebootIop, 1)
 QUIET(sceSifInitIopHeap, 0)
 SDK(sceSifLoadModule) {
@@ -250,32 +275,75 @@ SDK(sceSifLoadModule) {
 	return 1;   // module id > 0
 }
 QUIET(sceSifLoadModuleBuffer, 1)
-SDK(sceSifAllocIopHeap) {
-	uint32_t size = ((uint32_t)argv[0] + 63) & ~63u;
-	if (g_iop_heap_top + size > sizeof g_iop_ram) return 0;
-	uint32_t at = g_iop_heap_top;
-	g_iop_heap_top += size;
-	return at;   // an IOP address (an offset into g_iop_ram), as on the console
+// IOP heap: first fit over [1 MB, 2 MB) (the lower MB stands for the resident modules), freed blocks coalesce.
+namespace {
+std::map<uint32_t, uint32_t> &iop_free() {     // start -> size
+	static std::map<uint32_t, uint32_t> m = {{0x100000u, (uint32_t)sizeof(g_iop_ram) - 0x100000u}};
+	return m;
 }
-QUIET(sceSifFreeIopHeap, 0)
-SDK(sceSifSetDma) {             // sceSifDmaData {data (EE), addr (IOP), size, mode}: copy now
+std::map<uint32_t, uint32_t> g_iop_used;
+}  // namespace
+SDK(sceSifAllocIopHeap) {
+	(void)argc;
+	uint32_t size = ((uint32_t)argv[0] + 63) & ~63u;
+	if (size == 0) size = 64;
+	auto &fr = iop_free();
+	for (auto it = fr.begin(); it != fr.end(); ++it) {
+		if (it->second < size) continue;
+		uint32_t at = it->first, left = it->second - size;
+		fr.erase(it);
+		if (left) fr[at + size] = left;
+		g_iop_used[at] = size;
+		return at;   // an IOP address (an offset into g_iop_ram), as on the console
+	}
+	fprintf(stderr, "dpl_pc: IOP heap exhausted (%u bytes)\n", size);
+	return 0;
+}
+SDK(sceSifFreeIopHeap) {
+	(void)argc;
+	auto u = g_iop_used.find((uint32_t)argv[0]);
+	if (u == g_iop_used.end()) return -1;
+	uint32_t at = u->first, size = u->second;
+	g_iop_used.erase(u);
+	auto &fr = iop_free();
+	auto next = fr.lower_bound(at);
+	if (next != fr.end() && at + size == next->first) { size += next->second; next = fr.erase(next); }
+	if (next != fr.begin()) {
+		auto prev = std::prev(next);
+		if (prev->first + prev->second == at) { prev->second += size; return 0; }
+	}
+	fr[at] = size;
+	return 0;
+}
+SDK(sceSifSetDma) {             // sceSifDmaData {data (EE), addr (IOP), size, mode} x count: copied at once
 	struct DmaData { uint32_t data, addr, size, mode; };
 	const DmaData *d = P<const DmaData>(argv[0]);
-	(void)d;
-	log_once("sceSifSetDma");
+	int n = argc > 1 ? (int)argv[1] : 1;
+	for (int i = 0; d && i < n; i++) {
+		if ((uint64_t)(d[i].addr & 0x1fffff) + d[i].size > sizeof g_iop_ram) continue;
+		memcpy(g_iop_ram + (d[i].addr & 0x1fffff), (const void *)(uintptr_t)d[i].data, d[i].size);
+	}
 	return 1;   // a non-zero transfer id
 }
 QUIET(sceSifDmaStat, -1)        // < 0: the transfer has finished
-SDK(sceSifBindRpc) {            // the client is bound once its `serve` is set
-	log_once("sceSifBindRpc");
-	if (argv[0]) pc_sdk_bind_client(P<void>(argv[0]));
+// RPC: the IOP servers the game binds are emulated in pc/platform/iop_servers.cpp, by request id. A call runs to
+// completion at once (the reply in `recv`), then the end function runs, as the SIF callback did.
+namespace { std::map<const void *, uint32_t> g_rpc_clients; }   // client data -> request id
+extern "C" int pc_iop_rpc(uint32_t server, uint32_t fno, const void *send, int ssize, void *recv, int rsize);
+SDK(sceSifBindRpc) {
+	(void)argc;
+	if (!argv[0]) return -1;
+	g_rpc_clients[P<void>(argv[0])] = (uint32_t)argv[1];
+	pc_sdk_bind_client(P<void>(argv[0]));
 	return 0;
 }
-SDK(sceSifCallRpc) {            // no IOP server yet: the call completes, the reply is all zeros
+SDK(sceSifCallRpc) {   // (client, fno, mode, send, ssize, recv, rsize, endfunc, endpara)
+	auto it = g_rpc_clients.find(P<void>(argv[0]));
+	uint32_t server = it == g_rpc_clients.end() ? 0 : it->second;
 	void *recv = argc > 5 ? P<void>(argv[5]) : nullptr;
 	int rsize = argc > 6 ? (int)argv[6] : 0;
-	if (recv && rsize > 0) memset(recv, 0, (size_t)rsize);
-	log_once("sceSifCallRpc");
+	pc_iop_rpc(server, (uint32_t)argv[1], argc > 3 ? P<const void>(argv[3]) : nullptr, argc > 4 ? (int)argv[4] : 0, recv, rsize);
+	if (argc > 7 && argv[7]) P<void(void *)>(argv[7])(argc > 8 ? P<void>(argv[8]) : nullptr);
 	return 0;
 }
 QUIET(sceSifCheckStatRpc, 0)    // 0: not busy
@@ -303,14 +371,41 @@ STUB(sceMcGetInfo, -1)
 STUB(sceMcGetEntSpace, -1)
 
 // ---- pads: P4 (SDL) -----------------------------------------------------------------------------------------
-STUB(scePad2Init, 1)
-STUB(scePad2End, 1)
-STUB(scePad2CreateSocket, 0)
-STUB(scePad2DeleteSocket, 1)
-STUB(scePad2Read, 0)
-STUB(scePad2GetState, 0)
-STUB(scePad2GetButtonProfile, 0)
-STUB(scePad2GetButtonInfo, 0)
+// ---- libpad2: pads from pc/platform/input.cpp (keyboard, SDL gamepads, scripted presses) ---------------------
+// A socket is 1 + its port (scePad2SocketParam: int option, port, slot, number; char name[16]). Read data = one byte per button
+// index (input.cpp), so scePad2GetButtonInfo(socket, data, index) = data[index].
+extern "C" bool pc_input_read(int port, uint8_t out[32]);
+QUIET(scePad2Init, 1)
+QUIET(scePad2End, 1)
+SDK(scePad2CreateSocket) {
+	(void)argc;
+	const int32_t *param = P<const int32_t>(argv[0]);
+	return param ? 1 + (param[1] & 1) : 1;
+}
+QUIET(scePad2DeleteSocket, 1)
+SDK(scePad2GetState) {       // 1: stable (connected and ready), 0: disconnected
+	(void)argc;
+	uint8_t data[32];
+	return pc_input_read((int)argv[0] - 1, data) ? 1 : 0;
+}
+SDK(scePad2GetButtonProfile) {   // every DualShock 2 button: 4 bytes of profile bits
+	(void)argc;
+	uint8_t *profile = P<uint8_t>(argv[1]);
+	if (profile) memset(profile, 0xff, 4);
+	return 4;
+}
+SDK(scePad2Read) {
+	(void)argc;
+	uint8_t *data = P<uint8_t>(argv[1]);
+	if (!data) return 0;
+	return pc_input_read((int)argv[0] - 1, data) ? 32 : 0;
+}
+SDK(scePad2GetButtonInfo) {
+	(void)argc;
+	const uint8_t *data = P<const uint8_t>(argv[1]);
+	int index = (int)argv[2];
+	return data && index >= 0 && index < 32 ? data[index] : 0;
+}
 STUB(sceVibGetProfile, 0)
 STUB(sceVibSetActParam, 0)
 STUB(sceDbcInit, 1)

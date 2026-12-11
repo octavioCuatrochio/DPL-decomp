@@ -278,10 +278,11 @@ unsigned int PS2ModelContainerData::getNumSubModels() {
 struct Model *PS2ModelContainerData::getModel(PI_MODEL_HANDLE modelID) {
 	// locals in the PS2 build (incl. inlined callees):
 	// uint16 modelIndex;
-  if ((modelID.handle_m & 0xffff) < this->numModels_m) {
-    return *(Model **)(this[1].ident_m + (modelID.handle_m & 0xffff) * 4);
-  }
-  return nullptr;
+	unsigned int modelIndex = modelID.handle_m & 0xffff;
+	if (modelIndex < this->numModels_m) {
+		return dpl_ptr32<Model>(this->_anon32.models_m[modelIndex]);   // 32-bit in-place slot
+	}
+	return nullptr;
 }
 
 // 0x317d90 PS2ModelContainerData::getNumTextures
@@ -304,52 +305,20 @@ unsigned int PS2ModelContainerData::getNumSubstances() {
 void PS2ModelContainerData::resetLastFrame() {
 	// locals in the PS2 build (incl. inlined callees):
 	// unsigned int modelIndex;
-  uint uVar1;
-  PS2ModelContainerData *pPVar2;
-  uint uVar3;
-  
-  uVar3 = 0;
-  if (this->numModels_m != 0) {
-    pPVar2 = this + 1;
-    do {
-      if (*(Model **)pPVar2->ident_m == nullptr) {
-        uVar1 = this->numModels_m;
-      }
-      else {
-        ((Model *)(*(Model **)pPVar2->ident_m))->resetLastFrame();
-        uVar1 = this->numModels_m;
-      }
-      uVar3 = uVar3 + 1;
-      pPVar2 = (PS2ModelContainerData *)&pPVar2->containerID_m;
-    } while (uVar3 < uVar1);
-  }
-  return;
+	for (unsigned int modelIndex = 0; modelIndex < this->numModels_m; modelIndex++) {
+		Model *model = dpl_ptr32<Model>(this->_anon32.models_m[modelIndex]);   // 32-bit in-place slot
+		if (model != nullptr) model->resetLastFrame();
+	}
 }
 
 // 0x317e40 PS2ModelContainerData::resetRuntimeLastFrame
 void PS2ModelContainerData::resetRuntimeLastFrame() {
 	// locals in the PS2 build (incl. inlined callees):
 	// unsigned int modelIndex;
-  uint uVar1;
-  PS2ModelContainerData *pPVar2;
-  uint uVar3;
-  
-  uVar3 = 0;
-  if (this->numModels_m != 0) {
-    pPVar2 = this + 1;
-    do {
-      if (*(RuntimeModel **)pPVar2->ident_m == nullptr) {
-        uVar1 = this->numModels_m;
-      }
-      else {
-        ((RuntimeModel *)(*(RuntimeModel **)pPVar2->ident_m))->resetLastFrame();
-        uVar1 = this->numModels_m;
-      }
-      uVar3 = uVar3 + 1;
-      pPVar2 = (PS2ModelContainerData *)&pPVar2->containerID_m;
-    } while (uVar3 < uVar1);
-  }
-  return;
+	for (unsigned int modelIndex = 0; modelIndex < this->numModels_m; modelIndex++) {
+		RuntimeModel *model = dpl_ptr32<RuntimeModel>(this->_anon32.models_m[modelIndex]);   // 32-bit in-place slot
+		if (model != nullptr) model->resetLastFrame();
+	}
 }
 
 // 0x317ea8 PS2ModelContainer::PS2ModelContainer
@@ -463,7 +432,7 @@ void PS2ModelContainer::updateParticleModel(struct SUpdateParticle *data) {
   if (uVar2 < numModels_m2) {
                     /* end of inlined section */
     if (uVar2 < numModels_m2) {
-      model = *(ParticleModel **)(this->data_m[1].ident_m + uVar2 * 4);
+      model = dpl_ptr32<ParticleModel>(this->data_m->_anon32.models_m[uVar2]);   // 32-bit in-place slot
     }
     else {
       model = nullptr;
@@ -491,7 +460,7 @@ void PS2ModelContainer::updateParticleModel(struct SUpdateLineParticle *data) {
   if (uVar2 < numModels_m2) {
                     /* end of inlined section */
     if (uVar2 < numModels_m2) {
-      model = *(ParticleModel **)(this->data_m[1].ident_m + uVar2 * 4);
+      model = dpl_ptr32<ParticleModel>(this->data_m->_anon32.models_m[uVar2]);   // 32-bit in-place slot
     }
     else {
       model = nullptr;
