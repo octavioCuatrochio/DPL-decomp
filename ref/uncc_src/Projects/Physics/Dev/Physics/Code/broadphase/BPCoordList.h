@@ -1,0 +1,13 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PHYSICS_DEV_PHYSICS_CODE_BROADPHASE_BPCOORDLIST_H
+#define PROJECTS_PHYSICS_DEV_PHYSICS_CODE_BROADPHASE_BPCOORDLIST_H
+
+BPCoordList::RestoreCoherence();
+BPCoord::Update();
+BPCoord::UpdateStillToAdd();
+BPCoordList::InitialiseInPlace();
+BPCoordList::Kill();
+BPCoordList::Reset();
+
+#endif // PROJECTS_PHYSICS_DEV_PHYSICS_CODE_BROADPHASE_BPCOORDLIST_H

@@ -1,0 +1,10 @@
+	AIFelonySystemPatrolCharacterClass *patrol = static_cast<AIFelonySystemPatrolCharacterClass *>(hamster__cage_detail__AllocateCageSlot(ECageType_PatrolCharacter));
+	patrol->m_eStatus = E_PCS_UNITIALISED;
+	patrol->m_ui16DeathTimer = 0x960;
+	patrol->m_bIsStillCiv = true;
+	patrol->m_theChasePurser.m_pPointer = nullptr;
+	patrol->m_piPatrolVehicle.m_pPointer = nullptr;
+	patrol->m_bIsEnteringVehicle = false;
+	patrol->m_bIsExitingVehicle = false;
+	patrol->m_bStealthModeOn = false;
+	return patrol;

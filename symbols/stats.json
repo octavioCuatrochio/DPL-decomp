@@ -1,0 +1,45 @@
+{
+  "elf": "SLES_535.56",
+  "sha256": "024b78b2ed45ecebfe094fb17ea5a20f1ec1e0b40d2c7dcf20c8cd2565a71b7c",
+  "build": "Driver 4 / Driver: Parallel Lines (PS2), review build, SYSTEM.CNF dated 2006-02-06, PAL",
+  "debug_sections": {
+    ".mdebug": 92779648,
+    ".stab": 58836,
+    ".stabstr": 338,
+    ".symtab": 354032,
+    ".strtab": 827917
+  },
+  "counts": {
+    "functions_total": 18502,
+    "functions_with_address": 13357,
+    "functions_with_size": 18496,
+    "functions_with_line_info": 14764,
+    "functions_with_parameters": 15689,
+    "functions_with_locals": 8478,
+    "functions_with_source_path": 17331,
+    "line_number_entries": 213675,
+    "parameters": 31209,
+    "local_variables": 83924,
+    "data_types": 6773,
+    "structs_and_unions": 5970,
+    "struct_fields": 13351,
+    "member_functions": 41108,
+    "enums": 407,
+    "enum_constants": 5799,
+    "globals": 9600,
+    "globals_with_address": 4992,
+    "source_files": 956,
+    "labels": 1461,
+    "text_bytes": 2991752,
+    "function_size_coverage_bytes": 2956272
+  },
+  "mdebug_header": {
+    "files": 956,
+    "procedures": 18371,
+    "local_symbols": 1330576,
+    "external_symbols": 14582,
+    "aux_entries": 37698,
+    "string_bytes": 74635587
+  },
+  "vu_line_entries": 4862
+}

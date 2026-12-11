@@ -1,0 +1,8 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_EE_GCC_SRC_NEWLIB_LIBM_MATH_WF_FMOD_H
+#define SCE_EE_GCC_SRC_NEWLIB_LIBM_MATH_WF_FMOD_H
+
+float fmodf(float x, float y);
+
+#endif // SCE_EE_GCC_SRC_NEWLIB_LIBM_MATH_WF_FMOD_H

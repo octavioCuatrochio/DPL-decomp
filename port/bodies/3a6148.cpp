@@ -1,0 +1,17 @@
+	Life__Node__Vehicle__PathMove__Class *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) Life__Node__Vehicle__PathMove__Class;
+	node->m_actorCharacterPtr.m_pPointer = nullptr;
+	node->m_actorPathPtr.m_pPointer = nullptr;
+	node->m_speed = 0.0f;
+	node->m_stopAtEnd = false;
+	node->m_handBrake = false;
+	node->m_infiniteMass = false;
+	node->m_analogueStopAtEnd = false;
+	node->m_rollingStart = false;
+	node->m_real = true;
+	node->m_realStartedTohandBrake = false;
+	node->m_realStoppingAtEnd = false;
+	node->m_virtualParameter = 0.0f;
+	node->m_virtualActualSpeed = 0.0f;
+	node->m_virtualHandBrakeDistance = 0.0f;
+	AP_SET4(node->m_virtualPosition.m_Vector, 0.0f, 0.0f, 0.0f, 1.0f);
+	return node;

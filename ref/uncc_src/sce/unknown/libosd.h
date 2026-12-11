@@ -1,0 +1,8 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_UNKNOWN_LIBOSD_H
+#define SCE_UNKNOWN_LIBOSD_H
+
+InitExecPS2();
+
+#endif // SCE_UNKNOWN_LIBOSD_H

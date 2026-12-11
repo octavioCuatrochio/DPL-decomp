@@ -1,0 +1,94 @@
+--- /home/battlestation/Desktop/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/src/decompile/cpp/ruleaction.cc	2026-10-16 12:51:14.000000000 -0300
++++ /home/battlestation/ghidra_proj/decompiler_build/cpp/ruleaction.cc	2026-12-05 16:06:03.091206512 -0300
+@@ -6940,7 +6940,8 @@
+   int8 submultiplier;
+   Varnode *outvn = op->getOut();
+   op = outvn->loneDescend();
+-  while(op != (PcodeOp *)0) {
++  int4 steps = 0;	// DPL patch: the lone-descendant chain can be cyclic (infinite loop)
++  while(op != (PcodeOp *)0 && steps++ < 64) {
+     OpCode opc = op->code();
+     if (opc == CPUI_INT_ADD) {
+       int4 slot = op->getSlot(outvn);
+@@ -7082,6 +7083,11 @@
+   int8 extra = getExtraOffset(op,multiplier);
+   if (basevn->getTypeReadFacing(op)->isPtrsubMatching(val,extra,multiplier))
+     return 0;
++  // DPL patch: with some vtable/function-pointer types this rule and the PTRSUB
++  // creation in type propagation undo each other forever (decompiler timeout).
++  // Cap the number of undos per function; the remaining PTRSUB is kept.
++  if (++applyCount > 2000)
++    return 0;
+ 
+   data.opSetOpcode(op,CPUI_INT_ADD);
+   op->clearStopTypePropagation();
+--- /home/battlestation/Desktop/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/src/decompile/cpp/ruleaction.hh	2026-10-16 12:51:14.000000000 -0300
++++ /home/battlestation/ghidra_proj/decompiler_build/cpp/ruleaction.hh	2026-12-05 16:04:19.377556119 -0300
+@@ -1119,7 +1119,9 @@
+   static int8 removeLocalAdds(Varnode *vn,Funcdata &data);
+   static int8 removeLocalAddRecurse(PcodeOp *op,int4 slot,int4 maxLevel,Funcdata &data);
+ public:
+-  RulePtrsubUndo(const string &g) : Rule(g, 0, "ptrsubundo") {}	///< Constructor
++  int4 applyCount;	///< DPL patch: times applied in the current function
++  RulePtrsubUndo(const string &g) : Rule(g, 0, "ptrsubundo") { applyCount = 0; }	///< Constructor
++  virtual void reset(Funcdata &data) { Rule::reset(data); applyCount = 0; }
+   virtual Rule *clone(const ActionGroupList &grouplist) const {
+     if (!grouplist.contains(getGroup())) return (Rule *)0;
+     return new RulePtrsubUndo(getGroup());
+--- /home/battlestation/Desktop/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/src/decompile/cpp/action.cc	2026-10-16 12:51:14.000000000 -0300
++++ /home/battlestation/ghidra_proj/decompiler_build/cpp/action.cc	2026-12-05 16:24:49.388733376 -0300
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ #include "action.hh"
++#include <cstdlib>
++#include <iostream>
+ #include "funcdata.hh"
+ 
+ #include "coreaction.hh"
+@@ -840,11 +842,20 @@
+     data.debugActivate();
+ #endif
+     rl->count_tests += 1;
++    { static long dplT = 0; static bool dplOn = getenv("DPL_RULETRACE") != 0;
++      if (dplOn && ++dplT % 2000000 == 0) {
++        std::cerr << "TEST " << dplT << " " << rl->getName() << " op " << op->getSeqNum().getAddr().getOffset() << ":" << op->getSeqNum().getTime() << " ";
++        op->printRaw(std::cerr); std::cerr << std::endl; } }
+     res = rl->applyOp(op,data);
+ #ifdef OPACTION_DEBUG
+     data.debugModPrint(rl->getName());
+ #endif
+     if (res>0) {
++      { static long dplN = 0; static bool dplOn = getenv("DPL_RULETRACE") != 0;
++        if (dplOn && ++dplN > 200000 && dplN < 200300) {
++          std::cerr << "RULE " << rl->getName() << " op " << op->getSeqNum().getAddr().getOffset() << ":" << op->getSeqNum().getTime() << " ";
++          op->printRaw(std::cerr); std::cerr << std::endl;
++          if (dplN == 200299) abort(); } }
+       rl->count_apply += 1;
+       count += res;
+       rl->issueWarning(data.getArch()); // Check if we need to issue a warning
+--- /home/battlestation/Desktop/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/src/decompile/cpp/printc.cc	2026-10-16 12:51:14.000000000 -0300
++++ /home/battlestation/ghidra_proj/decompiler_build/cpp/printc.cc	2026-12-05 15:04:06.810060059 -0300
+@@ -476,6 +476,22 @@
+     }
+   }
+   if (!option_nocasts) {
++    // DPL patch: a CAST between a float and a non-float of the same size is a
++    // bit reinterpretation (e.g. after mfc1/mtc1). A C cast would convert the
++    // value instead, so print it as BITCAST(type, expr).
++    const Varnode *in0 = op->getIn(0);
++    Datatype *inDt = in0->getHighTypeReadFacing(op);
++    bool outF = dt->getMetatype() == TYPE_FLOAT;
++    bool inF = inDt->getMetatype() == TYPE_FLOAT;
++    if (outF != inF && dt->getSize() == in0->getSize() &&
++        dt->getMetatype() != TYPE_PTR && inDt->getMetatype() != TYPE_PTR) {
++      pushOp(&function_call,op);
++      pushAtom(Atom("BITCAST",optoken,EmitMarkup::no_color,op));
++      pushOp(&comma,op);
++      pushType(dt);
++      pushVn(in0,op,mods);
++      return;
++    }
+     pushOp(&typecast,op);
+     pushType(dt);
+   }

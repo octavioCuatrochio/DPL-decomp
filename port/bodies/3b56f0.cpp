@@ -1,0 +1,10 @@
+	CWeapon *weapon = new (hamster__cage_detail__AllocateCageSlot(ECageType_Weapon)) CWeapon;
+	weapon->m_weaponData = nullptr;
+	weapon->m_totalAmmo = 0;
+	weapon->m_ammo = 0;
+	weapon->m_bInfiniteClips = false;
+	weapon->m_fireCounter = 0;
+	weapon->m_accuracyCounter = 0;
+	WeaponData &weaponData = static_cast<CWeaponsStore *>(_7hamster_g_aSingletons[0x6a])->weaponData(eWeapon70_Revolver);
+	weapon->CWeapon::Initialise(&weaponData, 0, false, 0);
+	return weapon;

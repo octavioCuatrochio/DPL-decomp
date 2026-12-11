@@ -1,0 +1,11 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PHYSICS_DEV_PHYSICS_CODE_MODEL_TERRAINCOLLISION_H
+#define PROJECTS_PHYSICS_DEV_PHYSICS_CODE_MODEL_TERRAINCOLLISION_H
+
+_mmCalcBoxCorners();
+_mmCalcCylinderCorners();
+mmBoundingBoxToTerrainCollisionDetection();
+mmObjectToTerrainCollisionDetection();
+
+#endif // PROJECTS_PHYSICS_DEV_PHYSICS_CODE_MODEL_TERRAINCOLLISION_H

@@ -1,0 +1,8 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_UNKNOWN_IPUINIT_H
+#define SCE_UNKNOWN_IPUINIT_H
+
+sceIpuInit();
+
+#endif // SCE_UNKNOWN_IPUINIT_H

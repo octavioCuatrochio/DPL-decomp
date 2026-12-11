@@ -1,0 +1,25 @@
+--- /home/battlestation/Desktop/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/src/decompile/cpp/printc.cc	2026-10-16 12:51:14.000000000 -0300
++++ printc.cc	2026-12-05 15:04:06.810060059 -0300
+@@ -476,6 +476,22 @@
+     }
+   }
+   if (!option_nocasts) {
++    // DPL patch: a CAST between a float and a non-float of the same size is a
++    // bit reinterpretation (e.g. after mfc1/mtc1). A C cast would convert the
++    // value instead, so print it as BITCAST(type, expr).
++    const Varnode *in0 = op->getIn(0);
++    Datatype *inDt = in0->getHighTypeReadFacing(op);
++    bool outF = dt->getMetatype() == TYPE_FLOAT;
++    bool inF = inDt->getMetatype() == TYPE_FLOAT;
++    if (outF != inF && dt->getSize() == in0->getSize() &&
++        dt->getMetatype() != TYPE_PTR && inDt->getMetatype() != TYPE_PTR) {
++      pushOp(&function_call,op);
++      pushAtom(Atom("BITCAST",optoken,EmitMarkup::no_color,op));
++      pushOp(&comma,op);
++      pushType(dt);
++      pushVn(in0,op,mods);
++      return;
++    }
+     pushOp(&typecast,op);
+     pushType(dt);
+   }

@@ -1,0 +1,23 @@
+sonnet3 dpl.h gaps (fix in gen_port_headers, then unblock):
+- ParticleEffectData::Create/Update/DeletedParticleEffects on fixed_vector<EffectRef,2>: no prototypes (NonPhysical.cpp, Physical.cpp, RuntimeProp.cpp)
+- IChunkDataModule dtor not virtual -> DeleteModule (2x DataManagerBase.h)
+- template free functions not declared: for_each<AI::Spline::Class*,collect_spline_quads> 0x3bd878; __upper_bound 0x3b5208, find 0x3b5380 (CharacterWeapons); find<SObserverData*,SObserverData> 0x3a20d8
+- AI::Atlas::Class::import params typed AI__Road__Class* (driver4.cpp)
+- phEngineMaterialCallBackSet 0x33eb30 missing (D3Phys.cpp)
+sonnet4 dpl.h gaps:
+- type__60_2358 is 1 byte on PC vs 4 on PS2 (allocation.h, singleton.hpp BLOCKED)
+- out-of-line template helpers undeclared: std::sort internals (__introsort_loop, __final_insertion_sort: CAnimClipsModule), __equal_range, fixed_vector::insert, temp_string_c (CageHandler)
+- recurring tester suspicion: mocked QueryInterface returns interior pointer (PS2 -4 adjust vs PC static_cast) -> CivilianExclusion, CharacterWatch, ChaserWatch
+sonnet5 gaps:
+- TOP: mocked QueryInterface returns interior ptr; PS2 does -4, PC downcast differs (AITarget, AIAntiTarget, CivilianExclusion, CharacterWatch, ChaserWatch, FelonyControl?) -> tester: map mock result to object base + PC base offset
+- link: static fuz_detail__event__list_entry_<X>Event_::end undefined (CivilianTrafficControl, CState_Game)
+- dpl.h: NetworkCharacterDamage missing (CCharacter.cpp TakeDamage stub)
+- tester: ptr/fn-ptr through 32-bit int params (CFrontendMusic SetCallback, MenuSound AddTask)
+- tester: by-value class arg adds HAnimClip::HAnimClip call (HAnimInstance AddClip)
+- skeleton: per-TU __static_initialization_and_destruction_0 lumped as SAME (aligned_array_generator.hpp, memory_op.hpp)
+- CState_Game ProcessCommand: dpl.h names the used first param unused0
+sonnet2 gaps:
+- dpl.h: phEnginePreCollisionCallBackSet 0x33eb00 missing (CSimulation.cpp), same family as phEngineMaterialCallBackSet
+- dpl.h: variadic prototypes missing (DebugPrint/Print)
+- tester: __builtin_vec_delete recorded on port, not PS2 (AICopCarAIManager dtor; also TextFileParser) ; mocked __builtin_vec_new buffer too small for PC writes
+- 10 BLOCKED dpl.h in sonnet2 results.txt (Segmented_list, CTerrainSearch, PathPieces, LifeEventDistribution, cMutableCollision, CChunkBuffer, NitroOverlay, FreeCameraInputMap, TargetManager, Region)

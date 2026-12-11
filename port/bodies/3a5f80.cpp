@@ -1,0 +1,12 @@
+	CLifeNode_IsInVehicle *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_IsInVehicle;
+	node->m_pCharacterActor.m_pPointer = nullptr;
+	node->m_pVehicleActor.m_pPointer = nullptr;
+	node->m_vehicleClass = None;
+	node->m_singleShot = false;
+	node->m_includeInitialSuccess = false;
+	node->m_includeInitialFail = false;
+	node->m_seatPosition = 0;
+	node->m_includeEnteringOrExiting = false;
+	node->m_includeOnTopOf = false;
+	node->m_stateChanger.m_bInitialised = false;
+	return node;

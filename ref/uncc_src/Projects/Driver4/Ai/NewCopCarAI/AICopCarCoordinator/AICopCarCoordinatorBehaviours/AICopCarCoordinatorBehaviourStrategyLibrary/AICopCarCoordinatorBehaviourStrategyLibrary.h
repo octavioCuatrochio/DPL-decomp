@@ -1,0 +1,25 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_DRIVER4_AI_NEWCOPCARAI_AICOPCARCOORDINATOR_AICOPCARCOORDINATORBEHAVIOURS_AICOPCARCOORDINATORBEHAVIOURSTRATEGYLIBRARY_AICOPCARCOORDINATORBEHAVIOURSTRATEGYLIBRARY_H
+#define PROJECTS_DRIVER4_AI_NEWCOPCARAI_AICOPCARCOORDINATOR_AICOPCARCOORDINATORBEHAVIOURS_AICOPCARCOORDINATORBEHAVIOURSTRATEGYLIBRARY_AICOPCARCOORDINATORBEHAVIOURSTRATEGYLIBRARY_H
+
+struct AICopCarCoordinatorBehaviourStrategyLibraryClass {
+private:
+	static AICopCarCoordinatorBehaviourStrategyClass AICopCarCoordinatorBehaviourStrategyLibraryArray[10];
+	
+public:
+	AICopCarCoordinatorBehaviourStrategyLibraryClass& operator=();
+	AICopCarCoordinatorBehaviourStrategyLibraryClass();
+	AICopCarCoordinatorBehaviourStrategyLibraryClass();
+	AICopCarCoordinatorBehaviourStrategyClass& GetBehaviourStrategy(AICopCarCoordinatorBehaviourStrategyEnum inBehaviourStrategy);
+};
+
+extern AICopCarCoordinatorBehaviourStrategyClass AICopCarCoordinatorBehaviourStrategyLibraryClass::AICopCarCoordinatorBehaviourStrategyLibraryArray[10];
+extern bool boost::mpl::bool_<false>::value;
+extern size_t boost::mpl::size_t<0>::value;
+extern size_t boost::mpl::size_t<4>::value;
+extern size_t boost::mpl::size_t<16>::value;
+
+void _GLOBAL_$I$z__Projects_Driver4_Ai_NewCopCarAI_AICopCarCoordinator_AICopCarCoordinatorBehaviours_AICopCarCoordinatorBehaviourStrategyLibrary_AICopCarCoordinatorBehaviourStrategyLibrary.cppaHaaaa();
+
+#endif // PROJECTS_DRIVER4_AI_NEWCOPCARAI_AICOPCARCOORDINATOR_AICOPCARCOORDINATORBEHAVIOURS_AICOPCARCOORDINATORBEHAVIOURSTRATEGYLIBRARY_AICOPCARCOORDINATORBEHAVIOURSTRATEGYLIBRARY_H

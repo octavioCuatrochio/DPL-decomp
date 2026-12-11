@@ -1,0 +1,1 @@
+	return ChamferArc___hamster__CreateCageSlotObject_ChamferArc_(ECageType_CurveSegment);

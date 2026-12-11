@@ -1,0 +1,11 @@
+# regenerable bulk / build output
+/work/
+/port/build/
+/port/.venv/
+/port/claims/
+/port/.infra.*
+/backups_tokenfix/
+**/target/
+*.o
+*.pyc
+__pycache__/

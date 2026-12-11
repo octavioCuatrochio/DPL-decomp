@@ -1,0 +1,8 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_EE_GCC_SRC_LIBIO_ISSCAN_H
+#define SCE_EE_GCC_SRC_LIBIO_ISSCAN_H
+
+typedef char *_G_va_list;
+
+#endif // SCE_EE_GCC_SRC_LIBIO_ISSCAN_H

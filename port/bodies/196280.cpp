@@ -1,0 +1,1 @@
+	return AI__Spline__closestParameter(m_startPosition, m_AISplineLineArraySize, m_AISplineLineArray, m_reciprocalLength, position, returnClosestDistanceSquared, returnClosestPosition, returnClosestAISplineLineIndex, returnClosestAISplineLineParameter, returnClosestAISplineLineStartPosition);

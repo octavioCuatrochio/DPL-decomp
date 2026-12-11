@@ -1,0 +1,9 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_UNKNOWN_DIEI_H
+#define SCE_UNKNOWN_DIEI_H
+
+DIntr();
+EIntr();
+
+#endif // SCE_UNKNOWN_DIEI_H

@@ -1,0 +1,1459 @@
+#!/usr/bin/env python3
+"""autoport: deterministic translator from Ghidra's C (work/round8, round 7 fallback) into the port
+skeletons in src/. No AI: fixed rewrite rules, then clang decides. Run it twice, get the same output.
+
+  autoport.py translate [FILE...|--all] [-j N] [--out DIR]   fill skeletons still '// STATUS: NOT STARTED'
+  autoport.py stats                                          summary of work/autoport/report.tsv
+
+Per function:
+  1. take Ghidra's body for the skeleton's '// 0xADDR' marker;
+  2. rewrite names/types/calls (rules below) into dpl.h C++;
+  3. if a known-untranslatable pattern is left (in_*, raw vtable thunks, ...), stub it:
+     the body becomes AUTOPORT_FAIL("reason");
+  4. compile the whole file (clang++ -fsyntax-only, the same flags as agent.py check); every function
+     with an error is stubbed the same way; repeat until the file compiles.
+Ghidra's original text of each file goes to work/autoport/ghidra/<FILE>.c (kept out of src/ so the
+artefact names it contains don't trip agent.py check). Results: work/autoport/report.tsv.
+"""
+import csv, os, re, subprocess, sys, tempfile
+import multiprocessing
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+sys.path.insert(0, TOOLS)
+from gen_port_headers import flat, ident  # noqa: E402  (pure functions, no side effects)
+import tidy  # noqa: E402  (readability passes)
+
+R8, R7 = os.path.join(ROOT, "work/round8"), os.path.join(ROOT, "work/round7")
+INC = os.path.join(ROOT, "port/include")
+DPL_H = os.path.join(INC, "dpl.h")
+WORK = os.path.join(ROOT, "work/autoport")
+STATUS = "// STATUS: AUTO autoport r8"
+GAME_BUCKETS = {"auto", "vecmath", "manual", "broken"}
+
+
+# ----------------------------------------------------------------------------------------- inputs
+def read_functions(path):
+    out, cur, buf = {}, None, []
+    with open(path, errors="replace") as f:
+        for line in f:
+            if line.startswith("@function "):
+                if cur is not None:
+                    out[cur] = "".join(buf)
+                cur, buf = int(line.split()[1], 16), []
+            elif cur is not None:
+                buf.append(line)
+    if cur is not None:
+        out[cur] = "".join(buf)
+    return out
+
+
+def rows(path, delim=","):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f, delimiter=delim))
+
+
+class Model:
+    """Everything the rewrite rules need, loaded once (then shared with the worker processes by fork)."""
+
+    def __init__(self):
+        r8 = read_functions(os.path.join(R8, "FUNCTIONS.txt"))
+        failed = {int(r["address"], 16) for r in rows(os.path.join(R8, "FUNCTIONS.txt.errors.tsv"), "\t")}
+        redo = failed | {a for a, b in r8.items() if "{" not in b}
+        r7 = read_functions(os.path.join(R7, "FUNCTIONS.txt")) if redo else {}
+        self.ghidra = {a: (b, 8) for a, b in r8.items()}
+        for a in redo:
+            if a in r7 and "{" in r7[a]:
+                self.ghidra[a] = (r7[a], 7)
+            elif a in failed:
+                self.ghidra.pop(a, None)
+        self.ps2_only = {int(l.split()[0], 16): l.split(None, 1)[1].strip()
+                         for l in open(os.path.join(ROOT, "port/ps2_only.txt")) if l.strip()}
+        self.vu0_micro = {int(l.split()[0], 16): l.split()[1]
+                          for l in open(os.path.join(ROOT, "port/vu0_micro.txt")) if l.strip()}
+        # tools/vf0_scan.py: VU0 code reading vf0.w (1.0 on hardware, 0 in Ghidra's model)
+        p = os.path.join(WORK, "vf0w.tsv")
+        self.vf0w = {int(l.split()[0], 16): l.split()[2] for l in open(p) if l.strip()} if os.path.exists(p) else {}
+        p = os.path.join(WORK, "cvtw.tsv")                  # cvt.w.s count per function
+        self.cvtw = {int(l.split()[0], 16): int(l.split()[1]) for l in open(p) if l.strip()} if os.path.exists(p) else {}
+        self.gnames = {r["ghidra"]: r["port"] for r in rows(os.path.join(ROOT, "port/ghidra_names.tsv"), "\t")}
+        self.orig2port = {}
+        for r in rows(os.path.join(ROOT, "port/ghidra_names.tsv"), "\t"):
+            self.orig2port.setdefault(r["original"], r["port"])
+        self.parse_dpl_h()
+        # g_aSingletons[i] -> class, voted from typed uses in all of Ghidra's output
+        votes = {}
+        rx = re.compile(r"\(\(?([A-Za-z_][\w:]*) \*\)\s*hamster::g_aSingletons\[(0x[0-9a-f]+|\d+)\]"
+                        r"|([A-Za-z_][\w:]*)::\w+\(hamster::g_aSingletons\[(0x[0-9a-f]+|\d+)\]")
+        for txt, _ in self.ghidra.values():
+            for m in rx.finditer(txt):
+                c, i = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+                c = self.orig2port.get(c, flat(c))
+                if c in self.types:
+                    votes.setdefault(int(i, 0), {}).setdefault(c, 0)
+                    votes[int(i, 0)][c] += 1
+        self.singleton = {i: max(v.items(), key=lambda kv: (kv[1], kv[0]))[0] for i, v in votes.items()}
+        # (class, vtable slot) -> method name, from implementing functions (tools/gen_vtable_impls.py)
+        name_at = {int(r["address"], 16): r["name"] for r in rows(os.path.join(R8, "triage_functions.csv"))}
+        name_at.update({int(r["address"], 16): r["name"] for r in rows(os.path.join(ROOT, "symbols/functions.csv"))
+                        if r["address"]})
+        self.vslot, nparams = {}, {}
+        for r in rows(os.path.join(ROOT, "symbols/functions.csv")):
+            if r["address"]:
+                nparams[int(r["address"], 16)] = int(r["n_params"] or 0)
+        arity, slots_of = {}, {}
+        for line in open(os.path.join(ROOT, "work/vtable_impls.tsv")):
+            c, n, a = line.rstrip("\n").split("\t")
+            nm = name_at.get(int(a, 16))
+            if nm:
+                c = self.orig2port.get(c, flat(c))
+                self.vslot[(c, int(n))] = nm.rsplit("::", 1)[-1]
+                arity[(c, int(n))] = nparams.get(int(a, 16))
+                slots_of.setdefault(c, set()).add(int(n))
+        self.infer_singletons(arity, slots_of)
+
+    def parse_dpl_h(self):
+        self.types, self.globals, self.funcs, self.typedef = set(), set(), set(), {}
+        self.methods, self.bases = {}, {}          # class -> {name: is_static}, class -> [base]
+        self.virtuals = {}                         # class -> names declared virtual in it
+        cur = None
+        for line in open(DPL_H):
+            if cur is not None:
+                if line.startswith("};"):
+                    cur = None
+                    continue
+                m = re.match(r"\t(static |virtual )?(?:[^(/]*?[\s*&])?(~?\w+)\(", line)
+                if m and not line.lstrip().startswith("/*"):
+                    self.methods[cur].setdefault(m.group(2), m.group(1) == "static ")
+                    if m.group(1) == "virtual ":
+                        self.virtuals.setdefault(cur, set()).add(m.group(2))
+                continue
+            m = re.match(r"(?:struct|union|class) (\w+)(?: : ([^{]+))? \{", line)
+            if m:
+                cur = m.group(1)
+                self.types.add(cur)
+                one_line = line.rstrip().endswith("};") or re.search(r"\};\s*//", line)
+                self.methods.setdefault(cur, {})
+                self.bases[cur] = [b.split()[-1] for b in (m.group(2) or "").split(",") if b.strip()]
+                if one_line:
+                    cur = None
+                continue
+            m = re.match(r"(?:struct|union|class|enum) (\w+)", line)
+            if m:
+                self.types.add(m.group(1))
+                continue
+            m = re.match(r"typedef (?:struct |enum |union )?([\w ]+?) (\w+); //", line)
+            if m:
+                self.typedef[m.group(2)] = re.sub(r"\s+", "", m.group(1))
+            m = re.match(r"typedef .*?\(?\**(\w+)\)?(\[[^\]]*\])*(\([^)]*\))?; //", line)
+            if m:
+                self.types.add(m.group(1))
+                continue
+            m = re.match(r"extern .*?\b(\w+)(\[[^\]]*\])*;", line)
+            if m:
+                self.globals.add(m.group(1))
+                continue
+            m = re.match(r"[A-Za-z_].*?\b(\w+)\(.*\);", line)
+            if m:
+                self.funcs.add(m.group(1))
+        # fields of type long128 (Ghidra: float[4]) -> True if the field is itself an array
+        kinds = {}
+        for m in re.finditer(r"^\t/\* 0x[0-9a-f]+ \*/ (.+?) (\w+)((?:\[\d+\])*);", open(DPL_H).read(), re.M):
+            kinds.setdefault(m.group(2), []).append((m.group(1) in ("long128", "__int128"), bool(m.group(3))))
+        # a name counts when most fields called that are vectors (m_Vector: 2 of 3; the third is a union)
+        self.v128 = {n: k[0][1] for n, k in ((n, [x for x in k if x[0]]) for n, k in kinds.items())
+                     if k and 2 * len(k) > len(kinds[n])}
+        self.autoptr = set()
+        for m in re.finditer(r"^struct (\w+) \{ //[^\n]*\n\t/\* 0x0 \*/ [^\n]*\*m_pPointer;\n\};", open(DPL_H).read(), re.M):
+            self.autoptr.add(m.group(1))
+        # Ghidra writes GCC 2 static members / namespace globals as 'ns::name'; dpl.h has the
+        # mangled-then-identified form ('_7hamster_g_aSingletons', '_Q22ns3sub_name').
+        self.gmap = {}
+        for g in sorted(self.globals):
+            q = demangle_data(g)
+            if q:
+                self.gmap.setdefault(q, g)
+        # Ghidra drops the namespaces it is already inside: 'cage_detail::F' inside 'hamster'.
+        # Every proper suffix of an original qualified name -> port name, when unambiguous.
+        self.fn_orig = {}
+        for m in re.finditer(r"^[A-Za-z_][^\n]*?\b(\w+)\([^\n]*\); // (\S+) 0x[0-9a-f]+$", open(DPL_H).read(), re.M):
+            if "::" in m.group(2):
+                self.fn_orig[m.group(2)] = m.group(1)
+        self.suffix = {}
+        for table in (self.fn_orig, self.orig2port, self.gmap):
+            for q, port in table.items():
+                parts = q.split("::")
+                for k in range(1, len(parts)):
+                    suf = "::".join(parts[k:])
+                    if self.suffix.get(suf, port) != port:
+                        self.suffix[suf] = None          # ambiguous
+                    else:
+                        self.suffix[suf] = port
+
+    def infer_singletons(self, arity, slots_of):
+        """Singletons never cast to a type: pick the class whose vtable has every slot used through
+        it, with matching argument counts (n_params counts 'this'). Ties within one hierarchy give
+        the same method names, so the smallest class is taken; several hierarchies -> unknown."""
+        uses = {}
+        rx = re.compile(r"\(\*\*\(code \*\*\)\(\*\(int \*\)hamster::g_aSingletons\[(0x[0-9a-f]+|\d+)\] \+ (0x[0-9a-f]+)\)\)\s*\(")
+        for txt, _ in self.ghidra.values():
+            txt = re.sub(r"\)\n\s+\(", ")(", txt)
+            for m in rx.finditer(txt):
+                i, off = int(m.group(1), 0), int(m.group(2), 16)
+                if i in self.singleton or (off - 4) % 8:
+                    continue
+                e = match_paren(txt, m.end() - 1)
+                n = len(split_args(txt[m.end():e]))       # incl. the this-adjust argument
+                uses.setdefault(i, set()).add(((off - 4) // 8, n))
+        self.singleton_inferred = {}
+        # ESingletonType names the slots ('ESingletonType_TaskManager = 9'): a tie-breaker among the classes
+        # whose vtable fits, for the indices the slot usage alone leaves open
+        enum = {}
+        m = re.search(r"^enum ESingletonType : int \{[^\n]*\n(.*?)^\};", open(DPL_H).read(), re.M | re.S)
+        for e in re.finditer(r"^\t(?:ESingletonType|EObjectType)_(\w+) = (\d+),?$", m.group(1) if m else "", re.M):
+            enum.setdefault(int(e.group(2)), e.group(1))
+
+        # CHamsterObject<Concrete,hamster::ESingletonType,ESingletonType_X,Interface,...>: X's classes, exactly
+        hobj = {}
+        for e in re.finditer(r"// CHamsterObject<([\w:]+),hamster::ESingletonType,(?:ESingletonType|EObjectType)_(\w+),"
+                             r"([\w:]+),", open(DPL_H).read()):
+            hobj.setdefault(e.group(2), {self.orig2port.get(x, flat(x)) for x in (e.group(1), e.group(3))})
+
+        def norm(c):
+            c = c.split("__")[-1]
+            if len(c) > 1 and c[0] in "IC" and c[1].isupper():
+                c = c[1:]
+            return re.sub(r"Class$", "", c).replace("_", "").lower()
+        for i, us in uses.items():
+            cands = [c for c, sl in slots_of.items()
+                     if all(k in sl and arity.get((c, k)) in (None, n) for k, n in us)]
+            names = {tuple(self.vslot.get((c, k)) for k, _ in sorted(us)) for c in cands}
+            if not cands or len({k for k, _ in us}) < 2 or len(names) != 1:     # one slot proves too little
+                want = enum.get(i, "")
+                if want in hobj:                          # exact classes: only the slots must exist (Ghidra
+                    cands = [c for c, sl in slots_of.items()     # sometimes misses a call's argument)
+                             if c in hobj[want] and all(k in sl for k, _ in us)]
+                else:
+                    want = want.replace("_", "").lower()
+                    cands = [c for c in cands if want and norm(c) == want]
+                names = {tuple(self.vslot.get((c, k)) for k, _ in sorted(us)) for c in cands}
+                if not cands or len(names) != 1:
+                    continue
+            best = min(cands, key=lambda c: (len(slots_of[c]), c))
+            self.singleton[i] = best
+            self.singleton_inferred[i] = best
+
+    def is_virtual(self, cls, meth, seen=None):
+        seen = seen or set()
+        if cls in seen:
+            return False
+        seen.add(cls)
+        return meth in self.virtuals.get(cls, ()) or any(self.is_virtual(b, meth, seen) for b in self.bases.get(cls, []))
+
+    def fixed_node_map(self):
+        """element type -> (fixed_node type, PS2 offset of its 'value'), for fixed_node<T, fixed_list_node_pointers>."""
+        if not hasattr(self, "_fixed_nodes"):
+            out, dup = {}, set()
+            for m in re.finditer(r"^struct (fixed_node_\w+_fuz__fixed_list_node_pointers_) : public fixed_list_node_pointers "
+                                 r"\{[^\n]*\n\t/\* 0x([0-9a-f]+) \*/ (?:struct )?(\w+) value;$", open(DPL_H).read(), re.M):
+                t = m.group(3)
+                if t in out:
+                    dup.add(t)
+                out[t] = (m.group(1), int(m.group(2), 16))
+            self._fixed_nodes = {k: v for k, v in out.items() if k not in dup}
+        return self._fixed_nodes
+
+    def all_methods(self, cls, seen=None):
+        """{name: is_static} of cls and its bases."""
+        seen = seen or set()
+        if cls in seen or cls not in self.methods:
+            return {}
+        seen.add(cls)
+        out = {}
+        for b in self.bases.get(cls, []):
+            out.update(self.all_methods(b, seen))
+        out.update(self.methods[cls])
+        return out
+
+
+def demangle_data(g):
+    """'_7hamster_g_aSingletons' -> 'hamster::g_aSingletons' (GCC 2 '_<len>Name$member' / '_Q<n>...')."""
+    s = g[1:] if g.startswith("_") else None
+    if not s:
+        return None
+    parts = []
+    if s.startswith("Q") and len(s) > 2:
+        n = int(s[1]) if s[1].isdigit() else 0
+        s = s[2:]
+        for _ in range(n):
+            m = re.match(r"(\d+)", s)
+            if not m:
+                return None
+            k = int(m.group(1)); s = s[len(m.group(1)):]
+            parts.append(s[:k]); s = s[k:]
+    else:
+        m = re.match(r"(\d+)", s)
+        if not m:
+            return None
+        k = int(m.group(1)); s = s[len(m.group(1)):]
+        parts.append(s[:k]); s = s[k:]
+    if not s.startswith("_") or len(s) < 2:
+        return None
+    return "::".join(parts + [s[1:]])
+
+
+M = None   # the Model, set in main() before the pool forks
+DEBUG = bool(os.environ.get("AUTOPORT_DEBUG"))   # keep the failed translation under '#if 0' (never in src/)
+DRAFTS = {}
+ERRLINES = []
+
+
+# ------------------------------------------------------------------------------- text helpers
+def match_paren(s, i):
+    """s[i] is '(' / '<' / '[': index of its partner."""
+    pairs = {"(": ")", "[": "]", "<": ">", "{": "}"}
+    o, c, d = s[i], pairs[s[i]], 0
+    j = i
+    while j < len(s):
+        ch = s[j]
+        if ch == '"' or ch == "'":
+            j = skip_str(s, j)
+            continue
+        if ch == o:
+            d += 1
+        elif ch == c:
+            d -= 1
+            if d == 0:
+                return j
+        j += 1
+    return -1
+
+
+def skip_str(s, j):
+    q, j = s[j], j + 1
+    while j < len(s) and s[j] != q:
+        j += 2 if s[j] == "\\" else 1
+    return j + 1
+
+
+def split_args(s, angle=False):
+    """'a,(b,c),d' -> ['a', '(b,c)', 'd'] (top level only; angle: also '<...>', for declarations)."""
+    op, cl = ("([{<", ")]}>") if angle else ("([{", ")]}")
+    out, d, cur, j = [], 0, [], 0
+    while j < len(s):
+        ch = s[j]
+        if ch in "\"'":
+            k = skip_str(s, j); cur.append(s[j:k]); j = k; continue
+        if ch in op:
+            d += 1
+        elif ch in cl:
+            d -= 1
+        if ch == "," and d == 0:
+            out.append("".join(cur).strip()); cur = []
+        else:
+            cur.append(ch)
+        j += 1
+    if "".join(cur).strip():
+        out.append("".join(cur).strip())
+    return out
+
+
+# ------------------------------------------------------------------------------ Ghidra parsing
+def parse_ghidra(text):
+    """-> (signature text, body text inside the outer braces) or None."""
+    lines = text.split("\n")
+    try:
+        ob = next(i for i, l in enumerate(lines) if l == "{")
+        cb = max(i for i, l in enumerate(lines) if l == "}")
+    except (StopIteration, ValueError):
+        return None
+    head = "\n".join(lines[:ob])
+    head = re.sub(r"/\*.*?\*/", "", head, flags=re.S).strip()
+    return " ".join(head.split()), "\n".join(lines[ob + 1:cb])
+
+
+def sig_params(sig):
+    """Parameters of a Ghidra signature: [(type, name)]."""
+    j = sig.rfind(")")
+    i = j
+    d = 0
+    while i >= 0:
+        if sig[i] == ")":
+            d += 1
+        elif sig[i] == "(":
+            d -= 1
+            if d == 0:
+                break
+        i -= 1
+    inner = sig[i + 1:j].strip()
+    if inner in ("", "void"):
+        return []
+    out = []
+    for p in split_args(inner, angle=True):
+        m = re.match(r"(.*?)(\w+)\s*$", p)
+        out.append((m.group(1).strip(), m.group(2)) if m else (p, ""))
+    return out
+
+
+# ------------------------------------------------------------------------------- rewrite rules
+UNTRANSLATABLE = [
+    (re.compile(r"\b(in|unaff|extraout)_\w+"), "decompiler artefact (in_/unaff_/extraout_)"),
+    (re.compile(r"\bhalt_baddata\b|\bhalt_unimplemented\b"), "bad data / unimplemented instruction"),
+    (re.compile(r"\bPTR_LAB_[0-9a-f]+|switchD_|caseD_"), "jump table"),
+    (re.compile(r"\bundefined[3567]\b"), "odd-size undefined type"),
+    (re.compile(r"\bcode\s*\*"), "raw function pointer (unresolved vtable/indirect call)"),
+    (re.compile(r"\b_?(vcallms|vu0_\w+|__vu0\w*|vclip|vsqi|vlqi|vsqd|vlqd|vilwr|viswr)\b"), "VU0 instruction"),
+    (re.compile(r"\b(ppac5|plzcw)\b"), "opaque MMI instruction"),
+    (re.compile(r"\*\(\w+\s*\*\)\s*\(\s*\(int\)"), "raw PS2 offset access"),
+    (re.compile(r"\(int\)\s*&?\s*\w+(->|\.)"), "pointer truncated to int"),
+]
+
+UNDEF = {"undefined": "uint8_t", "undefined1": "uint8_t", "undefined2": "uint16_t",
+         "undefined4": "uint32_t", "undefined8": "uint64_t", "unsigned_int": "unsigned int",
+         "unsigned_char": "unsigned char", "unsigned_short": "unsigned short", "unsigned_long": "unsigned long",
+         "float10": "long double", "short_unsigned_int": "unsigned short", "short_int": "short",
+         "signed_char": "signed char", "long_unsigned_int": "unsigned long", "long_int": "long",
+         "long_long_int": "long long", "long_long_unsigned_int": "unsigned long long",
+         "unsigned_short_int": "unsigned short", "unsigned_long_int": "unsigned long"}
+
+RE_TEMPLATE_START = re.compile(r"\b([A-Za-z_]\w*(?:::\w+)*)<")
+RE_QUAL = re.compile(r"\b((?:[A-Za-z_]\w*::)+~?[A-Za-z_]\w*)")
+RE_FLOAT = re.compile(r"(?<![\w.])(\d+\.\d*(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)(?![\w.])")
+RE_VCALL = re.compile(r"\(\*(?:\(code \*\))?\(")
+
+
+class Ctx:
+    skel_body = ""
+    qname = ""          # the function's original qualified name ('AI::Road::Lane::Class::roadPtr')
+
+    def __init__(self, cls, method):
+        self.cls, self.method = cls, method
+        self.cmethods = M.all_methods(cls) if cls else {}
+
+
+def rw_templates(s):
+    """'fixed_vector<A::B<C,int>,64,x>' -> its dpl.h flattened name, when that is a known type."""
+    out, pos = [], 0
+    for m in RE_TEMPLATE_START.finditer(s):
+        if m.start() < pos:
+            continue
+        lt = m.end() - 1
+        gt = match_paren(s, lt)
+        if gt < 0:
+            continue
+        full = s[m.start():gt + 1]
+        if re.search(r"[;(){}]|\s[<>=]", full):
+            continue
+        name = flat(full.replace(" ", ""))
+        name2 = re.sub(r"_+$", "_", name)
+        cand = next((c for c in (name, name2, M.orig2port.get(full)) if c and c in M.types), None)
+        if cand:
+            out.append(s[pos:m.start()]); out.append(cand); pos = gt + 1
+    out.append(s[pos:])
+    return "".join(out)
+
+
+def rw_vcalls(s):
+    """(*(X->__vtable->M).__pfn)(thisadj, args) -> X->M(args)  (GCC 2 vtable thunk call)."""
+    for _ in range(200):
+        m = RE_VCALL.search(s)
+        if not m:
+            return s
+        a = m.end() - 1                                  # '(' of '(X->__vtable->M)'
+        b = match_paren(s, a)
+        inner = s[a + 1:b]
+        mm = re.match(r"(.*)->__vtable->(\w+)$", inner.strip(), re.S)
+        tail = s[b + 1:]
+        tm = re.match(r"\.__pfn\)\s*\(", tail)
+        if not mm or not tm:
+            return s
+        callp = b + 1 + tm.end() - 1
+        e = match_paren(s, callp)
+        if e < 0:
+            return s
+        args = [rw_vcalls(x) for x in split_args(s[callp + 1:e])]
+        obj, meth = mm.group(1).strip(), mm.group(2)
+        new = vcall_text(obj, None, meth, args[1:])
+        s = s[:m.start()] + new + s[e + 1:]
+    return s
+
+
+RE_SLABEL = re.compile(r"\bs_\w*?_([0-9a-f]{8})\b")
+_ELF = {}
+
+
+def string_at(addr):
+    """C string literal at a .rodata/.data address of the PS2 ELF, as C++ source ('(char *)"..."')."""
+    import agent
+    b = agent._read(addr, 4096)
+    if b is None or b"\0" not in b:
+        return None
+    raw = b.split(b"\0", 1)[0]
+    lit = "".join(chr(c) if 32 <= c < 127 and c not in (34, 92, 63) else f"\\{c:03o}" for c in raw)
+    return f'(char *)"{lit}"'
+
+
+RE_VTVAR = re.compile(r"^  (\w+__vtable) \*(\w+);\n", re.M)
+
+
+def rw_split_vcalls(s):
+    """'pIVar2 = X->__vtable; ... (*(pIVar2->M).__pfn)((int)&X->__vtable + d, a)' -> X->M(a).
+    The object is taken from the this-adjust argument of each call."""
+    vars_ = [m.group(2) for m in RE_VTVAR.finditer(s)]
+    for v in vars_:
+        rx = re.compile(r"\(\*(?:\(code \*\))?\(" + v + r"->(\w+)\)\.__pfn\)\s*\(")
+        for _ in range(200):
+            m = rx.search(s)
+            if not m:
+                break
+            p = m.end() - 1
+            e = match_paren(s, p)
+            args = split_args(s[p + 1:e])
+            # the object: the last 'v = X->__vtable;' before the call
+            asg = [a for a in re.finditer(r"\b" + v + r" = (.+?)->__vtable;", s[:m.start()])]
+            if not asg or not args:
+                break
+            s = s[:m.start()] + vcall_text(asg[-1].group(1), None, m.group(1), args[1:]) + s[e + 1:]
+        if not re.search(r"\(\*(?:\(code \*\))?\(" + v + "->", s):
+            s = re.sub(r"^\s*" + v + r" = [^;]*;\n", "", s, flags=re.M)
+            s = re.sub(r"^  \w+__vtable \*" + v + r";\n", "", s, flags=re.M)
+    return s
+
+
+def vcall_text(obj, cls, meth, args):
+    """A virtual call. GCC 2 names the destructor slot after the class; its last argument is
+    __in_chrg (bit 0: delete the object too)."""
+    o = f"(({cls} *)({obj}))" if cls else f"({obj})"
+    base = re.sub(r"_\d+$", "", meth)
+    if base != meth and (not cls or meth not in M.all_methods(cls)):
+        meth = base
+    if meth.startswith("~") or (meth in M.types and not (cls and meth in M.all_methods(cls))):
+        flag = args[-1].strip() if args else "0"
+        if flag in ("1", "3"):
+            return f"delete {o}"
+        return f"{o}->~{meth.lstrip('~')}()"
+    return f"{o}->{meth}({', '.join(args)})"
+
+
+RE_UVCALL = re.compile(r"\(\*\*\(code \*\*\)\(\*\(int \*\)(hamster::g_aSingletons\[(?:0x[0-9a-f]+|\d+)\]|this->\w+|\w+)"
+                       r" \+ (0x[0-9a-f]+)\)\)\s*\(")
+
+
+def decl_types(body, gparams, ctx):
+    """name -> pointee class, for 'T *name' locals/params whose T is a known class."""
+    out = {}
+    if ctx.cls:
+        out["this"] = ctx.cls
+    for t, n in gparams:
+        out[n] = t
+    for m in re.finditer(r"^  ([A-Za-z_][\w:<>, ]*?) \*(\w+);$", body, re.M):
+        out[m.group(2)] = m.group(1)
+    res = {}
+    for n, t in out.items():
+        t = t.rstrip("* ").strip()
+        t = M.orig2port.get(t, M.gnames.get(t, flat(t)))
+        if t in M.types:
+            res[n] = t
+    return res
+
+
+def rw_untyped_vcalls(s, types):
+    """(**(code **)(*(int *)G + 0xNC))(G + delta, args...) -> ((Cls *)G)->Slot(args)."""
+    for _ in range(200):
+        for m in RE_UVCALL.finditer(s):
+            g, off = m.group(1), int(m.group(2), 16)
+            sm = re.match(r"hamster::g_aSingletons\[(0x[0-9a-f]+|\d+)\]", g)
+            cls = M.singleton.get(int(sm.group(1), 0)) if sm else types.get(g)
+            if not cls or (off - 4) % 8:
+                continue
+            meth = M.vslot.get((cls, (off - 4) // 8))
+            if not meth:
+                continue
+            p = m.end() - 1
+            e = match_paren(s, p)
+            if e < 0:
+                continue
+            args = split_args(s[p + 1:e])
+            s = s[:m.start()] + vcall_text(g, cls, meth, args[1:]) + s[e + 1:]
+            break
+        else:
+            return s
+    return s
+
+
+def scoped(q, ctx):
+    """C++ name lookup from inside the function: 'theRoadArray' in AI::Road::Lane::Class::f is the first of
+    AI::Road::Lane::Class::theRoadArray, AI::Road::Lane::theRoadArray, AI::Road::theRoadArray, ... that exists."""
+    scope = ctx.qname.split("::")[:-1] if ctx and ctx.qname else []
+    for k in range(len(scope), 0, -1):
+        cand = "::".join(scope[:k] + [q])
+        if cand in M.gmap:
+            return M.gmap[cand]
+        if cand in M.fn_orig:
+            return M.fn_orig[cand]
+        if cand in M.orig2port and M.orig2port[cand] in M.types:
+            return M.orig2port[cand]
+    return None
+
+
+def rw_qualified(s, ctx):
+    """Qualified names: types, globals, free functions, method calls."""
+    out, pos = [], 0
+    for m in RE_QUAL.finditer(s):
+        if m.start() < pos:
+            continue
+        q = m.group(1)
+        after = s[m.end():m.end() + 1]
+        rep = None
+        if q in M.gmap:
+            rep = M.gmap[q]
+        elif flat(q) in M.types or q in M.orig2port:
+            rep = M.orig2port.get(q, flat(q))
+        elif q in M.fn_orig:
+            rep = M.fn_orig[q]
+        elif flat(q) in M.funcs or flat(q) in M.globals:
+            rep = flat(q)
+        elif M.suffix.get(q) and (M.suffix[q] in M.funcs or M.suffix[q] in M.globals or M.suffix[q] in M.types):
+            rep = M.suffix[q]
+        elif scoped(q, ctx):
+            rep = scoped(q, ctx)
+        else:
+            cls_q, meth = q.rsplit("::", 1)
+            cls = M.orig2port.get(cls_q, flat(cls_q))
+            if cls not in M.types and M.suffix.get(cls_q) in M.types:
+                cls = M.suffix[cls_q]
+            ms = M.all_methods(cls)
+            if after == "(" and cls in M.types and meth.lstrip("~") == cls.split("__")[-1] and \
+                    meth.lstrip("~") in (cls, cls_q.split("::")[-1]):
+                p = m.end()
+                e = match_paren(s, p)
+                args = [rw_qualified(x, ctx) for x in split_args(s[p + 1:e])]
+                if args:
+                    out.append(s[pos:m.start()])
+                    if meth.startswith("~"):
+                        flag = args[1].strip() if len(args) > 1 else "2"
+                        out.append(f"delete (({cls} *)({args[0]}))" if flag in ("1", "3")
+                                   else f"(({cls} *)({args[0]}))->~{cls}()")
+                    else:
+                        out.append(f"new ((void *)({args[0]})) {cls}({', '.join(args[1:])})")
+                    pos = e + 1
+                    continue
+            if after == "(" and meth in ms:
+                if ms[meth]:
+                    rep = f"{cls}::{meth}"
+                else:
+                    p = m.end()
+                    e = match_paren(s, p)
+                    args = split_args(s[p + 1:e])
+                    if args:
+                        args = [rw_qualified(x, ctx) for x in args]
+                        out.append(s[pos:m.start()])
+                        out.append(f"(({cls} *)({args[0]}))->{cls}::{meth}({', '.join(args[1:])})")
+                        pos = e + 1
+                        continue
+        if rep is not None:
+            out.append(s[pos:m.start()]); out.append(rep); pos = m.end()
+    out.append(s[pos:])
+    return "".join(out)
+
+
+def rw_own_calls(s, ctx):
+    """Unqualified calls Ghidra writes for methods of the current class: 'F(this,...)' -> 'this->F(...)'."""
+    if not ctx.cmethods:
+        return s
+    out, pos = [], 0
+    for m in re.finditer(r"(?<![\w.>:])(\w+)\(", s):
+        if m.start() < pos:
+            continue
+        f = m.group(1)
+        if f not in ctx.cmethods or ctx.cmethods[f]:
+            continue
+        p = m.end() - 1
+        e = match_paren(s, p)
+        args = [rw_own_calls(x, ctx) for x in split_args(s[p + 1:e])]
+        if not args:
+            continue
+        out.append(s[pos:m.start()])
+        out.append(f"({args[0]})->{ctx.cls}::{f}({', '.join(args[1:])})" if args[0] != "this"
+                   else f"this->{f}({', '.join(args[1:])})")
+        pos = e + 1
+    out.append(s[pos:])
+    return "".join(out)
+
+
+RE_TEMP = re.compile(r"^(?:[a-z]{1,4}[A-Z]?Var\d+|[a-zA-Z]+Stack_\w+|local_\w+|this_0\d)$")
+
+
+INT_CLASS = {"int": "i32", "unsignedint": "i32", "uint": "i32", "uint32": "i32", "int32": "i32", "uint32_t": "i32",
+             "int32_t": "i32", "size_t": "i32", "dword": "i32", "unsigned": "i32",
+             "short": "i16", "unsignedshort": "i16", "ushort": "i16", "uint16": "i16", "int16": "i16",
+             "uint16_t": "i16", "int16_t": "i16", "word": "i16",
+             "char": "i8", "unsignedchar": "i8", "signedchar": "i8", "uchar": "i8", "byte": "i8", "sbyte": "i8",
+             "uint8": "i8", "int8": "i8", "uint8_t": "i8", "int8_t": "i8"}
+
+
+def norm_type(t):
+    """Type for name matching: typedefs resolved, same-size integers equal (Ghidra loses signedness)."""
+    t = re.sub(r"\s+", "", re.sub(r"\b(struct|union|enum|const)\b", "", t))
+    stars = len(t) - len(t.rstrip("*&"))
+    base = t.rstrip("*&")
+    for _ in range(8):
+        if base in INT_CLASS or base not in M.typedef:
+            break
+        base = M.typedef[base]
+    return INT_CLASS.get(base, base) + "*" * stars
+
+
+def rename_temps(s, ctx, taken_extra, params):
+    """Give Ghidra's temporaries (iVar1, pfVar2...) their PS2 names: a temporary is renamed when it is
+    the only temporary of its type and exactly one PS2 local of that type is not in use yet."""
+    stabs = {}
+    for m in re.finditer(r"^\t// (.+?)\s*\b(\w+)((?:\[\w*\])*);$", ctx.skel_body or "", re.M):
+        t, n = norm_type(m.group(1)), m.group(2)
+        if m.group(3) or n == "this":
+            continue
+        stabs.setdefault(n, set()).add(t)
+    used = set(re.findall(r"\b[A-Za-z_]\w*\b", s)) | set(taken_extra) | set(params)
+    by_type = {}
+    for n, ts in stabs.items():
+        if len(ts) == 1 and n not in used and n not in M.types and n not in M.globals and n not in M.funcs:
+            by_type.setdefault(next(iter(ts)), []).append(n)
+    temps = {}
+    for m in re.finditer(r"^  ([^\n;=()\[\]]+?)\s*(\**)(\w+);$", s, re.M):
+        if RE_TEMP.match(m.group(3)):
+            temps.setdefault(norm_type(m.group(1) + m.group(2)), []).append(m.group(3))
+    for t, ts in temps.items():
+        cands = by_type.get(t, [])
+        if len(ts) == 1 and len(cands) == 1:
+            s = re.sub(r"\b" + ts[0] + r"\b", cands[0], s)
+    return s
+
+
+def fix_cvt(s, ncvt):
+    """Ghidra shows the R5900 float->int conversion (cvt.w.s, truncating) as BITCAST(int, x). Each one not
+    directly inside BITCAST(float, ...) (the max/min bit trick, where the bit view is right) becomes
+    (int)(x), when the machine code has at least that many cvt.w.s."""
+    hits = []
+    for m in re.finditer(r"\bBITCAST\(int,", s):
+        d, k = 0, m.start() - 1                      # innermost call around this one
+        while k >= 0:
+            if s[k] == ")":
+                d += 1
+            elif s[k] == "(":
+                if d == 0:
+                    break
+                d -= 1
+            k -= 1
+        if k >= 7 and s[k - 7:k + 1] == "BITCAST(" and s.startswith("float,", k + 1):
+            continue
+        hits.append(m)
+    if not hits or len({s[m.end():match_paren(s, m.start() + 7)].strip() for m in hits}) > ncvt:
+        return s                                     # (Ghidra repeats one conversion's expression: count distinct)
+    for m in reversed(hits):
+        e = match_paren(s, m.start() + 7)
+        if e < 0:
+            return s
+        s = s[:m.start()] + "(int)(" + s[m.end():e].strip() + ")" + s[e + 1:]
+    return s
+
+
+STMT_KW = {"return", "goto", "break", "continue", "delete", "throw", "case", "else", "do"}
+
+
+def drop_unused_locals(s):
+    """Ghidra's declarations whose variable no rule left in use (vtable temporaries...)."""
+    for m in list(re.finditer(r"^  ([A-Za-z_][\w:<>, *&]*?)\b([A-Za-z_]\w*)(?:\[\w*\])?;\n", s, re.M)):
+        if m.group(1).split()[0] in STMT_KW:            # 'return x;', 'goto LAB;': statements, not declarations
+            continue
+        if len(re.findall(r"\b" + re.escape(m.group(2)) + r"\b", s)) == 1:
+            s = s.replace(m.group(0), "", 1)
+    return s
+
+
+def postfix_start(s, i):
+    """Start of the postfix expression ending just before s[i] (identifiers, '.', '->', (...), [...])."""
+    j = i
+    while j > 0:
+        c = s[j - 1]
+        if c.isalnum() or c == "_" or c == ".":
+            j -= 1
+        elif c == ">" and j > 1 and s[j - 2] == "-":
+            j -= 2
+        elif c in ")]":
+            o = {")": "(", "]": "["}[c]
+            d, k = 0, j - 1
+            while k >= 0:
+                if s[k] == c:
+                    d += 1
+                elif s[k] == o:
+                    d -= 1
+                    if d == 0:
+                        break
+                k -= 1
+            if k < 0:
+                break
+            j = k
+        else:
+            break
+    return j
+
+
+def rw_vec_index(s):
+    """X.m_Vector[i] / X.col[r][i] on long128 fields (Ghidra: float[4]) -> AP_F4(X.m_Vector)[i]."""
+    if not M.v128:
+        return s
+    rx = re.compile(r"(?:\.|->)(" + "|".join(sorted(M.v128, key=len, reverse=True)) + r")\[")
+    pos = 0
+    for _ in range(5000):
+        m = rx.search(s, pos)
+        if not m:
+            return s
+        b = postfix_start(s, m.start())
+        e = m.end() - 1
+        if M.v128[m.group(1)]:                        # array of vectors: keep the row index inside
+            e = match_paren(s, e) + 1
+            if s[e:e + 1] != "[":
+                pos = e
+                continue
+        s = s[:b] + "AP_F4(" + s[b:e] + ")" + s[e:]
+        pos = e + 7
+    return s
+
+
+def operand_end(s, i):
+    """End (exclusive) of the cast operand / unary expression starting at s[i]."""
+    while i < len(s) and s[i] == " ":
+        i += 1
+    if i < len(s) and s[i] in "&*-!~":
+        return operand_end(s, i + 1)
+    if i < len(s) and s[i] == "(":
+        e = match_paren(s, i)
+        inner = s[i + 1:e]
+        if re.fullmatch(r"\s*[A-Za-z_][\w:<>, ]*\s*\**\s*", inner):   # a cast: '(T *)expr'
+            return operand_end(s, e + 1)
+        i = e + 1
+    else:
+        m = re.match(r"[\w.]+", s[i:])
+        if not m:
+            return i
+        i += m.end()
+    while i < len(s):                                   # postfix chain
+        if s.startswith("->", i):
+            m = re.match(r"->\s*\w+", s[i:]); i += m.end() if m else 2
+        elif s[i] == ".":
+            m = re.match(r"\.\w+", s[i:]); i += m.end() if m else 1
+        elif s[i] in "([":
+            i = match_paren(s, i) + 1
+        else:
+            break
+    return i
+
+
+def arg_end(s, i):
+    d = 0
+    while i < len(s):
+        c = s[i]
+        if c in "([{":
+            d += 1
+        elif c in ")]}":
+            if d == 0:
+                return i
+            d -= 1
+        elif c == "," and d == 0:
+            return i
+        i += 1
+    return i
+
+
+def fix_line(line, col, msg):
+    """Repair one line for one clang diagnostic. -> new line, or None (no rule)."""
+    c = col - 1
+    m = (re.match(r"assigning to '(.+?)'(?: \(aka '.*?'\))? from incompatible type", msg)
+         or re.match(r"incompatible (?:pointer|integer to pointer|pointer to integer) types? assigning to '(.+?)'", msg)
+         or re.match(r"cannot initialize a variable of type '(.+?)'", msg))
+    if m:
+        t = m.group(1)
+        a = re.match(r"^(\s*.*?[^=!<>+\-*/&|^%]=)\s*(.+?);\s*$", line)
+        if a and "(" + t + ")" not in a.group(2):
+            return f"{a.group(1)} ({t})({a.group(2)});"
+        return None
+    m = re.match(r"cannot initialize return object of type '(.+?)'", msg)
+    if m:
+        a = re.match(r"^(\s*return)\s+(.+?);\s*$", line)
+        if a:
+            return f"{a.group(1)} ({m.group(1)})({a.group(2)});"
+        return None
+    m = re.match(r"non-const lvalue reference to type '(.+?)' cannot bind to a (?:temporary|value of unrelated type) of type '(.+?)'", msg)
+    if m and m.group(2).rstrip().endswith("*"):
+        e = arg_end(line, c)
+        arg = line[c:e]
+        new = arg.strip()[1:] if arg.strip().startswith("&") else f"*({arg.strip()})"
+        return line[:c] + new + line[e:]
+    m = re.match(r"no matching conversion for C-style cast from '(.+?)' to '(?:struct )?(\w+)'", msg)
+    if m and m.group(2) in M.autoptr:
+        t = m.group(2)
+        if line[c] != "(":
+            return None
+        ce = match_paren(line, c)
+        e = operand_end(line, ce + 1)
+        return line[:c] + f"{t}{{(decltype({t}::m_pPointer))({line[ce + 1:e].strip()})}}" + line[e:]
+    return None
+
+
+def rw_tokens(s, renames, local_names=frozenset(), ctx=None):
+    def tok(m):
+        w = m.group(0)
+        if w in renames:
+            return renames[w]
+        if w in UNDEF:
+            return UNDEF[w]
+        if w in M.gnames:
+            return M.gnames[w]
+        if w not in M.funcs and w not in M.globals and w not in M.types and w not in local_names:
+            r = M.suffix.get(w)
+            if r and (r in M.funcs or r in M.globals or r in M.types):
+                return r
+            r = scoped(w, ctx)
+            if r:
+                return r
+        return w
+    def tok2(m):
+        k = m.start()
+        if k and (s[k - 1] == "." or s[max(0, k - 2):k] in ("->", "::")):
+            return m.group(0)
+        return tok(m)
+    return re.sub(r"\b[A-Za-z_]\w*\b", tok2, s)
+
+
+def rw_floats(s):
+    # PS2 game code is single precision; Ghidra prints float constants without 'f'.
+    return RE_FLOAT.sub(lambda m: m.group(1) + ("f" if "." in m.group(1) or "e" in m.group(1).lower() else ""), s)
+
+
+def strip_strings(s):
+    """Copy of s with string/char literal contents blanked (for pattern checks)."""
+    return re.sub(r'"(\\.|[^"\\])*"', '""', s)
+
+
+RE_VTSTORE = re.compile(r"^\s*[^;\n]*(?:__vtable|\b_vb\w*)\s*=[^;]*;\s*$|^\s*[^;\n]*=\s*\(\w+\)\s*:*\w+_virtual_table;\s*$", re.M)
+RE_DELETE_THIS = re.compile(r"^\s*if \(\(__in_chrg & 1U?\) != 0\) \{\n\s*__builtin_delete\(this\);\n\s*\}\n", re.M)
+RE_SUBOBJ_CALL = re.compile(r"^\s*([\w:]+)::(~?)(\w+)\(((?:\(\w[\w:]* \*\))?\s*(?:this|&this->[\w.]+|&\(this->[\w.]+\)[\w.]*))"
+                            r"\s*(?:,\s*([^;]*))?\);\s*$", re.M)
+
+
+def ctor_dtor_body(body, is_dtor):
+    """GCC 2 constructor/destructor body -> the C++ body: C++ itself sets the vtables, runs base and
+    member constructors/destructors, and frees the object for 'delete'."""
+    body = RE_DELETE_THIS.sub("", body)
+    body = RE_VTSTORE.sub("", body)
+    bad = []
+
+    def sub(m):
+        cls, tilde, name, extra = m.group(1).split("::")[-1], m.group(2), m.group(3), (m.group(5) or "").strip()
+        if cls != name:
+            return m.group(0)                            # an ordinary method call
+        if tilde or extra in ("", "__in_chrg", "0", "1", "2", "3"):
+            return ""
+        bad.append(f"{cls} constructed with arguments")
+        return m.group(0)
+    body = RE_SUBOBJ_CALL.sub(sub, body)
+    if bad:
+        return body, "base/member " + bad[0]
+    body = re.sub(r"^\s*return this;\s*$", "", body, flags=re.M)
+    body = re.sub(r"\b__in_chrg\b", "1", body)
+    return body, None
+
+
+def translate_body(gtext, skel_params, ctx):
+    """-> (body, None) or (None, reason)."""
+    p = parse_ghidra(gtext)
+    if not p:
+        return None, "no Ghidra body"
+    sig, body = p
+    gparams = sig_params(sig)
+    renames, prologue = {}, []
+    if gparams and gparams[0][1] == "__return_storage_ptr__":
+        # a struct returned through a hidden pointer: write into a local, return it
+        gparams = gparams[1:]
+        prologue.append(f"\t{ctx.ret} __ret;\n\t{ctx.ret} *__return_storage_ptr__ = &__ret;")
+        body = re.sub(r"\breturn __return_storage_ptr__;", "return __ret;", body)
+    if gparams and gparams[0][1] == "this" and ctx.cls:
+        gparams = gparams[1:]
+    is_ctor = bool(ctx.method and ctx.cls and ctx.method == ctx.cls)
+    is_dtor = bool(ctx.method and ctx.method.startswith("~"))
+    if is_ctor or is_dtor:
+        gparams = [(t, n) for t, n in gparams if n != "__in_chrg"]
+        body, why = ctor_dtor_body(body, is_dtor)
+        if why:
+            return None, why
+    if len(gparams) != len(skel_params):
+        # parameters unnamed in the original source are unused: Ghidra often doesn't see them
+        used = [p for p in skel_params if not re.fullmatch(r"unused\d+", p[1])]
+        if len(gparams) == len(used):
+            skel_params = used
+        elif len(gparams) < len(skel_params) and all(re.fullmatch(r"unused\d+", p[1])
+                                                      for p in skel_params[len(gparams):]):
+            skel_params = skel_params[:len(gparams)]
+        else:
+            return None, f"parameter count differs (Ghidra {len(gparams)}, skeleton {len(skel_params)})"
+    for (gt, gn), (st, sn) in zip(gparams, skel_params):
+        if not sn:
+            return None, "unnamed skeleton parameter"
+        if "&" in st and gt.endswith("*"):
+            # Ghidra shows a C++ reference as a pointer: keep Ghidra's pointer view in a local.
+            renames[gn] = gn + "__p" if gn == sn else gn
+            prologue.append(f"\tauto *{renames[gn]} = &{sn};")
+        elif gn != sn:
+            renames[gn] = sn
+    body = re.sub(r"([\w>)\]])\n\s+\(", r"\1(", body)          # 'Cls::F\n      (args' -> 'Cls::F(args'
+    if not (is_ctor or is_dtor):
+        # an inlined constructor (after 'new'): the vtable store becomes a placement new of that class,
+        # default-initialised (no '()': fields are not zeroed; the stores that follow fill them)
+        def vt(m):
+            cls = M.orig2port.get(m.group(3), flat(m.group(3)))
+            return f"{m.group(1)}new ((void *)({m.group(2)})) {cls};" if cls in M.types else m.group(0)
+        body = re.sub(r"^(\s*)(.+?)->__vtable = \(\w+ \*\)\s*:*([\w:]+?)_virtual_table;", vt, body, flags=re.M)
+    if re.search(r"^  [\w:<>, ]+ \*this;$", body, re.M):          # inlined method: a local called 'this'
+        body = re.sub(r"\bthis\b", "this_", body)
+    body = rw_split_vcalls(body)
+    body = RE_SLABEL.sub(lambda m: string_at(int(m.group(1), 16)) or m.group(0), body)
+    s = rw_vcalls(body)
+    s = re.sub(r"&\s*(\w+|\(\w+\))->__vtable\b", r"\1", s)     # '(IBase *)&p->__vtable' -> '(IBase *)p'
+    s = rw_untyped_vcalls(s, decl_types(body, gparams, ctx))
+    s = rw_templates(s)
+    s = rw_qualified(s, ctx)
+    s = rw_own_calls(s, ctx)
+    locs = set(re.findall(r"^  [^\n;=()]*?\b(\w+)(?:\[\w*\])?;$", body, re.M)) | {n for _, n in gparams} | \
+        {n for _, n in skel_params}
+    s = rw_tokens(s, renames, locs, ctx)
+    s = rw_floats(s)
+    s = rw_vec_index(s)
+    s = drop_unused_locals(s)
+    s = rename_temps(s, ctx, renames.values(), [n for _, n in skel_params])
+    s = re.sub(r"\n(\s*\n){2,}", "\n\n", s)
+    DRAFTS[ctx.addr] = s
+    plain = strip_strings(s)
+    for rx, why in UNTRANSLATABLE:
+        if rx.search(plain):
+            return None, why
+    if re.search(r"\w::\w", strip_strings(s).replace("::~", "::")):
+        left = re.search(r"[\w:~]+::[\w~]+", strip_strings(s)).group(0)
+        if not re.fullmatch(r"\w+::~?\w+", left) or left.split("::")[0] not in M.types:
+            return None, f"unresolved qualified name {left}"
+    loc = [l for l in (ctx.skel_body or "").split("\n") if l.startswith("\t//")]
+    return "\n".join(loc + prologue + [s.rstrip()]), None
+
+
+# --------------------------------------------------------------------------------- skeletons
+RE_MARK = re.compile(r"^// 0x([0-9a-f]+) (.*)$", re.M)
+
+
+def parse_skeleton(text):
+    """-> (preamble, [dict(addr, name, marker, sig, body, rest)])."""
+    parts = RE_MARK.split(text)
+    pre, funcs = parts[0], []
+    for i in range(1, len(parts) - 2, 3):
+        addr, name, chunk = int(parts[i], 16), parts[i + 1], parts[i + 2]
+        m = re.match(r"\n(.*?\{)\n(?:(.*?)\n)?\}\n(.*)$", chunk, re.S)
+        if not m:
+            funcs.append(dict(addr=addr, name=name, raw=chunk))
+            continue
+        funcs.append(dict(addr=addr, name=name, sig=m.group(1), body=m.group(2) or "", rest=m.group(3)))
+    return pre, funcs
+
+
+def skel_params(sig):
+    j = sig.rfind(")")
+    d, i = 0, j
+    while i >= 0:
+        if sig[i] == ")":
+            d += 1
+        elif sig[i] == "(":
+            d -= 1
+            if d == 0:
+                break
+        i -= 1
+    inner = sig[i + 1:j].strip()
+    if not inner or inner == "void":
+        return [], i, j
+    out = []
+    for p in split_args(inner):
+        m = re.match(r"(.*?)(\w+)\s*(\[[^\]]*\])?\s*$", p)
+        out.append((m.group(1).strip(), m.group(2)) if m else (p, ""))
+    return out, i, j
+
+
+def sig_class_method(sig):
+    m = re.search(r"\b(\w+)::(~?\w+)\s*\(", sig)
+    return (m.group(1), m.group(2)) if m else (None, None)
+
+
+def emit(pre, funcs, results):
+    """Whole file text, and each function's (first, last) line, 1-based."""
+    buf, lines_of = [pre.rstrip("\n") + "\n\n"], {}
+    nl = buf[0].count("\n")
+    for f in funcs:
+        chunk = f"// 0x{f['addr']:x} {f['name']}\n"
+        if "raw" in f:
+            chunk += f["raw"].lstrip("\n")
+            buf.append(chunk); nl += chunk.count("\n")
+            continue
+        body, why = results[f["addr"]]
+        if body is None:
+            why_c = why.replace("\\", "/").replace('"', "'")
+            loc = "".join(l + "\n" for l in f["body"].split("\n") if l.startswith("\t//"))
+            body = loc + f'\tAUTOPORT_FAIL("{why_c}");'
+            if DEBUG and f["addr"] in DRAFTS:
+                body += "\n#if 0\n" + DRAFTS[f["addr"]] + "\n#endif"
+            if f["addr"] in M.ps2_only:
+                body = f'\tPS2_STUB("{M.ps2_only[f["addr"]]}");\n' + body
+        start = nl + 2                                   # line of the signature
+        chunk += f"{f['sig']}\n{body}\n}}\n"
+        lines_of[f["addr"]] = (start, nl + chunk.count("\n"))
+        chunk += f["rest"]
+        buf.append(chunk); nl += chunk.count("\n")
+    return "".join(buf), lines_of
+
+
+def fix_preamble(pre):
+    lines = pre.split("\n")
+    lines[0] = STATUS
+    pre = "\n".join(lines)
+    if '#include "autoport.h"' not in pre:
+        pre = pre.replace('#include "dpl.h"', '#include "dpl.h"\n#include "autoport.h"\n#include "ps2_stub.h"', 1)
+    return pre
+
+
+def compile_errors(text, path):
+    import agent
+    with tempfile.NamedTemporaryFile("w", suffix=".cpp", dir=os.path.dirname(path), delete=False) as t:
+        t.write(text)
+    try:
+        cmd = ["clang++", "-std=gnu++17", "-fsyntax-only", "-ferror-limit=0", "-x", "c++",
+               "-Werror=return-type", "-Werror=uninitialized", "-Werror=sometimes-uninitialized",
+               "-include-pch", agent.pch(), "-I", INC, t.name]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+    finally:
+        os.unlink(t.name)
+    errs = []
+    for m in re.finditer(r"^[^:\n]*:(\d+):(\d+): (?:fatal )?error: (.*)$", p.stderr, re.M):
+        errs.append((int(m.group(1)), int(m.group(2)), m.group(3)))
+    return p.returncode, errs, p.stderr
+
+
+def tidy_body(body, ctx, params):
+    """tools/tidy.py passes, fed from the model."""
+    ptr = {}
+    for t, n in params:
+        t = re.sub(r"^(?:const )?struct ", "", t.strip())
+        if re.fullmatch(r"\w+ \*", t):
+            ptr[n] = t
+    for m in re.finditer(r"^  (\w+) \*(\w+);$", body, re.M):
+        ptr.setdefault(m.group(2), m.group(1) + " *")
+    nodes = {n for n, t in ptr.items() if t == "fixed_list_node_pointers *"}
+    cm = ctx.cmethods or {}
+    taken = lambda n: n in M.globals or n in M.funcs or n in M.types or n in M.typedef or n in cm
+    nonvirtual = lambda c, meth: c in M.types and meth in M.all_methods(c) and not M.is_virtual(c, meth)
+    return tidy.tidy(body, ctx.cls, ptr, nonvirtual, taken, M.fixed_node_map(), nodes)
+
+
+def translate_file(rel, write=True, outdir=None):
+    path = os.path.join(ROOT, "src", rel)
+    text = open(path, errors="replace").read()
+    if not text.startswith("// STATUS: NOT STARTED") and not text.startswith(STATUS):
+        return rel, [], "skipped (hand-ported)"
+    # the pristine skeleton is saved on first use, so autoport can be re-run with better rules
+    skel = os.path.join(WORK, "skel", rel)
+    if text.startswith("// STATUS: NOT STARTED"):
+        if not os.path.exists(skel) or open(skel, errors="replace").read() != text:
+            os.makedirs(os.path.dirname(skel), exist_ok=True)
+            open(skel, "w").write(text)
+    elif os.path.exists(skel):
+        text = open(skel, errors="replace").read()
+    else:
+        return rel, [], "skipped (autoported, no saved skeleton)"
+    pre, funcs = parse_skeleton(text)
+    pre = fix_preamble(pre)
+    results, gdump, untidy = {}, [], {}
+    for f in funcs:
+        if "raw" in f:
+            continue
+        a = f["addr"]
+        cls, meth = sig_class_method(f["sig"])
+        ctx = Ctx(cls, meth)
+        ctx.addr = a
+        ctx.qname = f["name"]
+        ctx.skel_body = f["body"]
+        ctx.ret = re.sub(r"\s*\b(?:\w+::)?~?\w+\s*\(.*$", "", f["sig"], flags=re.S).strip() or "void"
+        if a in M.ps2_only:
+            results[a] = (None, "PS2-only")
+            continue
+        if a in M.vu0_micro:
+            results[a] = (None, f"VU0 microprogram {M.vu0_micro[a]}")
+            continue
+        g = M.ghidra.get(a)
+        if not g:
+            results[a] = (None, "Ghidra failed in round 8 and round 7")
+            continue
+        gdump.append(f"@function {a:x} (round {g[1]})\n{g[0]}")
+        if M.vf0w.get(a) == "other":
+            results[a] = (None, "VU0 reads vf0.w (1.0 on hardware, 0 in Ghidra)")
+            continue
+        params, _, _ = skel_params(f["sig"])
+        try:
+            results[a] = translate_body(g[0], params, ctx)
+        except Exception as e:                       # a rule crashed on odd input: stub, keep going
+            results[a] = (None, f"autoport error {type(e).__name__}")
+        if a in M.cvtw and results[a][0] is not None:
+            results[a] = (fix_cvt(results[a][0], M.cvtw[a]), None)
+        if M.vf0w.get(a) == "div" and results[a][0] is not None:
+            # vdiv/vrsqrt Q, vf0w, x: Ghidra prints 0.0 / x for 1.0 / x
+            results[a] = (re.sub(r"(?<![\w.])0\.0f / ", "1.0f / ", results[a][0]), None)
+        if results[a][0] is not None:
+            t = tidy_body(results[a][0], ctx, params)
+            if t != results[a][0]:
+                untidy[a] = results[a][0]
+                results[a] = (t, None)
+    # compile loop: stub every function clang complains about, until the file compiles
+    out, rc, stderr = None, 1, ""
+    nfix = {}
+    for _ in range(40):
+        out, lines_of = emit(pre, funcs, results)
+        rc, errs, stderr = compile_errors(out, path)
+        if rc == 0:
+            break
+        hit = False
+        fixed = set()
+        for ln, col, msg in errs:
+            for a, (s, e) in lines_of.items():
+                if s <= ln <= e and a in untidy and a not in fixed:
+                    results[a] = (untidy.pop(a), None)      # a readability pass broke it: plain body
+                    fixed.add(a)
+                    hit = True
+                    continue
+                if s <= ln <= e and results[a][0] is not None and a not in fixed:
+                    bl = results[a][0].split("\n")
+                    k = ln - s - 1
+                    nl = fix_line(bl[k], col, msg) if 0 <= k < len(bl) and nfix.get(a, 0) < 40 else None
+                    if nl is not None and nl != bl[k]:
+                        bl[k] = nl
+                        results[a] = ("\n".join(bl), None)
+                        nfix[a] = nfix.get(a, 0) + 1
+                        fixed.add(a)       # one fix per function per round: columns shift
+                        hit = True
+                        break
+                if s <= ln <= e and results[a][0] is not None and a not in fixed:
+                    DRAFTS[a] = results[a][0]
+                    if DEBUG:
+                        ERRLINES.append(f"{a:x}\t{msg}\t{out.split(chr(10))[ln - 1].strip()[:200]}")
+                    results[a] = (None, "compile: " + msg[:150])
+                    hit = True
+        if not hit:
+            break
+    if outdir:
+        op = os.path.join(outdir, rel)
+        os.makedirs(os.path.dirname(op), exist_ok=True)
+        open(op, "w").write(out)
+    if write:
+        open(path, "w").write(out)
+        gp = os.path.join(WORK, "ghidra", rel + ".c")
+        os.makedirs(os.path.dirname(gp), exist_ok=True)
+        open(gp, "w").write("\n".join(gdump))
+    if DEBUG:
+        with open(os.path.join(WORK, "errlines.tsv"), "a") as fh:
+            fh.write("".join(l + "\n" for l in ERRLINES))
+        ERRLINES.clear()
+    rep = [(f"{a:x}", "ok" if b is not None else "stub", w or "") for a, (b, w) in sorted(results.items())]
+    return rel, rep, "compiles" if rc == 0 else "DOES NOT COMPILE: " + stderr[-300:].replace("\n", " | ")
+
+
+TRIALS = 40
+
+
+def _difftest_run(rel, timeout, func=None, native_timeout=60):
+    py = os.path.join(ROOT, "port/.venv/bin/python")
+    cmd = [py, "-I", os.path.join(TOOLS, "difftest.py"), rel, "--trials", str(TRIALS)] + \
+        (["--func", func] if func else [])
+    env = dict(os.environ, DPL_NATIVE_TIMEOUT=str(native_timeout))
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=ROOT, env=env)
+        return p.stdout + p.stderr, ""
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        return out, "timeout"
+
+
+RE_VERDICT = re.compile(r"^(PASS|FAIL|UNTESTED|PS2-ONLY|SAME|STUB)\s+0x([0-9a-f]+)\s+(\S+)\s*(.*)\n?((?:[ ]{9}.*\n?)?)", re.M)
+
+
+def _verdicts(out):
+    return [(m.group(2), m.group(1), (m.group(4).strip() + " " + m.group(5).strip()).strip()[:200])
+            for m in RE_VERDICT.finditer(out)]
+
+
+def _test_key(rel):
+    """Verdicts depend only on the file, the headers, the test tools and the trial count."""
+    import hashlib
+    h = hashlib.sha1(f"trials={TRIALS}".encode())
+    for p in [os.path.join(ROOT, "src", rel)] + [os.path.join(TOOLS, f) for f in ("difftest.py", "eecpu.py", "vu0.py")] + [os.path.join(ROOT, "port/test/rt.cpp")] + \
+            [os.path.join(INC, f) for f in sorted(os.listdir(INC)) if f.endswith(".h")]:
+        h.update(open(p, "rb").read())
+    return h.hexdigest()
+
+
+def difftest_file(rel, timeout):
+    """Cached run_difftest: an unchanged file (and test setup) is never tested twice."""
+    import json
+    key = _test_key(rel)
+    cp = os.path.join(WORK, "testcache", key[:2], key + ".json")
+    if os.path.exists(cp):
+        r = json.load(open(cp))
+        return rel, [tuple(x) for x in r["res"]], 0.0, (r["note"] + " (cached)").strip()
+    out = run_difftest(rel, timeout)
+    if out[3] != "timeout":
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        json.dump({"res": out[1], "note": out[3]}, open(cp, "w"))
+    return out
+
+
+def run_difftest(rel, timeout):
+    """Run the behaviour test on one file. -> (file, [(addr, verdict, detail)], seconds, note).
+    All functions run in one native binary; when it hangs (a port that never returns), the functions
+    left without output are re-run one at a time, so one bad function can't sink the whole file."""
+    import time
+    t0 = time.time()
+    out, note = _difftest_run(rel, timeout)
+    res = _verdicts(out)
+    redo = [a for a, v, d in res if v == "FAIL" and "missing output" in d]
+    if redo:
+        note = f"native run hung; {len(redo)} function(s) re-run alone"
+        got = dict((a, (v, d)) for a, v, d in res)
+        for a in redo:
+            o1, n1 = _difftest_run(rel, 300, func="0x" + a, native_timeout=20)
+            r1 = [x for x in _verdicts(o1) if x[0] == a]
+            got[a] = (r1[0][1], r1[0][2]) if r1 else ("FAIL", "hangs (no output in 20 s)" if not n1 else n1)
+        res = [(a, v, d) for a, (v, d) in got.items()]
+    if not res and not note:
+        tail = [l for l in out.strip().split("\n") if l.strip()][-1:] or [""]
+        note = "no result: " + tail[0][:200]
+    return rel, res, round(time.time() - t0, 1), note
+
+
+def run_tests(files, jobs, timeout):
+    import time
+    out = os.path.join(WORK, "difftest.tsv")
+    done = {}
+    if os.path.exists(out):
+        for r in rows(out, "\t"):
+            done.setdefault(r["file"], []).append(r)
+    todo = [f for f in files if f not in done]
+    print(f"{len(todo)} files to test ({len(done)} already in {os.path.relpath(out, ROOT)}), {jobs} workers",
+          flush=True)
+    new = not os.path.exists(out)
+    with open(out, "a", newline="") as fh, multiprocessing.get_context("fork").Pool(jobs) as pool:
+        w = csv.writer(fh, delimiter="\t")
+        if new:
+            w.writerow(["file", "addr", "verdict", "detail", "seconds", "note"])
+        t0 = time.time()
+        for i, (rel, res, sec, note) in enumerate(pool.imap_unordered(
+                _difftest_star, [(f, timeout) for f in todo]), 1):
+            if not res:
+                w.writerow([rel, "", "", "", sec, note])
+            for a, v, d in res:
+                w.writerow([rel, a, v, d, sec, note])
+            fh.flush()
+            print(f"[{i}/{len(todo)} {time.time() - t0:.0f}s] {rel}: "
+                  f"{sum(v == 'PASS' for _, v, _ in res)} pass / {len(res)} {note}", flush=True)
+
+
+def _difftest_star(a):
+    return difftest_file(*a)
+
+
+def game_files():
+    seen, out = set(), []
+    for r in rows(os.path.join(R8, "triage_files.csv")):
+        f = os.path.normpath(r["file"])
+        if r["bucket"] in GAME_BUCKETS and f not in seen and os.path.exists(os.path.join(ROOT, "src", f)):
+            seen.add(f); out.append((f, r["bucket"]))
+    return out
+
+
+def main():
+    global M
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["translate", "stats", "test"])
+    ap.add_argument("--timeout", type=int, default=1200)
+    ap.add_argument("--trials", type=int, default=40, help="test: random worlds per function (8 = quick)")
+    ap.add_argument("--fresh", action="store_true", help="test: new difftest.tsv (cached verdicts still reused)")
+    ap.add_argument("files", nargs="*")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--out", help="also write each translated file under this folder")
+    ap.add_argument("-j", type=int, default=os.cpu_count())
+    a = ap.parse_args()
+    rep_path = os.path.join(WORK, "report.tsv")
+    if a.cmd == "stats":
+        return stats(rep_path)
+    if a.cmd == "test":
+        global TRIALS
+        TRIALS = a.trials
+        if a.fresh and os.path.exists(os.path.join(WORK, "difftest.tsv")):
+            os.remove(os.path.join(WORK, "difftest.tsv"))
+        files = [os.path.normpath(f) for f in a.files] or sorted(
+            f for f, _ in game_files() if open(os.path.join(ROOT, "src", f)).readline().startswith(STATUS))
+        return run_tests(files, a.j, a.timeout)
+    M = Model()
+    buckets = dict(game_files())
+    files = list(buckets) if a.all else [os.path.normpath(f) for f in a.files]
+    import agent
+    agent.pch()
+    os.makedirs(WORK, exist_ok=True)
+    with multiprocessing.get_context("fork").Pool(a.j) as pool:
+        res = pool.starmap(translate_file, [(f, not a.dry_run, a.out) for f in files], chunksize=1)
+    old = {}
+    if os.path.exists(rep_path):
+        for r in rows(rep_path, "\t"):
+            old[(r["file"], r["addr"])] = r
+    for rel, rep, st in res:
+        for k in [k for k in old if k[0] == rel]:
+            del old[k]
+        for addr, status, why in rep:
+            old[(rel, addr)] = dict(file=rel, bucket=buckets.get(rel, ""), addr=addr, status=status,
+                                    reason=why, file_state=st)
+        if not rep:
+            print(f"{rel}: {st}")
+        elif not st.startswith("compiles"):
+            print(f"{rel}: {st}")
+    if not a.dry_run:
+        with open(rep_path, "w", newline="") as f:
+            w = csv.DictWriter(f, ["file", "bucket", "addr", "status", "reason", "file_state"], delimiter="\t")
+            w.writeheader()
+            for k in sorted(old):
+                w.writerow(old[k])
+    else:
+        for rel, rep, st in res:
+            for addr, status, why in rep:
+                print(f"{rel}\t{addr}\t{status}\t{why}")
+    stats(rep_path) if not a.dry_run else None
+
+
+def stats(rep_path):
+    import collections
+    rs = rows(rep_path, "\t")
+    by = collections.Counter((r["bucket"], r["status"]) for r in rs)
+    print("bucket      ok    stub")
+    for b in ["auto", "vecmath", "manual", "broken"]:
+        print(f"{b:8} {by[(b, 'ok')]:6} {by[(b, 'stub')]:6}")
+    print(f"total    {sum(v for (b, s), v in by.items() if s == 'ok'):6} {sum(v for (b, s), v in by.items() if s == 'stub'):6}")
+    why = collections.Counter(re.sub(r"'[^']*'", "'X'", r["reason"])[:90] for r in rs if r["status"] == "stub")
+    print("\ntop stub reasons:")
+    for w, n in why.most_common(30):
+        print(f"{n:6}  {w}")
+    bad = {r["file"] for r in rs if not r["file_state"].startswith("compiles")}
+    print(f"\nfiles not compiling: {len(bad)}")
+
+
+if __name__ == "__main__":
+    main()

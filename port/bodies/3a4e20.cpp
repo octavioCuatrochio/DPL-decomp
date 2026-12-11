@@ -1,0 +1,10 @@
+	CProximityCheckNode *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CProximityCheckNode;
+	node->m_iCheckType = -1;
+	node->m_ePreviousState = EnumState_Invalid;
+	node->m_piActor1.m_pPointer = nullptr;
+	node->m_piActor2.m_pPointer = nullptr;
+	node->m_iFlags = 0;
+	node->m_fThreshold = 0.0f;
+	node->m_bHasBeenUsed = false;
+	node->m_eCurrentState = EnumState_Invalid;
+	return node;

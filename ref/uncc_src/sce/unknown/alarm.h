@@ -1,0 +1,8 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_UNKNOWN_ALARM_H
+#define SCE_UNKNOWN_ALARM_H
+
+InitAlarm();
+
+#endif // SCE_UNKNOWN_ALARM_H

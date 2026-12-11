@@ -1,0 +1,10 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PHYSICS_DEV_PHYSICS_CODE_MODEL_BOX_H
+#define PROJECTS_PHYSICS_DEV_PHYSICS_CODE_MODEL_BOX_H
+
+GetClosestPointsBetweenEdges();
+GetShortestDistanceToBox();
+GetBoxPenetration();
+
+#endif // PROJECTS_PHYSICS_DEV_PHYSICS_CODE_MODEL_BOX_H

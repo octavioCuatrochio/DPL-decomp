@@ -1,0 +1,16 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PLATFORMCORE_PS2_PS2_RENDERER_RENDERER_OCCLUDEDSPRITE_H
+#define PROJECTS_PLATFORMCORE_PS2_PS2_RENDERER_RENDERER_OCCLUDEDSPRITE_H
+
+typedef struct {
+	A_D rgba;
+	TexturedSpriteVertexRegs vertex[2];
+} TexturedSpriteRegs;
+
+typedef struct {
+	A_D rgba;
+	SpriteVertexRegs vertex[2];
+} SpriteRegs;
+
+#endif // PROJECTS_PLATFORMCORE_PS2_PS2_RENDERER_RENDERER_OCCLUDEDSPRITE_H

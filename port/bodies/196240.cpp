@@ -1,0 +1,1 @@
+	AI__Spline__coordinateFrame(m_startPosition, m_AISplineLineArraySize, m_AISplineLineArray, m_length, parameter, returnTangentDirectionUnit, returnNormalDirectionUnit, returnBinormalDirectionUnit);

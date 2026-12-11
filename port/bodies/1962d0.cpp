@@ -1,0 +1,1 @@
+	return AI__Spline__farthestParameter(m_startPosition, m_AISplineLineArraySize, m_AISplineLineArray, m_reciprocalLength, position, returnFarthestDistanceSquared, returnFarthestPosition, returnFarthestAISplineLineIndex, returnFarthestAISplineLineParameter, returnFarthestAISplineLineStartPosition);

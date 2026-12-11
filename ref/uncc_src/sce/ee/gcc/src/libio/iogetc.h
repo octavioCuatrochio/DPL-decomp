@@ -1,0 +1,8 @@
+// STATUS: NOT STARTED
+
+#ifndef SCE_EE_GCC_SRC_LIBIO_IOGETC_H
+#define SCE_EE_GCC_SRC_LIBIO_IOGETC_H
+
+int _IO_getc(_IO_FILE *fp);
+
+#endif // SCE_EE_GCC_SRC_LIBIO_IOGETC_H

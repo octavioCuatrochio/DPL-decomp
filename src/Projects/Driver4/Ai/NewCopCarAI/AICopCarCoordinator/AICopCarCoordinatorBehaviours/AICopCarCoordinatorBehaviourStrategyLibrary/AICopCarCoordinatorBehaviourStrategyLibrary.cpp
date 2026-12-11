@@ -1,0 +1,14 @@
+// STATUS: PORTED
+// bucket: auto   PS2 file: Projects/Driver4/Ai/NewCopCarAI/AICopCarCoordinator/AICopCarCoordinatorBehaviours/AICopCarCoordinatorBehaviourStrategyLibrary/AICopCarCoordinatorBehaviourStrategyLibrary.cpp
+// Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/NewCopCarAI/AICopCarCoordinator/AICopCarCoordinatorBehaviours/AICopCarCoordinatorBehaviourStrategyLibrary/AICopCarCoordinatorBehaviourStrategyLibrary.cpp
+#include "dpl.h"
+
+// 0x123ea8 AICopCarCoordinatorBehaviourStrategyLibraryClass::AICopCarCoordinatorBehaviourStrategyLibraryClass
+AICopCarCoordinatorBehaviourStrategyLibraryClass::AICopCarCoordinatorBehaviourStrategyLibraryClass() {
+	// empty in original
+}
+
+// 0x123eb0 AICopCarCoordinatorBehaviourStrategyLibraryClass::GetBehaviourStrategy
+struct AICopCarCoordinatorBehaviourStrategyClass &AICopCarCoordinatorBehaviourStrategyLibraryClass::GetBehaviourStrategy(AICopCarCoordinatorBehaviourStrategyEnum inBehaviourStrategy) {
+	return _48AICopCarCoordinatorBehaviourStrategyLibraryClass_AICopCarCoordinatorBehaviourStrategyLibraryArray[inBehaviourStrategy];
+}

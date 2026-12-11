@@ -1,0 +1,12 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PHYSICS_DEV_PHYSICS_CODE_IMPULSE_COLLISION_H
+#define PROJECTS_PHYSICS_DEV_PHYSICS_CODE_IMPULSE_COLLISION_H
+
+dyCollisionFrameInfoGet();
+dyNoCollisionsBetween();
+dyCollisionResolve();
+dyAlgebraic();
+dyImmuneToCollisions();
+
+#endif // PROJECTS_PHYSICS_DEV_PHYSICS_CODE_IMPULSE_COLLISION_H

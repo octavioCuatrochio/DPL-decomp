@@ -1,0 +1,10 @@
+	Life__Node__Character__Face__Class *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) Life__Node__Character__Face__Class;
+	node->targetType = eTargetTypeIsNotAvailable;
+	node->m_lifeActor_characterPtr.m_pPointer = nullptr;
+	node->m_targetActor.m_pPointer = nullptr;
+	node->m_lifeActor_targetCharacterPtr.m_pPointer = nullptr;
+	node->m_lifeActor_targetVehiclePtr.m_pPointer = nullptr;
+	node->m_initialGameStepIndex = 0;
+	node->m_initialActorCharacterHeading = 0.0f;
+	node->m_actorCharacterHeadingChangePerGameStep = 0.0f;
+	return node;

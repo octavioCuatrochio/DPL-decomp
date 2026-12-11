@@ -1,0 +1,13 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PHYSICS_DEV_PHYSICS_CODE_OBJECTS_OBAPPLY_H
+#define PROJECTS_PHYSICS_DEV_PHYSICS_CODE_OBJECTS_OBAPPLY_H
+
+obApplyImpulseAtCOG();
+obApplyImpulse();
+obApplyForceCG();
+obApplyTorqueCG();
+obApplyForceBody();
+obApplyForceWorld();
+
+#endif // PROJECTS_PHYSICS_DEV_PHYSICS_CODE_OBJECTS_OBAPPLY_H

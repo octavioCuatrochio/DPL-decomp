@@ -1,0 +1,52 @@
+	static float xval = 1.0f;
+	static float zval;
+	static MAv4 vec;
+	static int initialised;
+	float dirX = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[0];
+	float dirY = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[1];
+	float dirZ = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[2];
+	float shadowX = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[0];
+	float shadowY = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[1];
+	float shadowZ = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[2];
+	float shadowW = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[3];
+	xval = xval + 0.0001f;
+	float dirScale = 1.0f / SQRT(dirX * dirX + dirY * dirY + dirZ * dirZ);
+	float dirW = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[3] * dirScale;
+	float shadowScale = 1.0f / SQRT(shadowX * shadowX + shadowY * shadowY + shadowZ * shadowZ);
+	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[0] = dirX * dirScale;
+	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[1] = dirY * dirScale;
+	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[2] = dirZ * dirScale;
+	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[3] = dirW;
+	AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[0] = shadowX * shadowScale;
+	AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[1] = shadowY * shadowScale;
+	AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[2] = shadowZ * shadowScale;
+	AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[3] = shadowW * shadowScale;
+	AP_F4((this->m_currentMood).sunDirection.m_Vector)[0] = dirX * dirScale;
+	AP_F4((this->m_currentMood).sunDirection.m_Vector)[1] = dirY * dirScale;
+	AP_F4((this->m_currentMood).sunDirection.m_Vector)[2] = dirZ * dirScale;
+	AP_F4((this->m_currentMood).sunDirection.m_Vector)[3] = dirW;
+	if (1.0f < xval) {
+		xval = 0.0f;
+	}
+	zval = 1.0f - xval;
+	if (initialised == 0) {
+		initialised = 1;
+	}
+	float vecScale = 1.0f / SQRT(xval * xval + 0.0f + zval * zval);
+	AP_F4(vec.m_Vector)[0] = xval * vecScale;
+	AP_F4(vec.m_Vector)[1] = 0.0f * vecScale;
+	AP_F4(vec.m_Vector)[2] = zval * vecScale;
+	AP_F4(vec.m_Vector)[3] = 0.0f * vecScale;
+	VehicleDayNightCycleStubs__SetNightLightsDefaultOn((this->m_currentMood).m_nightTime);
+	VehicleDayNightCycleStubs__SetHeadlightBeamsRequired((this->m_currentMood).m_vehicleHeadlightBeams);
+	VehicleDayNightCycleStubs__SetHeadlightFlaresRequired((this->m_currentMood).m_vehicleHeadlightFlares);
+	VehicleDayNightCycleStubs__SetLampBlursRequired((this->m_currentMood).m_vehicleLampBlurs);
+	VehicleDayNightCycleStubs__SetLitInstancesRequired((this->m_currentMood).m_vehicleLitInstance);
+	VehicleDayNightCycleStubs__SetShadowsRequired((this->m_currentMood).m_vehicleShadowRequired);
+	VehicleDayNightCycleStubs__SetBlobShadowsRequired((this->m_currentMood).m_vehicleBlobShadowRequired);
+	((CISFXServer *)(_7hamster_g_aSingletons[0x6c]))->CISFXServer::SetHeadlightsIntensity((this->m_currentMood).m_headlightIntensity);
+	((CISFXServer *)(_7hamster_g_aSingletons[0x6c]))->CISFXServer::SetFlareSubstance((this->m_currentMood).m_uiStreetLampSubstance);
+	VehicleDayNightCycleStubs__SetDimLightsValue((this->m_currentMood).m_fNightTimeLighting);
+	((LightingEnvironment *)(_7hamster_g_aSingletons[0x5c]))->LightingEnvironment::SetEnvironmentConstants((this->m_currentMood).ambientLight, (this->m_currentMood).m_nightTime);
+	((CGameOverlayManager *)(_7hamster_g_aSingletons[0x80]))->m_piGameOverlay.m_pPointer->m_bNightLightsOn = (this->m_currentMood).m_nightTime;
+	return;

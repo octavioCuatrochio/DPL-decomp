@@ -1,0 +1,13 @@
+// STATUS: NOT STARTED
+
+#ifndef PROJECTS_PHYSICS_DEV_PHYSICS_CODE_OBJECTS_DYNAMICS_IMPULSE_H
+#define PROJECTS_PHYSICS_DEV_PHYSICS_CODE_OBJECTS_DYNAMICS_IMPULSE_H
+
+dyCollision();
+dyPushOut();
+dyPushOutObject();
+_dyPreCollisionCallBackHandle();
+_dyPostCollisionCallBackHandle();
+dyRollingFriction();
+
+#endif // PROJECTS_PHYSICS_DEV_PHYSICS_CODE_OBJECTS_DYNAMICS_IMPULSE_H
