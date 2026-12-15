@@ -230,6 +230,7 @@ OBobject	field_0xc
 OBobject	m_boundsMax
 OBobject	m_boundsMin
 OBobject	m_dynamics
+PHbaseObj	field_0x1d4
 PHbaseObj	field_0x1d8
 PHbaseObj	field_0x4
 PHbaseObj	field_0x74
@@ -252,15 +253,7 @@ PHengine	field_0x62c
 PHengine	field_0x630
 PHengine	field_0x690
 PHengine	field_0x6a0
-PHengine	field_0x6b0
-PHengine	field_0x6f0
-PHengine	field_0x6f4
-PHengine	field_0x6f8
-PHengine	field_0x6fc
 PHengine	field_0x700
-PHengine	field_0x704
-PHengine	field_0x708
-PHengine	field_0x70c
 PHflags	field_0x0
 PHflags	field_0x4
 PHmatrixCache	field_0x0

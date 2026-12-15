@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Characters/CCharacterLineOfSight.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/CCharacterLineOfSight.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -11,7 +12,7 @@
 static inline float los_vu_rsqrt(float x) {
   float ax = __builtin_fabsf(x);
   if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-  return vu0_t(1.0 / __builtin_sqrt((double)ax));
+  return vu0_rsqrt(1.0f, ax);
 }
 // vopmula / vopmsub: xyz of a x b (w lane kept by the caller)
 static inline void los_cross(const float a[4], const float b[4], float r[4]) {

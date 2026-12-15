@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x324140(initBatch: garbage batch pointer) 0x3243f8(addModel: null material on random inputs)
+// STATUS: PORTED untested: 0x324140(initBatch: garbage batch pointer) 0x3243f8(addModel: null material on random inputs) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/particlemodel.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/particlemodel.cpp
 #include "dpl.h"

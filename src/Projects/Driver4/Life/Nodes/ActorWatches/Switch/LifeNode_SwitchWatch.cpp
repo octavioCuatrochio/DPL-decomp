@@ -12,7 +12,7 @@ void CLifeNode_SwitchWatch::OnInitialise(struct CAutoPtr_CLifePropertyStream_int
 	// struct CAutoPtr_ILifeActor_int_ actor;
 	// int flags;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ actor;
+  CAutoPtr_ILifeActor_int_ actor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   int actor__s4 = 0;
   
   ((CLifePropertyStream *)(((propertiesStream)).m_pPointer))->CLifePropertyStream::GetActor((char *)"Switch", actor);

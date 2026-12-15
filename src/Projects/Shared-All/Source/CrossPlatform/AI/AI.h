@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Shared-All/Source/CrossPlatform/AI/AI.h
 // Bodies: python3 -I tools/agent.py body Projects/Shared-All/Source/CrossPlatform/AI/AI.h
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -32,8 +33,8 @@ float angleBetweenTwoVectors(struct MAv4 first, struct MAv4 second) {
   second_y = AP_F4(second.m_Vector)[1];
   second_z = AP_F4(second.m_Vector)[2];
   second_w = AP_F4(second.m_Vector)[3];
-  fVar9 = 1.0f / SQRT(fVar1 * fVar1 + first_y * first_y + first_z * first_z + first_w * first_w);
-  fVar10 = 1.0f / SQRT(second_x * second_x + second_y * second_y + second_z * second_z + second_w * second_w);
+  fVar9 = vu0_rsqrt(1.0f, fVar1 * fVar1 + first_y * first_y + first_z * first_z + first_w * first_w);
+  fVar10 = vu0_rsqrt(1.0f, second_x * second_x + second_y * second_y + second_z * second_z + second_w * second_w);
   // PS2: both vectors are normalised first (vmulq by Q), then dotted: (a*r1)*(b*r2), sum x+y, +z, +w
   fVar1 = (fVar1 * fVar9) * (second_x * fVar10) + (first_y * fVar9) * (second_y * fVar10) +
           (first_z * fVar9) * (second_z * fVar10) + (first_w * fVar9) * (second_w * fVar10);

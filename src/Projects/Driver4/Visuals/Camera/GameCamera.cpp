@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x29ff98(PS2 crashes on null mocked CreateObject singleton every trial) fails: 0x2a0f70(tester: InputManager::Step arg = null singleton + member offset, PS2 0x4 vs PC 0x10) note: C3rdPersonCamera::Initialise dpl.h signature has extra leading param (PS2 passes char, 0.0f, bReset)
+// STATUS: PORTED untested: 0x29ff98(PS2 crashes on null mocked CreateObject singleton every trial) fails: 0x2a0f70(tester: InputManager::Step arg = null singleton + member offset, PS2 0x4 vs PC 0x10) note: C3rdPersonCamera::Initialise dpl.h signature has extra leading param (PS2 passes char, 0.0f, bReset) | 0x29ff98 asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/GameCamera.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/GameCamera.cpp
 #include "dpl.h"

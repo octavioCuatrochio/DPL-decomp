@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Animation/02.12/Animation/src/animKeys.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Animation/02.12/Animation/src/animKeys.cpp
 #include "dpl.h"
+#include "ee_fpu.h"   // ee_div: div.s rounds to nearest
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -30,7 +31,7 @@ AnimLib__CompressedRotationKey::operator struct MAq() {
   float angA = vu0_mul((float)iVar3, BITCAST(float, 0x3b497496u));
   if (iVar3 != 0) {
     int rem = (int)((m >> 14) - (uint32_t)(iVar3 * iVar3));
-    angB = vu0_t((double)vu0_mul((float)rem, BITCAST(float, 0x3fc90fdbu)) / (double)(float)(iVar3 << 1));
+    angB = ee_div(vu0_mul((float)rem, BITCAST(float, 0x3fc90fdbu)), (float)(iVar3 << 1));   // div.s (asm 0x37f914)
   }
   float s1 = vu0_sin(angA);
   float s2 = vu0_sin(angB);

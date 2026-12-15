@@ -27,15 +27,14 @@ creator_function_return_type hamster__CCagedObjectCreator_AICopCarAIManagerClass
 
 // 0x390060 hamster::CCagedObjectCreator<AIChaseTargetClass, AIChaseTargetClass, 15>::Create
 creator_function_return_type hamster__CCagedObjectCreator_AIChaseTargetClass__AIChaseTargetClass__15___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(hamster__cage_detail__AllocateCageSlot(ECageType_ChaseTarget));
-  puVar1[8] = 3;
-  puVar1[9] = 0x42700000;
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  *(uint8_t *)(puVar1 + 10) = 0;
-  return puVar1;
+	// PS2: no constructor call, only these stores
+	AIChaseTargetClass *object = (AIChaseTargetClass *)(hamster__cage_detail__AllocateCageSlot(ECageType_ChaseTarget));
+	object->eTargetType = (TargetTypeEnum)3;
+	object->m_rAttractionStrength = BITCAST(float, 0x42700000);
+	object->m_piTargetCharacter.m_pPointer = nullptr;
+	object->m_piTargetMovingObject.m_pPointer = nullptr;
+	object->m_ui8BehaviourFlags = 0;
+	return object;
 }
 
 // 0x3900a0 hamster::CCagedObjectCreator<AIChasePursuerClass, AIChasePursuerClass, 17>::Create
@@ -64,13 +63,12 @@ creator_function_return_type hamster__CCagedObjectCreator_AIChasePursuerClass__A
 
 // 0x390130 hamster::CCagedObjectCreator<AIChaseAntiTargetClass, AIChaseAntiTargetClass, 16>::Create
 creator_function_return_type hamster__CCagedObjectCreator_AIChaseAntiTargetClass__AIChaseAntiTargetClass__16___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(hamster__cage_detail__AllocateCageSlot(ECageType_ChaseAntiTarget));
-  *puVar1 = 0;
-  puVar1[8] = 3;
-  puVar1[1] = 0;
-  return puVar1;
+	// PS2: no constructor call, only these stores
+	AIChaseAntiTargetClass *object = (AIChaseAntiTargetClass *)(hamster__cage_detail__AllocateCageSlot(ECageType_ChaseAntiTarget));
+	object->m_piAntiTargetCharacter.m_pPointer = nullptr;
+	object->eAntiTargetType = (AntiTargetTypeEnum)3;
+	object->m_piAntiTargetMovingObject.m_pPointer = nullptr;
+	return object;
 }
 
 // 0x390578 hamster::CCagedObjectCreator<AICopCarCoordinatorClass, AICopCarCoordinatorClass, 14>::Create
@@ -163,17 +161,16 @@ creator_function_return_type hamster__CCagedObjectCreator_ChamferArc__ChamferArc
 
 // 0x397438 hamster::CCagedObjectCreator<GenericPavementWrapper, GenericPavementWrapper, 9>::Create
 creator_function_return_type hamster__CCagedObjectCreator_GenericPavementWrapper__GenericPavementWrapper__9___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(hamster__cage_detail__AllocateCageSlot(ECageType_GenericPavement));
-  puVar1[3] = 0xc11e6666;
-  puVar1[4] = 0x411e6666;
-  puVar1[5] = 3;
-  *(uint8_t *)(puVar1 + 6) = 1;
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  puVar1[2] = 0;
-  return puVar1;
+	// PS2: no constructor call, only these stores
+	GenericPavementWrapper *object = (GenericPavementWrapper *)(hamster__cage_detail__AllocateCageSlot(ECageType_GenericPavement));
+	object->m_rLowParamaterBlockage = BITCAST(float, 0xc11e6666);
+	object->m_rHighParamaterBlockage = BITCAST(float, 0x411e6666);
+	object->eRoadSegmentType = (GenericPavementWrapper_WrappedType)3;
+	object->m_bDirectionWith = true;
+	object->pPavementSegment.m_pPointer = nullptr;
+	object->pPavementLane.m_pPointer = nullptr;
+	object->m_rStartParameter = 0.0f;
+	return object;
 }
 
 // 0x39f080 hamster::CCagedObjectCreator<CInputMap_Pause, IDefineInputMap, 27>::Create
@@ -196,12 +193,11 @@ creator_function_return_type hamster__CCagedObjectCreator_CDependencyList__CDepe
 
 // 0x3a0860 hamster::CCagedObjectCreator<CLifeEventList, CLifeEventList, 41>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeEventList__CLifeEventList__41___Create() {
-  CLifeEventList *pvVar1;
-  
-  pvVar1 = (CLifeEventList *)(hamster__cage_detail__AllocateCageSlot(ECageType_LifeProgressionEvent));
-  (*(uint8_t *)&pvVar1->m_bRequestedSpooling) = 0;
-  (*(uint8_t *)&pvVar1->m_bRestartPositionSet) = 0;
-  return pvVar1;
+	// PS2: no constructor call, only these stores
+	CLifeEventList *object = (CLifeEventList *)(hamster__cage_detail__AllocateCageSlot(ECageType_LifeProgressionEvent));
+	object->m_bRequestedSpooling = false;
+	object->m_bRestartPositionSet = false;
+	return object;
 }
 
 // 0x3a1430 hamster::CCagedObjectCreator<CLifeActor_Character, ILifeActor, 32>::Create
@@ -380,24 +376,16 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNodeCollection_10
 
 // 0x3a4d18 hamster::CCagedObjectCreator<CActorCreationNode, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CActorCreationNode__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CActorCreationNode;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CActorCreationNode vtable, then the member ctors (the implicit constructor)
+	CActorCreationNode *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CActorCreationNode;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a4da8 hamster::CCagedObjectCreator<CAreaWatchNode, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CAreaWatchNode__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CAreaWatchNode;
-  new ((void *)(&this_[1].m_wireCollection)) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CAreaWatchNode vtable, then the member ctors (the implicit constructor)
+	CAreaWatchNode *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CAreaWatchNode;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a4e20 hamster::CCagedObjectCreator<CProximityCheckNode, ILifeNode, 38>::Create
@@ -416,25 +404,17 @@ creator_function_return_type hamster__CCagedObjectCreator_CProximityCheckNode__I
 
 // 0x3a4ed8 hamster::CCagedObjectCreator<CStatusControlNode, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CStatusControlNode__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CStatusControlNode;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CStatusControlNode vtable, then the member ctors (the implicit constructor)
+	CStatusControlNode *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CStatusControlNode;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a4f68 hamster::CCagedObjectCreator<CStatusWatchNode, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CStatusWatchNode__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CStatusWatchNode;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  *(uint8_t *)&this_[1].m_wireCollection.m_pNodeFactory = 0;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CStatusWatchNode vtable, then the member ctors (the implicit constructor)
+	CStatusWatchNode *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CStatusWatchNode;
+	node->m_stateChanger.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a4fc0 hamster::CCagedObjectCreator<Life::Node::Character::DrawWeapon::Class, ILifeNode, 38>::Create
@@ -543,13 +523,10 @@ creator_function_return_type hamster__CCagedObjectCreator_Life__Node__Character_
 
 // 0x3a53f0 hamster::CCagedObjectCreator<Life::Node::Character::Animation::Class, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_Life__Node__Character__Animation__Class__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  this_[1].m_pOwner.m_pPointer = (CLifeEventData *)0x0;
-  new ((void *)(this_)) Life__Node__Character__Animation__Class;
-  return this_;
+	// PS2: BaseLifeNode ctor, the Life__Node__Character__Animation__Class vtable, then the member ctors (the implicit constructor)
+	Life__Node__Character__Animation__Class *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) Life__Node__Character__Animation__Class;
+	node->m_lifeActor_characterPtr.m_pPointer = nullptr;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5490 hamster::CCagedObjectCreator<Life::Node::Character::Attack::Class, ILifeNode, 39>::Create
@@ -570,24 +547,16 @@ creator_function_return_type hamster__CCagedObjectCreator_Life__Node__Character_
 
 // 0x3a5548 hamster::CCagedObjectCreator<CLifeNode_Accumulator, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Accumulator__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Accumulator;
-  new ((void *)((WireCollection *)&this_[1].m_pOwner)) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Accumulator vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Accumulator *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Accumulator;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a55d8 hamster::CCagedObjectCreator<CLifeNode_Converter, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Converter__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Converter;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Converter vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Converter *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Converter;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5670 hamster::CCagedObjectCreator<CLifeNode_CounterControl, ILifeNode, 38>::Create
@@ -598,133 +567,86 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CounterContr
 
 // 0x3a5710 hamster::CCagedObjectCreator<CLifeNode_CounterWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CounterWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CounterWatch;
-  new ((void *)((ScriptedCounter *)(this_ + 1))) ScriptedCounter();
-  new ((void *)((WireCollection *)&this_[1].m_pOwner)) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CounterWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CounterWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CounterWatch;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a57a8 hamster::CCagedObjectCreator<CLifeNode_GroupBroadcast, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_GroupBroadcast__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_GroupBroadcast;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_GroupBroadcast vtable, then the member ctors (the implicit constructor)
+	CLifeNode_GroupBroadcast *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_GroupBroadcast;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5838 hamster::CCagedObjectCreator<CLifeNode_Iterator, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Iterator__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Iterator;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Iterator vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Iterator *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Iterator;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a58c8 hamster::CCagedObjectCreator<CLifeNode_Random, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Random__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Random;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Random vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Random *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Random;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5958 hamster::CCagedObjectCreator<CLifeNode_Tally, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Tally__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Tally;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Tally vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Tally *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Tally;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a59e8 hamster::CCagedObjectCreator<CLifeNode_Timer, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Timer__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Timer;
-  new ((void *)((WireCollection *)&this_[1].m_pOwner)) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Timer vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Timer *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Timer;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5a50 hamster::CCagedObjectCreator<CLifeNode_RandomTimer, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_RandomTimer__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_RandomTimer;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_RandomTimer vtable, then the member ctors (the implicit constructor)
+	CLifeNode_RandomTimer *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_RandomTimer;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5ab0 hamster::CCagedObjectCreator<CLifeNode_LogicStart, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_LogicStart__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_LogicStart;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_LogicStart vtable, then the member ctors (the implicit constructor)
+	CLifeNode_LogicStart *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_LogicStart;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5b10 hamster::CCagedObjectCreator<CLifeNode_LogicStop, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_LogicStop__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_LogicStop;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_LogicStop vtable, then the member ctors (the implicit constructor)
+	CLifeNode_LogicStop *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_LogicStop;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5b50 hamster::CCagedObjectCreator<CLifeNode_MissionComplete, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_MissionComplete__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_MissionComplete;
-  new ((void *)((LocalisedString *)(this_ + 1))) LocalisedString();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_MissionComplete vtable, then the member ctors (the implicit constructor)
+	CLifeNode_MissionComplete *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_MissionComplete;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5b98 hamster::CCagedObjectCreator<CLifeNode_MissionFailed, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_MissionFailed__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_MissionFailed;
-  new ((void *)((COneTimeSound *)(this_ + 1))) COneTimeSound();
-  new ((void *)((LocalisedString *)&this_[2].m_wireCollection.m_pNodeFactory)) LocalisedString();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_MissionFailed vtable, then the member ctors (the implicit constructor)
+	CLifeNode_MissionFailed *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_MissionFailed;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5be8 hamster::CCagedObjectCreator<CLifeNode_MissionStart, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_MissionStart__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_MissionStart;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_MissionStart vtable, then the member ctors (the implicit constructor)
+	CLifeNode_MissionStart *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_MissionStart;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a5c78 hamster::CCagedObjectCreator<Life::Node::Watch::Crouched::Class, ILifeNode, 38>::Create
@@ -838,33 +760,23 @@ creator_function_return_type hamster__CCagedObjectCreator_Life__Node__Vehicle__P
 
 // 0x3a61f0 hamster::CCagedObjectCreator<CLifeNode_VehicleAIGoto, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAIGoto__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAIGoto;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAIGoto vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAIGoto *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleAIGoto;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6238 hamster::CCagedObjectCreator<CLifeNode_VehicleAIChase, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAIChase__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAIChase;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAIChase vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAIChase *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleAIChase;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6278 hamster::CCagedObjectCreator<CLifeNode_VehicleAIWander, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAIWander__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAIWander;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAIWander vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAIWander *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleAIWander;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a62b8 hamster::CCagedObjectCreator<CLifeNode_VehicleAIAvoid, ILifeNode, 38>::Create
@@ -875,60 +787,30 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAIAvo
 
 // 0x3a6308 hamster::CCagedObjectCreator<CLifeNode_VehicleAIRaceTrack, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAIRaceTrack__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAIRaceTrack;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAIRaceTrack vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAIRaceTrack *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleAIRaceTrack;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6368 hamster::CCagedObjectCreator<CLifeNode_VehicleAIStop, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAIStop__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAIStop;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAIStop vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAIStop *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleAIStop;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a63a8 hamster::CCagedObjectCreator<CLifeNode_VehicleAiConvoy, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAiConvoy__ILifeNode__39___Create() {
-  bool bVar1;
-  BaseLifeNode *this_;
-  int iVar2;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAiConvoy;
-  iVar2 = 3;
-  do {
-    bVar1 = iVar2 != -1;
-    iVar2 = iVar2 + -1;
-  } while (bVar1);
-  iVar2 = 3;
-  do {
-    bVar1 = iVar2 != -1;
-    iVar2 = iVar2 + -1;
-  } while (bVar1);
-  iVar2 = 3;
-  do {
-    bVar1 = iVar2 != -1;
-    iVar2 = iVar2 + -1;
-  } while (bVar1);
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAiConvoy vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAiConvoy *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_VehicleAiConvoy;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6488 hamster::CCagedObjectCreator<CLifeNode_VehicleAINegotiator, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleAINegotiator__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleAINegotiator;
-  new ((void *)((CWeapon *)&this_[2].m_pOwner)) CWeapon();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleAINegotiator vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleAINegotiator *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_VehicleAINegotiator;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a64d0 hamster::CCagedObjectCreator<Life::Node::Helicopter::PathMove::Class, ILifeNode, 38>::Create
@@ -942,13 +824,9 @@ creator_function_return_type hamster__CCagedObjectCreator_Life__Node__Helicopter
 
 // 0x3a6568 hamster::CCagedObjectCreator<CLifeNode_DebugText, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_DebugText__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_DebugText;
-  new ((void *)((WireCollection *)&this_[1].m_pOwner)) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_DebugText vtable, then the member ctors (the implicit constructor)
+	CLifeNode_DebugText *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_DebugText;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a65b0 hamster::CCagedObjectCreator<CLifeNode_DisplayMessage, ILifeNode, 38>::Create
@@ -959,24 +837,17 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_DisplayMessa
 
 // 0x3a6600 hamster::CCagedObjectCreator<CLifeNode_PlayAudio, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PlayAudio__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PlayAudio;
-  new ((void *)((COneTimeSpooledSound *)(this_ + 2))) COneTimeSpooledSound();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PlayAudio vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PlayAudio *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_PlayAudio;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6668 hamster::CCagedObjectCreator<CLifeNode_InputWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_InputWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  *(uint8_t *)&this_[1].m_UID = 0;
-  new ((void *)(this_)) CLifeNode_InputWatch;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_InputWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_InputWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_InputWatch;
+	node->m_stateChangeHelper.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6760 hamster::CCagedObjectCreator<CLifeNode_TutorialMessage, ILifeNode, 39>::Create
@@ -990,23 +861,16 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_TutorialMess
 
 // 0x3a6788 hamster::CCagedObjectCreator<CLifeNode_HUDBarControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDBarControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_HUDBarControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_HUDBarControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_HUDBarControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_HUDBarControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a67c8 hamster::CCagedObjectCreator<CLifeNode_HUDBarInitialise, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDBarInitialise__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_HUDBarInitialise;
-  new ((void *)((LocalisedString *)&this_[1].m_pOwner)) LocalisedString();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_HUDBarInitialise vtable, then the member ctors (the implicit constructor)
+	CLifeNode_HUDBarInitialise *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_HUDBarInitialise;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6830 hamster::CCagedObjectCreator<CLifeNode_HUDBarWatch, ILifeNode, 38>::Create
@@ -1024,24 +888,17 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDClockCont
 
 // 0x3a68e0 hamster::CCagedObjectCreator<CLifeNode_HUDClockWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDClockWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  *(uint8_t *)&this_[1].m_wireCollection.m_owningNode.m_pPointer = 0;
-  new ((void *)(this_)) CLifeNode_HUDClockWatch;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_HUDClockWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_HUDClockWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_HUDClockWatch;
+	node->m_stateChanger.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6928 hamster::CCagedObjectCreator<CLifeNode_HUDDistanceControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDDistanceControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_HUDDistanceControl;
-  new ((void *)((LocalisedString *)&this_[1].m_pOwner)) LocalisedString();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_HUDDistanceControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_HUDDistanceControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_HUDDistanceControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6af8 hamster::CCagedObjectCreator<CLifeNode_HUDLapCounterControl, ILifeNode, 40>::Create
@@ -1059,22 +916,16 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDLapCounte
 
 // 0x3a6bf8 hamster::CCagedObjectCreator<CLifeNode_HUDItemFlash, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HUDItemFlash__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_HUDItemFlash;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_HUDItemFlash vtable, then the member ctors (the implicit constructor)
+	CLifeNode_HUDItemFlash *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_HUDItemFlash;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6c38 hamster::CCagedObjectCreator<CLifeNode_MotionBlur, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_MotionBlur__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_MotionBlur;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_MotionBlur vtable, then the member ctors (the implicit constructor)
+	CLifeNode_MotionBlur *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_MotionBlur;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6c78 hamster::CCagedObjectCreator<CLifeNode_PlayStreamedAudio, ILifeNode, 39>::Create
@@ -1089,43 +940,30 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PlayStreamed
 
 // 0x3a6cf8 hamster::CCagedObjectCreator<CLifeNode_CountdownIntro, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CountdownIntro__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CountdownIntro;
-  new ((void *)((COneTimeSound *)(this_ + 1))) COneTimeSound();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CountdownIntro vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CountdownIntro *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_CountdownIntro;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6d40 hamster::CCagedObjectCreator<CLifeNode_ScreenShake, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_ScreenShake__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_ScreenShake;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_ScreenShake vtable, then the member ctors (the implicit constructor)
+	CLifeNode_ScreenShake *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_ScreenShake;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6da0 hamster::CCagedObjectCreator<CLifeNode_AmbientMusic, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_AmbientMusic__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_AmbientMusic;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_AmbientMusic vtable, then the member ctors (the implicit constructor)
+	CLifeNode_AmbientMusic *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_AmbientMusic;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6e00 hamster::CCagedObjectCreator<CLifeNode_MusicControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_MusicControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_MusicControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_MusicControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_MusicControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_MusicControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6e88 hamster::CCagedObjectCreator<CLifeNode_CharacterWatch, ILifeNode, 38>::Create
@@ -1137,26 +975,18 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CharacterWat
 
 // 0x3a6f20 hamster::CCagedObjectCreator<CLifeNode_VehicleWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleWatch;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  *(uint8_t *)&this_[2].m_pOwner.m_pPointer = 0;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleWatch;
+	node->m_stateChanger.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a6fb8 hamster::CCagedObjectCreator<CLifeNode_VolumeWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VolumeWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VolumeWatch;
-  new ((void *)(&this_[1].m_wireCollection)) WireCollection();
-  this_[1].m_eState = '\0';
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VolumeWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VolumeWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VolumeWatch;
+	node->m_stateChanger.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7008 hamster::CCagedObjectCreator<CLifeNode_CollisionWatch, ILifeNode, 38>::Create
@@ -1174,24 +1004,18 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PropWatch__I
 
 // 0x3a70e8 hamster::CCagedObjectCreator<CLifeNode_CollectableWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CollectableWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  *(uint8_t *)&this_[1].m_UID = 0;
-  new ((void *)(this_)) CLifeNode_CollectableWatch;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CollectableWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CollectableWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CollectableWatch;
+	node->m_stateChaneeHelper.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7150 hamster::CCagedObjectCreator<CLifeNode_SwitchWatch, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_SwitchWatch__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  *(uint8_t *)&this_[1].__vtable = 0;
-  new ((void *)(this_)) CLifeNode_SwitchWatch;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_SwitchWatch vtable, then the member ctors (the implicit constructor)
+	CLifeNode_SwitchWatch *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_SwitchWatch;
+	node->m_stateChangeHelper.m_bInitialised = false;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a71e0 hamster::CCagedObjectCreator<CLifeNode_HelicopterWatch, ILifeNode, 38>::Create
@@ -1210,44 +1034,30 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_ChaserWatch_
 
 // 0x3a72e0 hamster::CCagedObjectCreator<CLifeNode_PlayFMV, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PlayFMV__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PlayFMV;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PlayFMV vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PlayFMV *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PlayFMV;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a74d8 hamster::CCagedObjectCreator<CLifeNode_ScreenFade, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_ScreenFade__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_ScreenFade;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_ScreenFade vtable, then the member ctors (the implicit constructor)
+	CLifeNode_ScreenFade *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_ScreenFade;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7520 hamster::CCagedObjectCreator<CLifeNode_IGCS, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_IGCS__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_IGCS;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_IGCS vtable, then the member ctors (the implicit constructor)
+	CLifeNode_IGCS *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_IGCS;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a75a8 hamster::CCagedObjectCreator<CLifeNode_PlayerProfileControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PlayerProfileControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PlayerProfileControl;
-  new ((void *)((COneTimeSound *)&this_[1].m_wireCollection)) COneTimeSound();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PlayerProfileControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PlayerProfileControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PlayerProfileControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7610 hamster::CCagedObjectCreator<CLifeNode_PlayerProfileWatch, ILifeNode, 38>::Create
@@ -1259,205 +1069,143 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PlayerProfil
 
 // 0x3a7678 hamster::CCagedObjectCreator<CLifeNode_GiveWeapon, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_GiveWeapon__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_GiveWeapon;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_GiveWeapon vtable, then the member ctors (the implicit constructor)
+	CLifeNode_GiveWeapon *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_GiveWeapon;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a76b8 hamster::CCagedObjectCreator<CLifeNode_ObjectiveControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_ObjectiveControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_ObjectiveControl;
-  new ((void *)((LocalisedString *)&this_[1].m_wireCollection)) LocalisedString();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_ObjectiveControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_ObjectiveControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_ObjectiveControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7720 hamster::CCagedObjectCreator<CLifeNode_VehicleControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehicleControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehicleControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehicleControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehicleControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehicleControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7780 hamster::CCagedObjectCreator<CLifeNode_Teleport, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_Teleport__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_Teleport;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_Teleport vtable, then the member ctors (the implicit constructor)
+	CLifeNode_Teleport *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_Teleport;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a77e0 hamster::CCagedObjectCreator<CLifeNode_FelonyControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_FelonyControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_FelonyControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_FelonyControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_FelonyControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_FelonyControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7868 hamster::CCagedObjectCreator<CLifeNode_ActorSet, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_ActorSet__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_ActorSet;
-  new ((void *)((CActorSetCollection *)(this_ + 1))) CActorSetCollection();
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_ActorSet vtable, then the member ctors (the implicit constructor)
+	CLifeNode_ActorSet *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_ActorSet;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a78d0 hamster::CCagedObjectCreator<CLifeNode_CharacterHealth, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CharacterHealth__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CharacterHealth;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CharacterHealth vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CharacterHealth *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CharacterHealth;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7930 hamster::CCagedObjectCreator<CLifeNode_PropControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PropControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PropControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PropControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PropControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PropControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7970 hamster::CCagedObjectCreator<CLifeNode_PropHide, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PropHide__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PropHide;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PropHide vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PropHide *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PropHide;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a79d0 hamster::CCagedObjectCreator<CLifeNode_PropAnimation, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PropAnimation__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PropAnimation;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PropAnimation vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PropAnimation *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PropAnimation;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7a30 hamster::CCagedObjectCreator<CLifeNode_PropMove, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PropMove__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PropMove;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PropMove vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PropMove *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PropMove;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7a90 hamster::CCagedObjectCreator<CLifeNode_AttachObject, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_AttachObject__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_AttachObject;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_AttachObject vtable, then the member ctors (the implicit constructor)
+	CLifeNode_AttachObject *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_AttachObject;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7af0 hamster::CCagedObjectCreator<CLifeNode_TrainMove, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_TrainMove__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_TrainMove;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_TrainMove vtable, then the member ctors (the implicit constructor)
+	CLifeNode_TrainMove *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_TrainMove;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7b50 hamster::CCagedObjectCreator<CLifeNode_RandomActorEnable, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_RandomActorEnable__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_RandomActorEnable;
-  ((HamsterRandomClass *)((HamsterRandomClass *)&this_[1].m_wireCollection))->HamsterRandomClass::seed(0x1e22b);
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_RandomActorEnable vtable, then the member ctors (the implicit constructor)
+	CLifeNode_RandomActorEnable *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_RandomActorEnable;
+	node->m_hamsterRandom.HamsterRandomClass::seed(0x1e22b);
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7bc0 hamster::CCagedObjectCreator<CLifeNode_HelicopterControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_HelicopterControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_HelicopterControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_HelicopterControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_HelicopterControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_HelicopterControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7c20 hamster::CCagedObjectCreator<CLifeNode_VehiclePartControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VehiclePartControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VehiclePartControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VehiclePartControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VehiclePartControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VehiclePartControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7c80 hamster::CCagedObjectCreator<CLifeNode_DestroyActorsInVolume, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_DestroyActorsInVolume__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_DestroyActorsInVolume;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_DestroyActorsInVolume vtable, then the member ctors (the implicit constructor)
+	CLifeNode_DestroyActorsInVolume *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_DestroyActorsInVolume;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7ce0 hamster::CCagedObjectCreator<CLifeNode_CopControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CopControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CopControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CopControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CopControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CopControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7d48 hamster::CCagedObjectCreator<CLifeNode_CivilianTrafficControl, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CivilianTrafficControl__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CivilianTrafficControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CivilianTrafficControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CivilianTrafficControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_CivilianTrafficControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7da8 hamster::CCagedObjectCreator<CLifeNode_CivilianTrafficOverride, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CivilianTrafficOverride__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CivilianTrafficOverride;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CivilianTrafficOverride vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CivilianTrafficOverride *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CivilianTrafficOverride;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7de8 hamster::CCagedObjectCreator<Life::Node::Envrionment::TimeWatchNode::Class, ILifeNode, 38>::Create
@@ -1481,62 +1229,44 @@ creator_function_return_type hamster__CCagedObjectCreator_Life__Node__Environmen
 
 // 0x3a7ec0 hamster::CCagedObjectCreator<CLifeNode_VeditControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_VeditControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VeditControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_VeditControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_VeditControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_VeditControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7f20 hamster::CCagedObjectCreator<CLifeNode_PedestrianDensity, ILifeNode, 39>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PedestrianDensity__ILifeNode__39___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PedestrianDensity;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PedestrianDensity vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PedestrianDensity *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Medium)) CLifeNode_PedestrianDensity;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7f80 hamster::CCagedObjectCreator<CLifeNode_PedestrianDensityOverride, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_PedestrianDensityOverride__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_PedestrianDensityOverride;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_PedestrianDensityOverride vtable, then the member ctors (the implicit constructor)
+	CLifeNode_PedestrianDensityOverride *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_PedestrianDensityOverride;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a7fe0 hamster::CCagedObjectCreator<CLifeNode_GoonVehicleControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_GoonVehicleControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_GoonVehicleControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_GoonVehicleControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_GoonVehicleControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_GoonVehicleControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a8040 hamster::CCagedObjectCreator<CLifeNode_DestroyCivilianTraffic, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_DestroyCivilianTraffic__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_DestroyCivilianTraffic;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_DestroyCivilianTraffic vtable, then the member ctors (the implicit constructor)
+	CLifeNode_DestroyCivilianTraffic *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_DestroyCivilianTraffic;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a80a0 hamster::CCagedObjectCreator<CLifeNode_DestroyPedestrians, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_DestroyPedestrians__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_DestroyPedestrians;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_DestroyPedestrians vtable, then the member ctors (the implicit constructor)
+	CLifeNode_DestroyPedestrians *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_DestroyPedestrians;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a80e0 hamster::CCagedObjectCreator<CLifeNode_CivilianExclusion, ILifeNode, 39>::Create
@@ -1549,42 +1279,30 @@ creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CivilianExcl
 
 // 0x3a8148 hamster::CCagedObjectCreator<CLifeNode_CivilianVehicleTypeControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CivilianVehicleTypeControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CivilianVehicleTypeControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CivilianVehicleTypeControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CivilianVehicleTypeControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CivilianVehicleTypeControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a81a8 hamster::CCagedObjectCreator<CLifeNode_CopDifficultyControl, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CopDifficultyControl__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CopDifficultyControl;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CopDifficultyControl vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CopDifficultyControl *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CopDifficultyControl;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a81e8 hamster::CCagedObjectCreator<CLifeNode_CameraSelect, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_CameraSelect__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_CameraSelect;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_CameraSelect vtable, then the member ctors (the implicit constructor)
+	CLifeNode_CameraSelect *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_CameraSelect;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a8248 hamster::CCagedObjectCreator<CLifeNode_TamperedVehicle, ILifeNode, 38>::Create
 creator_function_return_type hamster__CCagedObjectCreator_CLifeNode_TamperedVehicle__ILifeNode__38___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_TamperedVehicle;
-  return this_;
+	// PS2: BaseLifeNode ctor, the CLifeNode_TamperedVehicle vtable, then the member ctors (the implicit constructor)
+	CLifeNode_TamperedVehicle *node = new (hamster__cage_detail__AllocateCageSlot(ECageType_MissionNodes_Small)) CLifeNode_TamperedVehicle;
+	return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a8c10 hamster::CCagedObjectCreator<CLife_AIAntiTarget, CLife_AIAntiTarget, 45>::Create
@@ -1812,13 +1530,11 @@ creator_function_return_type hamster__CCagedObjectCreator_CTextStrings__ITextStr
 
 // 0x3c9990 hamster::CCagedObjectCreator<HAnimControl, HAnimControl, 3>::Create
 creator_function_return_type hamster__CCagedObjectCreator_HAnimControl__HAnimControl__3___Create() {
-  CAnimation *this_;
-  
-  this_ = (CAnimation *)(hamster__cage_detail__AllocateCageSlot(ECageType_HAnimControl));
-  new ((void *)(this_)) CAnimation();
-  *(uint8_t *)&this_[1].m_subAnimations.elems[1].m_pPointer = 0;
-  this_[1].m_subAnimations.elems[0].m_pPointer = (SubAnimation *)0x0;
-  return this_;
+  HAnimControl *control = (HAnimControl *)(hamster__cage_detail__AllocateCageSlot(ECageType_HAnimControl));
+  new ((void *)(&control->m_internal)) CAnimation();
+  control->m_bBaseInitialised = false;
+  control->m_piSkeleton.m_pPointer = nullptr;
+  return control;
 }
 
 // 0x3c9f98 hamster::CCagedObjectCreator<CInputMap, IInputMap, 6>::Create

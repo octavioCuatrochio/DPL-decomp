@@ -23,7 +23,7 @@ static inline tParticlesColourType ps2_colour(float f) {
 }
 
 static CParticlesEmitter *NewEmitter(struct CAutoPtr_IModelContainer_int_ pModelContainer, int line, uint32 material, unsigned int maxParticles) {
-	CParticlesEmitter *pEmitter = (CParticlesEmitter *)operator_new(0x134, (char *)"z:/Projects/Driver4/Sfx/sfxExplosion.cpp", line);
+	CParticlesEmitter *pEmitter = (CParticlesEmitter *)operator_new(sizeof(CParticlesEmitter), (char *)"z:/Projects/Driver4/Sfx/sfxExplosion.cpp", line);
 	return new ((void *)pEmitter) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{material}, PARTICLES_SPRITE, maxParticles);
 }
 

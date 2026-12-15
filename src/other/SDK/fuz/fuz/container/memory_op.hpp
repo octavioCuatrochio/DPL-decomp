@@ -1164,7 +1164,8 @@ void si_0x17e678(int __initialize_p, int __priority) {
 		// TU-local copy, not the dpl.h global: ShootPositionOffset_Seated.m_Vector[3] = 0.0;
 		_12garage_store_piModVehicle.m_pPointer = nullptr;
 		_12garage_store_modprops.SetDefaults();
-		// PS2 vptr store (C++ sets the vptr of the global): _12garage_store_shortstop.__vtable = (cCatchModVehicleDeletion__vtable *)garage_store__cCatchModVehicleDeletion_virtual_table;
+		// the PS2 stores cCatchModVehicleDeletion's vptr into the global: construct it in place (a vptr is all it holds)
+		new (&_12garage_store_shortstop) garage_store__cCatchModVehicleDeletion();
 		hamster__RegisterObject(hamster__CHamsterObjectCreator_CGameState_VEdit__IState___Create, EStateType_VEdit);
 	}
 }
@@ -1674,8 +1675,9 @@ void _GLOBAL__I_z__Projects_Driver4_Simulation_Fragments_Types_Grenade_cppiBaaaa
 // same signature as 0x103c38 (__static_initialization_and_destruction_0): GCC emits several copies of ctors/dtors; port it once there.
 void si_0x27f140(int __initialize_p, int __priority) {
 	if (__priority == 0xffff && __initialize_p != 0) {
-		// PS2 vptr store (C++ sets the vptr of the global): g_post_collision_CB_handler.__vtable = (IPostCollisionCallBack__vtable *)FragmentCBHandler__IPostCollisionCallBack_virtual_table;
-		// PS2 vptr store (C++ sets the vptr of the global): g_post_collision_CB_handler.__vtable = (FragmentCBHandler__vtable *)FragmentCBHandler_virtual_table;
+		// the PS2 stores FragmentCBHandler's two vptrs (IPostCollisionCallbackHandle / IPostCollisionCallBack bases) into the
+		// global: construct it in place (the vptrs are all it holds)
+		new (&g_post_collision_CB_handler) FragmentCBHandler();
 	}
 }
 

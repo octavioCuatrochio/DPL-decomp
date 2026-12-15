@@ -11,7 +11,7 @@ void CLifeNode_HelicopterControl::OnInitialise(struct CAutoPtr_CLifePropertyStre
 	// locals in the PS2 build (incl. inlined callees):
 	// struct CAutoPtr_ILifeActor_int_ pActor;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ pActor;
+  CAutoPtr_ILifeActor_int_ pActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   (*(uint32_t *)&this->m_value) = 0x3f800000;
   ((CLifePropertyStream *)(((propertiesStream)).m_pPointer))->CLifePropertyStream::GetActor((char *)"Helicopter", pActor);

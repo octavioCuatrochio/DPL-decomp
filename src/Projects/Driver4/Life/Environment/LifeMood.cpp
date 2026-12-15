@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Life/Environment/LifeMood.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Environment/LifeMood.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -250,14 +251,14 @@ void CLifeMood::BlendMoods(struct CLifeMood &mood1, struct CLifeMood &mood2, flo
     // dirLight.vDir with y = 0, normalised (vrsqrt); camera matrix col[2] with y = 0, normalised; dot * 0.5 + 0.5
     {
       float d[4] = {fVar1, 0.0f, fVar2, fVar3};
-      float dq = (float)(1.0 / sqrt((double)(((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]) + d[3] * d[3])));
+      float dq = vu0_rsqrt(1.0f, (((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]) + d[3] * d[3]));
       for (int k = 0; k < 4; k++) d[k] = d[k] * dq;
       this_00 = GameCamera::GetInstance();
       camMat = this_00->GetCameraMatrix();
       float c[4];
       memcpy(c, &camMat.m_Matrix.col[2], 16);
       c[1] = 0.0f;
-      float cq = (float)(1.0 / sqrt((double)(((c[0] * c[0] + c[1] * c[1]) + c[2] * c[2]) + c[3] * c[3])));
+      float cq = vu0_rsqrt(1.0f, (((c[0] * c[0] + c[1] * c[1]) + c[2] * c[2]) + c[3] * c[3]));
       for (int k = 0; k < 4; k++) c[k] = c[k] * cq;
       float dot = ((c[0] * d[0] + c[1] * d[1]) + c[2] * d[2]) + c[3] * d[3];
       fVar1 = dot * 0.5f + 0.5f;
@@ -564,7 +565,9 @@ bool CLifeMood::AreYouDoneYet() {
 					break;
 				case EDT_BOOL: {
 					found = true;
-					uint value;
+					// ScanUINT leaves value unwritten on non-numeric text: the PS2 then stores != 0 of a stack word
+					// nothing wrote (sp + 0x540). 0 here: no read of an unset local; real mood files always have a number.
+					uint value = 0;
 					parser->ScanUINT(&value, file);
 					*(bool *)dataRequests[i].dataAddress = value != 0;
 					break;

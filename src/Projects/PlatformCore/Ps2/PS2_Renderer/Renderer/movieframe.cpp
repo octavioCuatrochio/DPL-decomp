@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x336b78(addFrame: PS2 writes MovieHeader/MovieBlock/MovieFooter past the DmaEntry into the DMA buffer; random inputs crash; PC DmaTag is 24 bytes, see dma.cpp blocker)
+// STATUS: PORTED untested: 0x336b78(addFrame: PS2 writes MovieHeader/MovieBlock/MovieFooter past the DmaEntry into the DMA buffer; random inputs crash; PC DmaTag is 24 bytes, see dma.cpp blocker) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/movieframe.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/movieframe.cpp
 #include "dpl.h"

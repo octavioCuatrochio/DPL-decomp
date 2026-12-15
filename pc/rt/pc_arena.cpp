@@ -33,7 +33,12 @@ __attribute__((constructor(99))) static void pc_no_aslr(int argc, char **argv, c
 namespace pcarena {
 namespace {
 
-constexpr uintptr_t kBase = 0x01800000;   // just above the image (it ends near 0x1270000) and libc's first brk pages
+#ifndef DPL_PC_ARENA_BASE
+#define DPL_PC_ARENA_BASE 0x01800000   // above the game data (.bss ends near 0x600000); the text segment is far above (pc/CMakeLists.txt)
+#endif
+// the recorder build (CMake DPL_PC_RECORD) sets a higher base; game data must stay below 64 MB (26-bit Substance
+// chain addresses, above)
+constexpr uintptr_t kBase = DPL_PC_ARENA_BASE;
 constexpr uintptr_t kEnd = 0x10000000;
 constexpr size_t kHdr = 16;
 constexpr size_t kMinBlock = 32;
@@ -52,6 +57,7 @@ FreeNode *g_bins[kBins];
 bool g_ready = false;
 size_t g_used = 0;
 Header *g_last = nullptr;   // the end sentinel
+uintptr_t g_high = 0;       // everything the allocator ever wrote lies below (snapshots save [kBase, g_high))
 
 inline Header *hdr(void *p) { return (Header *)((uint8_t *)p - kHdr); }
 inline void *payload(Header *h) { return (uint8_t *)h + kHdr; }
@@ -96,6 +102,7 @@ void init() {
 	first->prevSize = 0;
 	set_size(first, (size_t)((uint8_t *)g_last - (uint8_t *)first), false);
 	bin_insert(first);
+	g_high = kBase + kMinBlock;
 	g_ready = true;
 }
 
@@ -152,6 +159,7 @@ void *alloc(size_t n, size_t align) {
 			}
 			trim(h, need);
 			g_used += h->size();
+			if ((uintptr_t)next_of(h) + kMinBlock > g_high) g_high = (uintptr_t)next_of(h) + kMinBlock;   // + a free remainder's header and links
 			return payload(h);
 		}
 	}
@@ -182,7 +190,66 @@ void free(void *p) {
 }
 
 size_t usable(void *p) { return hdr(p)->size() - kHdr; }
+size_t block_usable(const void *p) {
+	uintptr_t a = (uintptr_t)p;
+	if (!g_ready || (a & 15) || a < kBase + kHdr || !g_last || a >= (uintptr_t)g_last) return 0;
+	Header *h = hdr((void *)p);
+	size_t sz = h->size();
+	if (!h->used() || sz < kMinBlock || (uintptr_t)h + sz > (uintptr_t)g_last + kHdr) return 0;
+	if (next_of(h)->prevSize != sz) return 0;
+	if (h->prevSize) {
+		if ((uintptr_t)h - h->prevSize < kBase || prev_of(h)->size() != h->prevSize) return 0;
+	} else if ((uintptr_t)h != kBase) return 0;
+	return sz - kHdr;
+}
 bool contains(const void *p) { return (uintptr_t)p >= kBase && (uintptr_t)p < kEnd; }
 size_t used_bytes() { return g_used; }
 
+// debug (run-to-run diffing): FNV-1a over the payload of every used block, and a raw image of the arena up to the
+// last used block (block headers are in-band, so a dump can be walked offline)
+uint64_t hash_used() {
+	if (!g_ready) return 0;
+	uint64_t h = 1469598103934665603ull;
+	for (Header *b = (Header *)kBase; b != g_last; b = next_of(b)) {
+		if (!b->used()) continue;
+		const uint64_t *w = (const uint64_t *)payload(b);
+		for (size_t i = 0, n = (b->size() - kHdr) / 8; i < n; i++) h = (h ^ w[i]) * 1099511628211ull;
+	}
+	return h;
+}
+void dump(const char *path) {
+	if (!g_ready) return;
+	uintptr_t top = kBase;
+	for (Header *b = (Header *)kBase; b != g_last; b = next_of(b))
+		if (b->used()) top = (uintptr_t)next_of(b);
+	if (FILE *f = fopen(path, "wb")) {
+		fwrite((const void *)kBase, 1, top - kBase, f);
+		fclose(f);
+	}
+}
+
+// snapshots (pc/rt/pc_snapshot.cpp saves and restores the bytes of [base(), high_water()) and the sentinel)
+uintptr_t base() { return kBase; }
+uintptr_t end() { return kEnd; }
+uintptr_t high_water() { init(); return g_high; }
+void for_each_used(void (*fn)(void *payload, size_t usable, void *ctx), void *ctx) {
+	if (!g_ready) return;
+	for (Header *b = (Header *)kBase; b != g_last; b = next_of(b))
+		if (b->used()) fn(payload(b), b->size() - kHdr, ctx);
+}
+void get_state(State &st) {
+	init();
+	memcpy(st.bins, g_bins, sizeof g_bins);
+	st.used = g_used;
+	st.high = g_high;
+}
+void set_state(const State &st) {
+	init();
+	memcpy(g_bins, st.bins, sizeof g_bins);
+	g_used = st.used;
+	g_high = st.high;
+}
+
 }  // namespace pcarena
+
+#include "pc_snapshot.cpp"   // (part of this file: the build lists no other source for it)

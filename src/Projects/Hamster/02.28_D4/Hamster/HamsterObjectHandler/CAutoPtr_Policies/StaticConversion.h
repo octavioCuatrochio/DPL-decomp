@@ -5892,7 +5892,8 @@ void _GLOBAL__I_z__Projects_Driver4_Menu_MenuGui_cppWxaaaa() {
 void si_0x1e5680(int __initialize_p, int __priority) {
 	if (__priority == 0xffff && __initialize_p != 0) {
 		hamster__RegisterObject(hamster__CHamsterObjectCreator_CMenuManager__IMenuManager___Create, ESingletonType_MenuManager);
-		// PS2 vptr store (C++ sets the vptr of the global): gLoadToSR.__vtable = (LoadSR__vtable *)LoadSR_virtual_table;
+		// the PS2 stores LoadSR's vptr into the global: construct it in place (a vptr is all it holds)
+		new (&gLoadToSR) LoadSR();
 	}
 }
 

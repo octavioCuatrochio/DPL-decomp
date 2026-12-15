@@ -12,7 +12,7 @@ CSfxDebrisGlass::CSfxDebrisGlass(struct CAutoPtr_IModelContainer_int_ pModelCont
 	// struct CParticlesEmitter *pDebris;
   CParticlesEmitter *pDebris;
   
-  pDebris = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxDebrisGlass.cpp",0x22));
+  pDebris = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxDebrisGlass.cpp",0x22));
   pDebris = new ((void *)(pDebris)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0006)}, PARTICLES_SPRITE, 0x14);
   pDebris->m_tEmitterType = PARTICLES_EMITTER_QUAD;
   (pDebris->m_vParticlesAcceleration).fY = -0.001f;

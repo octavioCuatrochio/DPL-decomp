@@ -22,7 +22,7 @@ void CLifeNode_PropHide::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ p
 	// struct CAutoPtr_ILifeActor_int_ pActor;
 	// int activity;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ pActor;
+  CAutoPtr_ILifeActor_int_ pActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   int activity;
   
   ((CLifePropertyStream *)(((propertiesStream)).m_pPointer))->CLifePropertyStream::GetActor((char *)"Prop", pActor);

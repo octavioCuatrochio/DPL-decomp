@@ -436,7 +436,7 @@ void CState_GameRunning::TriggerDeadMenu() {
     ((CGameOverlayManager *)(_7hamster_g_aSingletons[0x80]))->CGameOverlayManager::EnableOverlays(false);
     ((CGameOverlayManager *)(_7hamster_g_aSingletons[0x80]))->CGameOverlayManager::EnableOverheadMap(false);
     ((CMenuManager *)(_7hamster_g_aSingletons[0x4f]))->SetScreen((EMenu)(2), (char *)"MisFailed", 0);
-    ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x42f6c8), 0);
+    ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"ingamemenu_enter", CAutoPtr_IUserCommand_int_{nullptr});
     speed__SetMasterSpeedMultiplier(1.0f);
     g_bGamePaused = true;
     this->HandleDeadMoneyDeduction();
@@ -605,7 +605,7 @@ SpeedDependentTimeFrame::~SpeedDependentTimeFrame() {
 	// locals in the PS2 build (incl. inlined callees):
 	// int __in_chrg;
 
-  void_ri__chain__unlink_ITimeFrame__ri__chain__impl__DefaultGroupId_(*((link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *)&this->m_next));
+  // inlined ~ITimeFrame (chain unlink) at the end of the PS2 body: the ported base destructor does it after this body
 
   return;
 }

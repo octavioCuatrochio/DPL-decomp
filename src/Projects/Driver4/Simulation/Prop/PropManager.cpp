@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x278c88(SmashRuntimeProp: PS2 crashes on null handles) 0x279178(SmashDestroy: PS2 crashes on null prop data) fails: 0x278160(garbage m_size past capacity) 0x2797e0/0x2799a8/0x279f98/0x27aea0(phGetModel typed int in dpl.h: tester replays a pointer, int truncates it) 0x27ab00/0x27b148/0x27b1f0/0x27b248(Handle pointer into the middle of a struct)
+// STATUS: PORTED untested: 0x278c88(SmashRuntimeProp: PS2 crashes on null handles) 0x279178(SmashDestroy: PS2 crashes on null prop data) fails: 0x278160(garbage m_size past capacity) 0x2797e0/0x2799a8/0x279f98/0x27aea0(phGetModel typed int in dpl.h: tester replays a pointer, int truncates it) 0x27ab00/0x27b148/0x27b1f0/0x27b248(Handle pointer into the middle of a struct) | untested 0x278c88/0x279178 asm-reviewed line by line 2026-12-12
 // bucket: broken   PS2 file: Projects/Driver4/Simulation/Prop/PropManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Prop/PropManager.cpp
 #include "dpl.h"
@@ -169,11 +169,12 @@ void PropManager::OnDataEvent(void *unused0, void *event_data) {
 	// unsigned int nContainerID;
 	// uint32_t issue_number;
 	// struct Handle prop_handle;
-	// the event is the first argument here: {int type; IChunkDataModule *module}
-	if (*(int *)unused0 != 1) {
+	// the event is the first argument here: a SpoolEvent {int type; IChunkDataModule *module} (module: PS2 +4, PC +8)
+	struct SpoolEvent *event = (struct SpoolEvent *)unused0;
+	if (event->m_event_type != 1) {
 		return;
 	}
-	PropDataModule *module = *(PropDataModule **)((char *)unused0 + sizeof(int));
+	PropDataModule *module = (PropDataModule *)event->m_module.m_pPointer;
 	uint32_t container_id = module->m_header->m_container_id;
 	link_prop__RuntimeProp_ri__chain__impl__DefaultGroupId_ *end = &m_used_runtime_props;
 	link_prop__RuntimeProp_ri__chain__impl__DefaultGroupId_ *p = m_used_runtime_props.m_next;
@@ -386,7 +387,7 @@ void PropManager::SmashStaticInstance(struct StaticInstSmashData &static_inst_sm
 		static_inst_smash_data.m_collide = true;
 		return;
 	}
-	struct static_inst__Instance *inst = &header->m_instances[index];
+	struct static_inst__Instance *inst = &dpl_ptr32<static_inst__Instance>(header->m_instances)[index];
 	struct MAm4 inst_to_world;
 	HAInstanceToWorld(inst_to_world, inst);
 	struct prop__CPropData prop_data;
@@ -434,7 +435,7 @@ void PropManager::SmashStaticInstance(struct StaticInstSmashData &static_inst_sm
 		chained_smash_data.m_instance_ref.m_region = static_inst_smash_data.m_instance_ref.m_region;
 		chained_smash_data.m_instance_ref.m_index = next;
 		struct static_inst__Region *r = static_inst_smash_data.m_instance_ref.m_region;
-		inst = &r->m_config.m_instance_data->m_instances[next];
+		inst = &dpl_ptr32<static_inst__Instance>(r->m_config.m_instance_data->m_instances)[next];
 		HAInstanceToWorld(inst_to_world, inst);
 		struct static_inst__Region *r2 = static_inst_smash_data.m_instance_ref.m_region;
 		if (!((r2->m_instance_state.m_disabled.m_bits[next >> 5] >> (next & 0x1f)) & 1)) {
@@ -1385,7 +1386,7 @@ struct Handle PropManager::CreateRuntimeProp(struct RuntimeInstRef instance_ref,
 	// unsigned int bit;
 	struct static_inst__Region *region = instance_ref.m_region;
 	uint32_t index = instance_ref.m_index;
-	struct static_inst__Instance *inst = &region->m_config.m_instance_data->m_instances[index];
+	struct static_inst__Instance *inst = &dpl_ptr32<static_inst__Instance>(region->m_config.m_instance_data->m_instances)[index];
 	struct CreationData data = creation_data;
 	uint32_t h = inst->m_position_y >> 16;   // lhu 0xa
 	data.m_model_handle.handle_m = ((h >> 10) << 16) | (h & 0x3ff);

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x109118(PS2 crashes on garbage); 0x1089e8/0x108ba0 FAIL only on predicate function-pointer arg (port 0xffffffff, tester gap); 0x108f80/0x108f90/0x109018 FAIL on garbage pingType index (out-of-range array, unchanged/straightforward code)
+// STATUS: PORTED untested: 0x109118(PS2 crashes on garbage); 0x1089e8/0x108ba0 FAIL only on predicate function-pointer arg (port 0xffffffff, tester gap); 0x108f80/0x108f90/0x109018 FAIL on garbage pingType index (out-of-range array, unchanged/straightforward code) | untested asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Ai/Civilian/RoadMap/AICivilianRoadMap.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/Civilian/RoadMap/AICivilianRoadMap.cpp
 #include "dpl.h"

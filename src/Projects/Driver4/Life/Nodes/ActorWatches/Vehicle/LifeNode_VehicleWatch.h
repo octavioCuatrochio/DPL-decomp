@@ -5,6 +5,5 @@
 
 // 0x3a6ed8 CLifeNode_VehicleWatch::~CLifeNode_VehicleWatch
 CLifeNode_VehicleWatch::~CLifeNode_VehicleWatch() {
-	this->m_wireCollection.~WireCollection();
-	// then the implicit BaseLifeNode::~BaseLifeNode call; C++ emits it (and delete when __in_chrg & 1).
+	// empty in original apart from ~WireCollection(m_wireCollection) and ~BaseLifeNode; C++ runs both after this (empty) body.
 }

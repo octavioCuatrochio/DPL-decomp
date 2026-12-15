@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2077d8(ctor: PS2 crashes on random input)
+// STATUS: PORTED untested: 0x2077d8(ctor: PS2 crashes on random input) | untested asm-reviewed line by line 2026-12-12
 // bucket: vecmath   PS2 file: Projects/Driver4/Sfx/sfxBulletImpact.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/sfxBulletImpact.cpp
 #include "dpl.h"
@@ -16,7 +16,7 @@ CSfxBulletImpact::CSfxBulletImpact(struct CAutoPtr_IModelContainer_int_ pModelCo
   float fVar3;
   CParticlesEmitter *pCVar4;
   
-  pCVar4 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxBulletImpact.cpp",0x26));
+  pCVar4 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxBulletImpact.cpp",0x26));
   fVar1 = 0.01f;
   pCVar4 = new ((void *)(pCVar4)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0xf);
   fVar2 = 0.05f;
@@ -46,7 +46,7 @@ CSfxBulletImpact::CSfxBulletImpact(struct CAutoPtr_IModelContainer_int_ pModelCo
   (pCVar4->m_vParticlesAcceleration).fX = 0.0f;
   (pCVar4->m_vParticlesAcceleration).fZ = 0.0f;
   this->m_Smoke = pCVar4;
-  pCVar4 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxBulletImpact.cpp",0x41));
+  pCVar4 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxBulletImpact.cpp",0x41));
   pCVar4 = new ((void *)(pCVar4)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0006)}, PARTICLES_SPRITE, 5);
   (pCVar4->m_vEmitterPositionVariation).fX = 0.2f;
   (pCVar4->m_vParticlesAcceleration).fY = -0.002f;

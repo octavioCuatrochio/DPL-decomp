@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x3960b8(PS2 crashes on every random input: null/garbage list end pointer)
+// STATUS: PORTED (0x3960b8 PASS 40 trials after the 2026-12-12 fixed_node::value fix; asm-reviewed line by line)
 // bucket: auto   PS2 file: Projects/Driver4/AI/Cop/Felon/AICopFelon.h
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/AI/Cop/Felon/AICopFelon.h
 #include "dpl.h"
@@ -17,12 +17,12 @@ static void InitSuspectCharacterDataList(ListClass &list) {
 AI__Cop__Felon__Suspect__Class::AI__Cop__Felon__Suspect__Class(struct AI__Cop__Felon__Suspect__Class &_ctor_arg) {
 	InitSuspectCharacterDataList(this->m_characterDataList);
 	this->m_felonySystemChaseStatusPtr = _ctor_arg.m_felonySystemChaseStatusPtr;
-	// Each list node has a 16-byte header (prev/next) followed by the element value.
+	// PS2 node: 8-byte prev/next header, value 16-byte aligned at node+0x10 (fixed_node<...>::value)
 	for (struct fixed_list_node_pointers *node = _ctor_arg.m_characterDataList.m_end.next;
 	     node != &_ctor_arg.m_characterDataList.m_end;) {
 		struct fixed_list_node_pointers *next = node->next;
 		struct AI__Cop__Felon__Suspect__CharacterData__Class &value =
-			*(struct AI__Cop__Felon__Suspect__CharacterData__Class *)((char *)node + 16);
+			static_cast<struct fixed_node_AI__Cop__Felon__Suspect__CharacterData__Class_fuz__fixed_list_node_pointers_ *>(node)->value;
 		this->m_characterDataList.push_back(value);
 		node = next;
 	}

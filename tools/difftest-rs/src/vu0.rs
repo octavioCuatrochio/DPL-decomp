@@ -76,6 +76,15 @@ pub fn ff(x: f64) -> u32 {
     vf_bits(x).0
 }
 
+/// EE div.s / sqrt.s: round to nearest (PCSX2 FPUDivFPCR / SQRT_S; the PC build's ps2fpu plugin does the same):
+/// the f64 result rounded half-up to 24 bits on its bit pattern, then the usual clamp / flush.
+pub fn ff_rn(x: f64) -> u32 {
+    if !x.is_finite() {
+        return ff(x);
+    }
+    ff(f64::from_bits(x.to_bits().wrapping_add(1u64 << 28) & !((1u64 << 29) - 1)))
+}
+
 #[derive(Debug)]
 pub struct VUError(pub String);
 
@@ -452,7 +461,8 @@ impl VU0 {
                     if den < 0.0 {
                         self.status |= 0x10 | 0x400;
                     }
-                    den = den.abs().sqrt();
+                    // PCSX2 (microVU RSQRT): sqrtss then divss under the VU's chop mode: the root is a float
+                    den = vf_val(ff(den.abs().sqrt()));
                 }
                 if den == 0.0 {
                     fpu_special();

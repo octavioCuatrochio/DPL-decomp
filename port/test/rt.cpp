@@ -1,5 +1,9 @@
+#include <fcntl.h>
+#include <execinfo.h>
+#include <ucontext.h>
 #include <sys/prctl.h>
 #include <sys/mman.h>
+#include <elf.h>
 #include <algorithm>
 // Behaviour tester: native runtime. Reads a world file written by tools/difftest-rs, runs every trial
 // in a forked child (crashes are results), writes the final state back in PS2 layout.
@@ -31,6 +35,7 @@ struct Obj {
 	size_t nsize;
 	std::vector<uint8_t> image; // PS2 bytes
 	int gi = -1;
+	size_t tail = 0;            // replay: raw bytes right behind the object on both sides (TAIL line)
 };
 
 static std::vector<Obj> g_objs;
@@ -76,13 +81,20 @@ static void *arena_alloc(size_t n, size_t align = 64) {
 }
 static bool in_arena(uint64_t u) { return g_arena && u >= (uintptr_t)g_arena && u < (uintptr_t)g_arena_cur; }
 
+// g_in_track: registering the block grows g_objs, and that growth comes back here through the global operator
+// new; the nested call must neither take the next PS2 ALLOC nor push into g_objs in the middle of its reallocation
+// (it did: a moved-from Obj with an empty image, then marshal_out wrote through a null image - CMemoryUnitPS2)
+static bool g_in_track = false;
 static void *track_alloc(size_t n) {
-	void *p = arena_alloc(n ? n : 1, 16);
-	if (g_rec && g_alloc_next < g_allocs.size()) {
+	// +16 slack: the next block never starts at this one's end (a one-past-the-end pointer maps to this block)
+	void *p = arena_alloc((n ? n : 1) + 16, 16);
+	if (g_rec && !g_in_track && g_alloc_next < g_allocs.size()) {
 		Alloc a = g_allocs[g_alloc_next++];
 		Obj o; o.id = -3; o.ps2 = a.ps2; o.psize = a.size; o.tid = -3; o.t = nullptr;
 		o.nat = (uint8_t *)p; o.nsize = n;
+		g_in_track = true;
 		g_objs.push_back(std::move(o));
+		g_in_track = false;
 	}
 	return p;
 }
@@ -107,6 +119,10 @@ const TR *struct_tr(int id) {
 }
 
 // ---- offset translation (PS2 offset <-> native offset inside one object) ------------------------
+static bool raw_cell_any(const NType &T);
+// an array of raw storage cells (raw_cell_any): addressed by byte on both sides (the port uses the PS2 strides in a
+// PC-widened buffer), so offset d is offset d while inside the PS2 bytes
+static bool raw_array(const TR *t) { return t->k == 'a' && t->of->k == 's' && raw_cell_any(kTypes[t->of->t]); }
 static long p2n(const TR *t, uint32_t d, size_t nsize) {
 	if (t->k == 's') {
 		const NType &T = kTypes[t->t];
@@ -123,6 +139,7 @@ static long p2n(const TR *t, uint32_t d, size_t nsize) {
 		}
 		return -1;
 	}
+	if (raw_array(t)) return d < t->n * t->of->s ? (long)d : (d == t->n * t->of->s ? (long)nsize : -1);
 	if (t->k == 'a') {
 		uint32_t es = t->of->s; size_t ne = nsize / (t->n ? t->n : 1);
 		if (!es) return -1;
@@ -149,6 +166,7 @@ static long n2p(const TR *t, size_t d, size_t nsize) {
 		}
 		return -1;
 	}
+	if (raw_array(t)) return d < t->n * t->of->s ? (long)d : (d == nsize ? (long)(t->n * t->of->s) : -1);
 	if (t->k == 'a') {
 		size_t ne = nsize / (t->n ? t->n : 1); uint32_t es = t->of->s;
 		if (!ne) return -1;
@@ -188,6 +206,36 @@ static long n2p_typed(const TR *t, size_t d, size_t nsize, int want) {
 	return -1;
 }
 
+// Like p2n, but only a subobject of struct type `want` starting exactly at PS2 offset d. PS2 offset 0 can be both
+// an object and its first member (gcc 2 puts the vptr after the first data members: CMenuElement_Base starts with
+// m_BaseExpData), while the PC puts the vptr first and the member at +8/+16: a `SMenuBaseExpData *` to PS2 offset
+// 0 must map to the member, not to the native object start (CMenuElement_Button::ResetToOriginalState replay).
+static long p2n_typed(const TR *t, uint32_t d, size_t nsize, int want) {
+	if (t->k == 's') {
+		const NType &T = kTypes[t->t];
+		if (t->t == want && d == 0) return 0;
+		for (int i = 0; i < T.nf; i++) {
+			const NField &f = T.f[i];
+			if (f.skip || f.get || f.t->k != 's' && f.t->k != 'a') continue;
+			uint32_t ps = f.base ? kTypes[f.t->t].psize : f.t->s;
+			if (d >= f.poff && d < f.poff + (ps ? ps : 1)) {
+				long r = p2n_typed(f.t, d - f.poff, f.nsize, want);
+				if (r >= 0) return (long)f.noff + r;
+			}
+		}
+		return -1;
+	}
+	if (t->k == 'a') {
+		uint32_t es = t->of->s; size_t ne = nsize / (t->n ? t->n : 1);
+		if (!es) return -1;
+		uint32_t i = d / es;
+		if (i >= t->n) return -1;
+		long r = p2n_typed(t->of, d - i * es, ne, want);
+		return r < 0 ? -1 : (long)(i * ne) + r;
+	}
+	return -1;
+}
+
 static const TR *obj_tr(const Obj &o) {
 	if (o.t) return o.t;
 	if (o.tid >= 0) return struct_tr(o.tid);
@@ -214,9 +262,14 @@ static std::vector<Ps2Sec> *ps2_data();
 static void *ps2_rodata_native(uint32_t v);
 static uint32_t native_rodata_ps2(const void *p);
 
+static void *ps2_fn_native(uint32_t v);
 void *ps2_to_native(uint32_t v) {
 	if (!v) return nullptr;
 	if (v >= 0x70000000u && v < 0x70004000u) return g_ps2_scratchpad + (v - 0x70000000u);   // ps2_scratchpad.h
+	// replay: the raw data behind an object (a header followed by its data) - same bytes on both sides, its start
+	// is the object's end (`this + 1`)
+	for (auto &o : g_objs)
+		if (o.tail && v >= o.ps2 + o.psize && v < o.ps2 + o.psize + o.tail) return o.nat + o.nsize + (v - o.ps2 - o.psize);
 	// one-past-the-end: heap objects first (a real `p + 1`), globals last (adjacent in the ELF)
 	for (int pass = 0; pass < 2; pass++)
 		for (auto &o : g_objs) {
@@ -227,11 +280,39 @@ void *ps2_to_native(uint32_t v) {
 				if (r >= 0) return o.nat + r;
 			}
 		}
+	// a global the PS2 code doesn't read or write in this trial (so not in the world) whose address is handed in
+	// (replay: `A 0 p g 2185`, FragmentCBHandler::HandleObject on &g_post_collision_CB_handler): the native
+	// global, same layout mapping as native_to_ps2_exact's reverse lookup
+	for (int gi = 0; gi < kNumGlobals; gi++) {
+		const NGlobal &G = kGlobals[gi];
+		if (G.ps2 == 0xFFFFFFFFu || !G.ps2 || !G.t || !G.addr) continue;
+		if (v >= G.ps2 && v < G.ps2 + G.t->s) {
+			long r = p2n(G.t, v - G.ps2, G.nsize);
+			if (r >= 0) return (uint8_t *)G.addr + r;
+		}
+	}
+	// a function's PS2 address (a callback recorded from the game: SpoolCentre::VisitNearbySpoolableEntitiesCalling
+	// gets &resetTTN): the native function fn_to_ps2 maps to that address
+	if (void *f = ps2_fn_native(v)) return f;
 	// the PS2's read-only data (a string-table entry: ActionMaps::m_buttonNames): its native copy, so the port
 	// reads the same bytes the PS2 reads (libc strcasecmp runs for real on both sides)
 	if (void *r = ps2_rodata_native(v)) return r;
 	if (g_foreign.size() < 4096) g_foreign.push_back(v);
 	return (void *)(kForeign | v);
+}
+
+// ps2_to_native for a pointer whose pointee struct type is known: a member subobject of that type at the address
+// wins over the enclosing object's start (see p2n_typed); anything else is ps2_to_native.
+static void *ps2_to_native_typed(uint32_t v, int want) {
+	if (v && want >= 0 && want < kNumTypes)
+		for (auto &o : g_objs) {
+			if (v < o.ps2 || v >= o.ps2 + o.psize) continue;
+			const TR *t = obj_tr(o);
+			if (!t || t->k != 's' || t->t == want) continue;
+			long r = p2n_typed(t, v - o.ps2, o.nsize, want);
+			if (r > 0) return o.nat + r;   // r == 0: same address as ps2_to_native gives
+		}
+	return ps2_to_native(v);
 }
 
 static uint32_t native_to_ps2_typed(const void *p, int want) {
@@ -255,6 +336,9 @@ static uint32_t native_to_ps2_exact(const void *p) {
 		return 0x70000000u + (uint32_t)((const unsigned char *)p - g_ps2_scratchpad);   // the PC scratchpad stand-in
 	if ((u & 0xFFFF000000000000ull) == kForeign) return (uint32_t)u;
 	if (uint32_t r = native_rodata_ps2(p); r != 0xFFFFFFFFu) return r;
+	for (auto &o : g_objs)   // replay: the raw data behind an object (see ps2_to_native)
+		if (o.tail && (const uint8_t *)p >= o.nat + o.nsize && (const uint8_t *)p < o.nat + o.nsize + o.tail)
+			return o.ps2 + o.psize + (uint32_t)((const uint8_t *)p - o.nat - o.nsize);
 	// One-past-the-end: a heap object's end is a real `p + 1` (fixed_node_allocator's next free node) and wins as
 	// before; globals sit back to back in the ELF, so a global's end is matched only after every object and
 	// global that contains p (`&AI::Cop::manager` used to map to the end of the global before it).
@@ -387,6 +471,21 @@ static uint32_t fn_to_ps2(const void *p) {
 	return it == all->end() ? 0xFFFFFFFFu : it->second;
 }
 
+// the reverse of fn_to_ps2: the file's own functions first (thunks.cpp), then every free/static function
+static void *ps2_fn_native(uint32_t v) {
+	if (dpl_fns)
+		for (const FnRef *f = dpl_fns; f->nat; f++)
+			if (f->ps2 == v) return (void *)f->nat;
+	static std::unordered_map<uint32_t, const void *> *all = nullptr;
+	if (!all) {
+		all = new std::unordered_map<uint32_t, const void *>();
+		if (dpl_all_fns)
+			for (const FnRef *f = dpl_all_fns; f->nat; f++) all->emplace(f->ps2, f->nat);
+	}
+	auto it = all->find(v);
+	return it == all->end() ? nullptr : (void *)it->second;
+}
+
 uint32_t native_to_ps2(const void *p) {
 	// below the PS2's 1 MB of kernel memory no test object lives: a small integer kept as a pointer
 	// (phGetModel's garbage 0x30) is the same value on both sides
@@ -437,14 +536,16 @@ uint64_t int_arg(uint64_t v) {
 	uint64_t hi = (uint64_t)v >> 32;
 	if (hi && hi != 0xFFFFFFFFull) return v;                         // a 64-bit value: not a truncated pointer
 	uint64_t ar = ((uint64_t)(uintptr_t)g_arena & ~0xFFFFFFFFull) | lo;   // the arena's own upper half (see arena_alloc)
-	if (in_arena(ar)) {
+	// objects there are at least 4-byte aligned: an unaligned value inside a big replay world is data that happens
+	// to fall in the arena's range (a random-number state word), not a squeezed pointer
+	if ((lo & 3) == 0 && in_arena(ar)) {
 		uint32_t r = native_to_ps2_exact((const void *)(uintptr_t)ar);
 		if (r != 0xFFFFFFFFu) return r;
 	}
 	// this program's code and data (functions, globals: &g_handler) share the upper half of their addresses
 	static const uint64_t text_hi = (uint64_t)(uintptr_t)&fn_to_ps2 & ~0xFFFFFFFFull;
 	if (uint32_t fn = fn_to_ps2((const void *)(uintptr_t)(text_hi | lo)); fn != 0xFFFFFFFFu) return fn;
-	if ((const char *)(uintptr_t)(text_hi | lo) >= etext) {
+	if ((lo & 3) == 0 && (const char *)(uintptr_t)(text_hi | lo) >= etext) {   // data: aligned (see above)
 		uint32_t r = native_to_ps2_exact((const void *)(uintptr_t)(text_hi | lo));
 		if (r != 0xFFFFFFFFu) return r;
 	}
@@ -462,6 +563,9 @@ uint32_t native_to_ps2_elem(const void *p, int tid) {
 	if (r != 0xFFFFFFFFu) return r;
 	r = native_to_ps2_exact(p);
 	if (r != 0xFFFFFFFFu) return r;
+	// a PS2 code address in a pointer field (ps2_fn_native mapped it in: a list array recorded past its end into
+	// an object holding a function pointer) maps back to it, before the element arithmetic below guesses
+	if (uint32_t fn = fn_to_ps2(p); fn != 0xFFFFFFFFu) return fn;
 	// A local of the code under test: before the element arithmetic below, which has no distance limit and
 	// would map a stack address to whichever same-typed object it happens to be a whole stride away from.
 	if (on_native_stack(p)) return kNativeStack;
@@ -503,7 +607,101 @@ static uint64_t rd(const uint8_t *p, unsigned n) { uint64_t v = 0; memcpy(&v, p,
 
 // 4-byte ints the tester itself wrote (world setup, mock replay of PS2 results): PS2 values, never a native
 // pointer squeezed into an int, so marshal_out leaves them alone (a random PS2 int can look like an arena address)
+struct P32 { char kind; int owner; uint32_t off, target; };
+struct P32Val { uint32_t nat, ps2; };
+static std::unordered_map<uintptr_t, P32Val> g_p32;   // native field address -> (native value set, PS2 value)
+static std::unordered_map<uint32_t, int> g_vt_tid;   // replay: PS2 vtable -> class (world VT lines)
+static bool guarded_create(bool (*create)(void *), void *p);
+// the native vtable pointer of class tid: what its default constructor puts at offset 0 (cached)
+static const void *native_vptr(int tid) {
+	static std::unordered_map<int, const void *> cache;
+	auto it = cache.find(tid);
+	if (it != cache.end()) return it->second;
+	const void *vp = nullptr;
+	const NType &T = kTypes[tid];
+	if (T.create && T.nsize >= 8) {
+		void *buf = aligned_alloc(64, (T.nsize + 63) & ~(size_t)63);
+		memset(buf, 0, T.nsize);
+		if (guarded_create(T.create, buf)) memcpy(&vp, buf, 8);
+		// (the temporary is not destroyed: a destructor could touch the test world)
+	}
+	cache[tid] = vp;
+	return vp;
+}
 static std::unordered_map<uintptr_t, uint32_t> g_ps2_ints;
+
+// A native vtable pointer the port wrote into raw bytes (placement new into a byte buffer: CreateInPlace_*):
+// the class's PS2 vtable. The value must be a primary vtable of this binary (offset-to-top 0, RTTI pointer in
+// the image) whose RTTI name is a flattened dpl.h class ("<len><name>") listed in the world's VT/VTN lines.
+static std::unordered_map<std::string, uint32_t> g_vt_by_name;   // dpl.h class name -> PS2 vtable
+static std::unordered_map<std::string, int> g_tid_by_name;       // dpl.h class name -> type id (same lines)
+extern "C" char __executable_start[], _end[];
+static uint32_t native_vptr_ps2(uint64_t v, int *tid = nullptr) {
+	if (g_vt_by_name.empty()) return 0;
+	const uint64_t lo = (uintptr_t)__executable_start, hi = (uintptr_t)_end;
+	// inside the image AND mapped: the image has unmapped gaps between its segments, and the candidate is any
+	// word the port wrote (a free-list link can look like an image address)
+	auto in_image = [&](uint64_t a, uint64_t n) {
+		if (!(a >= lo && a + n <= hi)) return false;
+		const uint64_t pg = (uint64_t)sysconf(_SC_PAGESIZE);
+		unsigned char vec[4];
+		const uint64_t p0 = a & ~(pg - 1), p1 = (a + n - 1) & ~(pg - 1);
+		return mincore((void *)(uintptr_t)p0, (size_t)(p1 - p0 + pg), vec) == 0;
+	};
+	if ((v & 7) || !in_image(v - 16, 16)) return 0;
+	int64_t top; memcpy(&top, (const void *)(uintptr_t)(v - 16), 8);
+	uint64_t ti; memcpy(&ti, (const void *)(uintptr_t)(v - 8), 8);
+	if (top || (ti & 7) || !in_image(ti, 16)) return 0;
+	uint64_t np; memcpy(&np, (const void *)(uintptr_t)(ti + 8), 8);   // std::type_info::__name
+	if (!in_image(np, 1)) return 0;
+	const char *nm = (const char *)(uintptr_t)np;
+	if (*nm == '*') nm++;
+	size_t len = 0;
+	while (*nm >= '0' && *nm <= '9' && len < 100000) len = len * 10 + (size_t)(*nm++ - '0');
+	if (!len || !in_image((uintptr_t)nm, len + 1) || nm[len] != 0) return 0;   // nested/template names: not ours
+	auto it = g_vt_by_name.find(std::string(nm, len));
+	if (it == g_vt_by_name.end()) return 0;
+	if (tid) { auto jt = g_tid_by_name.find(it->first); *tid = jt == g_tid_by_name.end() ? -1 : jt->second; }
+	return it->second;
+}
+
+// A real native vtable pointer of this binary: 8-aligned, offset-to-top 0, RTTI object and name in the image
+// (what native_vptr() returns for a polymorphic class; for another class it is whatever its constructor
+// stored first, which must not be taken for a vptr).
+static bool is_native_vtable(const void *p) {
+	const uint64_t v = (uintptr_t)p, lo = (uintptr_t)__executable_start, hi = (uintptr_t)_end;
+	auto in_image = [&](uint64_t a, uint64_t n) {
+		if (!(a >= lo && a + n <= hi)) return false;
+		const uint64_t pg = (uint64_t)sysconf(_SC_PAGESIZE);
+		unsigned char vec[4];
+		const uint64_t p0 = a & ~(pg - 1), p1 = (a + n - 1) & ~(pg - 1);
+		return mincore((void *)(uintptr_t)p0, (size_t)(p1 - p0 + pg), vec) == 0;
+	};
+	if (!v || (v & 7) || !in_image(v - 16, 16)) return false;
+	int64_t top; memcpy(&top, (const void *)(uintptr_t)(v - 16), 8);
+	uint64_t ti; memcpy(&ti, (const void *)(uintptr_t)(v - 8), 8);
+	if (top || (ti & 7) || !in_image(ti, 16)) return false;
+	uint64_t np; memcpy(&np, (const void *)(uintptr_t)(ti + 8), 8);
+	return in_image(np, 1);
+}
+
+// A zero-length trailing array (`unsigned int pixmap_m[0]`) has native size 0, but the PS2 layout counts its
+// elements that sit inside the struct's padding (Texture: pixmap_m[0] at 0x1c of 0x20): marshal those elements
+// at their native size when they also fit inside the native struct.
+static size_t flex_nsize(const NType &T, const NField &f) {
+	if (f.nsize || f.t->k != 'a' || !f.t->n) return f.nsize;
+	size_t ne = nat_size_of(f.t->of);
+	return f.noff + f.t->n * ne <= T.nsize ? f.t->n * ne : 0;
+}
+
+// Raw aligned storage (`struct type__N { alignas(16) char a; }`, the cells of fuz/ri buffers that allocators
+// placement-new objects into): its one declared byte stands for the whole cell, which holds the same bytes on
+// both sides. Marshalled whole; before, only byte 0 of each cell crossed and the objects placed in them were lost.
+static bool raw_cell_any(const NType &T) {   // also a PC-widened cell (alignas(8) for a PS2 4-byte cell)
+	return T.nf == 1 && !T.is_union && T.psize > 1 && T.nsize >= T.psize && T.f[0].poff == 0 && T.f[0].noff == 0 &&
+	       !T.f[0].get && T.f[0].t->k == 'i' && T.f[0].t->s == 1;
+}
+static bool raw_cell(const NType &T) { return raw_cell_any(T) && T.psize == T.nsize; }
 
 void marshal_in(const TR *t, const uint8_t *ps2, void *nat, size_t nsize) {
 	uint8_t *n = (uint8_t *)nat;
@@ -517,14 +715,52 @@ void marshal_in(const TR *t, const uint8_t *ps2, void *nat, size_t nsize) {
 	}
 	case 'b': n[0] = ps2[0]; break;
 	case 'f': case 'q': case 'o': memcpy(n, ps2, t->s < nsize ? t->s : nsize); break;
-	case 'p': case 'r': { void *q = ps2_to_native((uint32_t)rd(ps2, 4)); memcpy(n, &q, sizeof q); break; }
+	case 'p': case 'r': {
+		uint32_t v = (uint32_t)rd(ps2, 4);
+		void *q = t->of && t->of->k == 's' ? ps2_to_native_typed(v, t->of->t) : ps2_to_native(v);
+		memcpy(n, &q, sizeof q);
+		break;
+	}
 	case 'a': {
 		size_t ne = nsize / (t->n ? t->n : 1);
+		if (t->of->k == 's' && raw_cell_any(kTypes[t->of->t]) && ne >= t->of->s) {
+			// raw storage: its bytes at the same byte offsets (a PC-widened buffer, alignas(8) cells, is addressed
+			// by the port with the PS2 strides: byte k is byte k; the PC slack past the PS2 size stays zero), and (replay) an object of a known polymorphic class placed in it (its PS2
+			// vtable at a cell start) rebuilt in the native layout with the native vtable, as the port would
+			const size_t cs = t->of->s, total = (size_t)t->n * cs, ntotal = ne * t->n;
+			memcpy(n, ps2, total);
+			for (size_t w = 0; !g_vt_tid.empty() && w + 4 <= total; w += cs) {
+				auto it = g_vt_tid.find((uint32_t)rd(ps2 + w, 4));
+				if (it == g_vt_tid.end()) continue;
+				const NType &C = kTypes[it->second];
+				if (w + C.psize > total || w + C.nsize > ntotal) continue;
+				memset(n + w, 0, C.nsize);
+				if (const void *vp = native_vptr(it->second)) memcpy(n + w, &vp, 8);
+				marshal_in(struct_tr(it->second), ps2 + w, n + w, C.nsize);
+				w += ((C.psize > C.nsize ? C.psize : C.nsize) + cs - 1) / cs * cs - cs;
+			}
+			break;
+		}
 		for (uint32_t i = 0; i < t->n; i++) marshal_in(t->of, ps2 + i * t->of->s, n + i * ne, ne);
 		break;
 	}
 	case 's': {
 		const NType &T = kTypes[t->t];
+		if (raw_cell(T) && nsize >= T.psize) { memcpy(n, ps2, T.psize); break; }
+		// replay: a polymorphic object of exactly this class in raw storage (fixed_node_allocator arrays: no native
+		// constructor ran, its vtable pointer is null): the PS2 bytes start with this class's vtable
+		if (!g_vt_tid.empty() && nsize >= 8) {
+			void *cur; memcpy(&cur, n, 8);
+			auto it = g_vt_tid.find((uint32_t)rd(ps2, 4));
+			if (!cur && it != g_vt_tid.end() && it->second == t->t)
+				if (const void *vp = native_vptr(t->t)) memcpy(n, &vp, 8);
+		} else if (g_vt_tid.empty() && nsize >= 8 && rd(ps2, 4)) {
+			// random worlds: the same for an object in raw storage no native constructor reached
+			// (CContainedNonHamsterObject<X>::m_buffer, described as X): the PS2 side has a vtable word there
+			void *cur; memcpy(&cur, n, 8);
+			if (!cur)
+				if (const void *vp = native_vptr(t->t); is_native_vtable(vp)) memcpy(n, &vp, 8);
+		}
 		for (int i = 0; i < T.nf; i++) {
 			const NField &f = T.f[i];
 			if (f.skip) continue;
@@ -532,7 +768,7 @@ void marshal_in(const TR *t, const uint8_t *ps2, void *nat, size_t nsize) {
 				uint64_t v = (rd(ps2 + f.poff, 8) >> f.bfoff) & (f.bfw >= 64 ? ~0ull : ((1ull << f.bfw) - 1));
 				f.set(n, v);
 			} else {
-				marshal_in(f.t, ps2 + f.poff, n + f.noff, f.nsize);
+				marshal_in(f.t, ps2 + f.poff, n + f.noff, flex_nsize(T, f));
 			}
 			if (T.is_union) break;
 		}
@@ -546,6 +782,11 @@ void marshal_out(const TR *t, uint8_t *ps2, const void *nat, size_t nsize) {
 	const uint8_t *n = (const uint8_t *)nat;
 	switch (t->k) {
 	case 'i': case 'e': {
+		if (t->k == 'i' && t->s == 4 && nsize == 4 && !g_p32.empty()) {
+			auto pit = g_p32.find((uintptr_t)n);
+			uint32_t now; memcpy(&now, n, 4);
+			if (pit != g_p32.end() && pit->second.nat == now) { memcpy(ps2, &pit->second.ps2, 4); break; }
+		}
 		if (t->k == 'i' && t->s == 4 && nsize == 4) {
 			// an int field the port changed: it may hold a pointer squeezed into it ((int)this), see int_arg
 			uint32_t was, now; memcpy(&was, ps2, 4); memcpy(&now, n, 4);
@@ -575,11 +816,51 @@ void marshal_out(const TR *t, uint8_t *ps2, const void *nat, size_t nsize) {
 		memcpy(ps2, &v, 4); break; }
 	case 'a': {
 		size_t ne = nsize / (t->n ? t->n : 1);
+		if (t->of->k == 's' && raw_cell_any(kTypes[t->of->t]) && ne >= t->of->s) {
+			// raw storage: its bytes, by byte offset (see marshal_in); an object the port placed in it (a native vtable pointer it wrote at a cell
+			// start) is output in the PS2 layout of its class over the PS2 bytes that were there
+			const size_t cs = t->of->s, total = (size_t)t->n * cs, ntotal = ne * t->n;
+			std::vector<uint8_t> was(ps2, ps2 + total);
+			memcpy(ps2, n, total);
+			for (size_t w = 0; w + 8 <= total; w += cs) {
+				uint64_t now, before; memcpy(&now, n + w, 8); memcpy(&before, was.data() + w, 8);
+				if (!now || now == before) continue;            // only words the port wrote (input bytes are data)
+				int tid = -1;
+				uint32_t r = native_vptr_ps2(now, &tid);
+				if (!r) continue;
+				if (tid < 0) { memcpy(ps2 + w, &r, 4); memcpy(ps2 + w + 4, was.data() + w + 4, 4); continue; }
+				const NType &C = kTypes[tid];
+				if (w + C.psize > total || w + C.nsize > ntotal) { memcpy(ps2 + w, &r, 4); continue; }
+				// the PS2 bytes over the object's whole native extent (a PC object larger than its PS2 layout runs
+				// into the next cells: those bytes are its own fields, already output in the PS2 layout)
+				{ size_t ext = C.psize > C.nsize ? C.psize : C.nsize; if (w + ext > total) ext = total - w;
+				  memcpy(ps2 + w, was.data() + w, ext); }
+				memcpy(ps2 + w, &r, 4);
+				marshal_out(struct_tr(tid), ps2 + w, n + w, C.nsize);
+				w += ((C.psize > C.nsize ? C.psize : C.nsize) + cs - 1) / cs * cs - cs;
+			}
+			break;
+		}
 		for (uint32_t i = 0; i < t->n; i++) marshal_out(t->of, ps2 + i * t->of->s, n + i * ne, ne);
 		break;
 	}
 	case 's': {
 		const NType &T = kTypes[t->t];
+		if (raw_cell(T) && nsize >= T.psize) {
+			// the cell's bytes; a native vtable pointer the port placed there (8 bytes) becomes the class's PS2
+			// vtable (4 bytes), the next 4 bytes keep their PS2 value (the PS2 object has its next member there or
+			// padding: the layouts of placed objects differ past the vtable pointer anyway)
+			uint8_t was[64];
+			const size_t m = T.psize < sizeof was ? T.psize : sizeof was;
+			memcpy(was, ps2, m);
+			memcpy(ps2, n, T.psize);
+			for (size_t w = 0; w + 8 <= m; w += 8) {
+				uint64_t now, before; memcpy(&now, n + w, 8); memcpy(&before, was + w, 8);
+				if (!now || now == before) continue;            // only words the port wrote (input bytes are data)
+				if (uint32_t r = native_vptr_ps2(now)) { memcpy(ps2 + w, &r, 4); memcpy(ps2 + w + 4, was + w + 4, 4); }
+			}
+			break;
+		}
 		for (int i = 0; i < T.nf; i++) {
 			const NField &f = T.f[i];
 			if (f.skip) continue;
@@ -590,7 +871,7 @@ void marshal_out(const TR *t, uint8_t *ps2, const void *nat, size_t nsize) {
 				unsigned bytes = (f.bfoff + f.bfw + 7) / 8;
 				memcpy(ps2 + f.poff, &w, bytes > 8 ? 8 : bytes);
 			} else {
-				marshal_out(f.t, ps2 + f.poff, n + f.noff, f.nsize);
+				marshal_out(f.t, ps2 + f.poff, n + f.noff, flex_nsize(T, f));
 			}
 			if (T.is_union) break;
 		}
@@ -755,6 +1036,56 @@ struct Trial {
 // overwritten from the PS2 image. The constructor may be real ported code that faults on the test world (it reads
 // a singleton the world leaves null); the PS2 side ignores a constructor crash too (Tester.run_ctor). Keep the
 // partly constructed object: its vtable pointers are in place once the constructor body runs.
+// Function-local statics of the code under test (`static int __tmp_1_2518` guarding ri::singleton<T>::get,
+// `_ZGVZ...` C++ guards, local caches) start each trial with their load-time values, like the PS2's (its local
+// statics are ELF data no world writes). World setup runs real constructors (guarded_create, native_vptr) whose
+// side effects set such guards natively - while the world then writes the PS2 value (often 0) into the global the
+// guard protects (the singleton node): get() returned *nullptr (CLifeSystem_AIChaseCoordinator::GetPursuer).
+// Snapshot (main, before any trial) every local-static object symbol of this binary outside the tester (dpl::)
+// and the C++ library, and restore them once the world is in place.
+static std::vector<std::pair<void *, std::vector<uint8_t>>> g_lstatics;
+static void snapshot_local_statics() {
+	FILE *f = fopen("/proc/self/exe", "rb");
+	if (!f) return;
+	std::vector<uint8_t> img;
+	uint8_t buf[1 << 16]; size_t n;
+	while ((n = fread(buf, 1, sizeof buf, f)) > 0) img.insert(img.end(), buf, buf + n);
+	fclose(f);
+	if (img.size() < sizeof(Elf64_Ehdr)) return;
+	const Elf64_Ehdr *eh = (const Elf64_Ehdr *)img.data();
+	if (memcmp(eh->e_ident, ELFMAG, SELFMAG) || eh->e_shoff + (size_t)eh->e_shnum * sizeof(Elf64_Shdr) > img.size()) return;
+	const Elf64_Shdr *sh = (const Elf64_Shdr *)(img.data() + eh->e_shoff);
+	for (int i = 0; i < eh->e_shnum; i++) {
+		if (sh[i].sh_type != SHT_SYMTAB || sh[i].sh_link >= eh->e_shnum) continue;
+		const Elf64_Shdr &strs = sh[sh[i].sh_link];
+		if (sh[i].sh_offset + sh[i].sh_size > img.size() || strs.sh_offset + strs.sh_size > img.size()) continue;
+		const Elf64_Sym *sym = (const Elf64_Sym *)(img.data() + sh[i].sh_offset);
+		size_t ns = sh[i].sh_size / sizeof(Elf64_Sym);
+		for (size_t k = 0; k < ns; k++) {
+			const Elf64_Sym &S = sym[k];
+			if (ELF64_ST_TYPE(S.st_info) != STT_OBJECT || !S.st_size || S.st_shndx == SHN_UNDEF || S.st_shndx >= SHN_LORESERVE) continue;
+			if (S.st_name >= strs.sh_size) continue;
+			const char *nm = (const char *)img.data() + strs.sh_offset + S.st_name;
+			bool local = !strncmp(nm, "_ZZ", 3) || !strncmp(nm, "_ZGVZ", 5);
+			if (!local) continue;
+			const char *q = nm + (nm[2] == 'Z' ? 3 : 5);   // past _ZZ / _ZGVZ: the enclosing function's name
+			if (!strncmp(q, "N3dpl", 5) || !strncmp(q, "NK3dpl", 6) || !strncmp(q, "NSt", 3) || !strncmp(q, "NKSt", 4) ||
+			    !strncmp(q, "St", 2) || !strncmp(q, "N9__gnu", 7) || !strncmp(q, "NK9__gnu", 8) || !strncmp(q, "N10__cxxabi", 11) ||
+			    !strncmp(q, "4main", 5))   // the harness's own main (its 64 MB output buffer)
+				continue;
+			if ((sh[S.st_shndx].sh_flags & SHF_WRITE) == 0) continue;
+			void *a = (void *)(uintptr_t)S.st_value;
+			std::vector<uint8_t> v((const uint8_t *)a, (const uint8_t *)a + S.st_size);
+			g_lstatics.emplace_back(a, std::move(v));
+		}
+	}
+}
+static void restore_local_statics() {
+	// only the changed ones: RELRO data (.data.rel.ro: SHF_WRITE, read-only after start-up) never changes
+	for (auto &ls : g_lstatics)
+		if (memcmp(ls.first, ls.second.data(), ls.second.size())) memcpy(ls.first, ls.second.data(), ls.second.size());
+}
+
 static sigjmp_buf g_create_jb;
 static volatile sig_atomic_t g_in_create = 0;
 // a constructor run to build a world object (a ticked file's real ctor) that reaches a mock with nothing to
@@ -796,8 +1127,29 @@ static bool guarded_create(bool (*create)(void *), void *p) {
 // other test object instead). The parent reports it as "crash wild"; the tester skips such trials while they
 // are a minority of the function's trials (user decision 2026-12-11), so a real port bug still FAILs.
 static const int kWildExit = 97;
-static void wild_fault(int sig, siginfo_t *si, void *) {
+static int g_fault_report = -1;   // DPL_TRIAL_FAULT=FILE: a faulting trial appends where it faulted (debugging the port)
+static void wild_fault(int sig, siginfo_t *si, void *uc) {
 	uintptr_t a = (uintptr_t)si->si_addr;
+	if (g_fault_report >= 0) {
+		char b[96];
+		int n = snprintf(b, sizeof b, "FAULT sig %d addr %#lx pc %#lx\n", sig, (unsigned long)a,
+		                 (unsigned long)((ucontext_t *)uc)->uc_mcontext.gregs[REG_RIP]);
+		if (write(g_fault_report, b, n) < 0) {}
+		void *bt[32];
+		int k = backtrace(bt, 32);
+		// a call through a null function pointer: pc 0, no frames; the return address is at the stack top
+		const greg_t *gr = ((ucontext_t *)uc)->uc_mcontext.gregs;
+		if (gr[REG_RIP] == 0 && k < 32) { bt[k++] = *(void **)gr[REG_RSP]; }
+		backtrace_symbols_fd(bt, k, g_fault_report);
+		// the binary is deleted after the run: name the frames now (debug only, not async-signal-safe)
+		char cmd[2048];
+		int m = snprintf(cmd, sizeof cmd, "addr2line -f -C -i -e /proc/%d/exe", (int)getpid());
+		for (int j = 0; j < k && m < (int)sizeof cmd - 24; j++) m += snprintf(cmd + m, sizeof cmd - m, " %p", bt[j]);
+		m += snprintf(cmd + m, sizeof cmd - m, " >> %s 2>&1", getenv("DPL_TRIAL_FAULT"));
+		prctl(PR_SET_DUMPABLE, 1);   // /proc/PID/exe is unreadable while not dumpable
+		if (system(cmd) < 0) {}
+		prctl(PR_SET_DUMPABLE, 0);   // and back: the raise() below must not leave a core dump (they filled the disk)
+	}
 	if (sig == SIGSEGV && si->si_code == SEGV_MAPERR && a >= 0x10000) _exit(kWildExit);
 	signal(sig, SIG_DFL);
 	raise(sig);
@@ -811,9 +1163,17 @@ static void install_wild_handler() {
 	sa.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
 	sigemptyset(&sa.sa_mask);
 	sigaction(SIGSEGV, &sa, nullptr);
+	if (const char *fp = getenv("DPL_TRIAL_FAULT")) g_fault_report = open(fp, O_WRONLY | O_CREAT | O_APPEND, 0644);
+	if (g_fault_report >= 0) { sigaction(SIGBUS, &sa, nullptr); sigaction(SIGABRT, &sa, nullptr); }
 }
 
+
+static unsigned g_alarm_s = 1;
 static void run_trial(const Trial &tr) {
+	std::vector<P32> p32;
+	g_p32.clear();
+	g_vt_tid.clear();
+	g_vt_by_name.clear();
 	g_stack_hi = (const char *)__builtin_frame_address(0);   // everything below: frames of the code under test
 	Args a; memset(&a, 0, sizeof a);
 	std::vector<std::vector<uint8_t>> argbytes(kMaxArgs);
@@ -850,6 +1210,29 @@ static void run_trial(const Trial &tr) {
 				if (tid >= 0 && kTypes[tid].create && !guarded_create(kTypes[tid].create, o.nat + e * kTypes[tid].nsize))
 					unsupported("object of a class without default constructor");
 			g_objs.push_back(std::move(o));
+		} else if (!strcmp(tag, "TAIL")) {
+			// replay (difftest --replay): raw bytes recorded right behind object id (a header followed by its
+			// data), placed right behind the native object too
+			int id, off = 0;
+			sscanf(rest, " %d %n", &id, &off);
+			std::vector<uint8_t> tail = unhex(rest + off);
+			for (auto &o : g_objs) {
+				if (o.id != id || o.gi >= 0) continue;
+				uint8_t *n = (uint8_t *)arena_alloc(o.nsize + tail.size() + 64);
+				memcpy(n, o.nat, o.nsize);
+				memcpy(n + o.nsize, tail.data(), tail.size());
+				o.nat = n;
+				o.tail = tail.size();
+				break;
+			}
+		} else if (!strcmp(tag, "VT") || !strcmp(tag, "VTN")) {
+			unsigned v; int t; char cname[512] = "";
+			int n = sscanf(rest, " %x %d %511s", &v, &t, cname);
+			if (n >= 2 && tag[2] == 0) g_vt_tid[v] = t;          // VT (replay): also the forward map, see marshal_in
+			if (n == 3 && strcmp(cname, "-")) { g_vt_by_name[cname] = v; g_tid_by_name[cname] = t; }
+		} else if (!strcmp(tag, "P32")) {
+			char kind; int owner; unsigned off, target;
+			if (sscanf(rest, " %c %d %x %x", &kind, &owner, &off, &target) == 4) p32.push_back({kind, owner, off, target});
 		} else if (!strcmp(tag, "GLB")) {
 			Obj o; int gi, off = 0;
 			sscanf(rest, " %d %n", &gi, &off);
@@ -888,19 +1271,41 @@ static void run_trial(const Trial &tr) {
 		if (const TR *t = obj_tr(o)) marshal_in(t, o.image.data(), o.nat, o.nsize);
 		else memcpy(o.nat, o.image.data(), o.psize);
 	}
+	restore_local_statics();   // undo the world constructors' side effects on local statics (see snapshot)
+	// replay: uint32 fields holding a PS2 in-place pointer (ps2_data.h dpl_ptr32) get this side's address of the
+	// target; marshal_out writes the PS2 address back while the field still holds it
+	for (auto &e : p32) {
+		for (auto &o : g_objs) {
+			if (e.kind == 'O' ? o.id != e.owner || o.gi >= 0 : o.gi != e.owner) continue;
+			const TR *t = obj_tr(o);
+			long r = t ? p2n(t, e.off, o.nsize) : (long)e.off;
+			void *target = ps2_to_native(e.target);
+			if (r < 0 || (uintptr_t)target >> 32) break;
+			uint32_t nv = (uint32_t)(uintptr_t)target;
+			memcpy(o.nat + r, &nv, 4);
+			g_p32[(uintptr_t)(o.nat + r)] = {nv, e.target};
+			break;
+		}
+	}
 	Ret r;
 	g_dying_lo = g_dying_hi = nullptr;
 	g_cop0 = 0;
 	g_ps2_rand_next = 1;            // newlib rand state: the PS2 side starts every trial at the ELF's 1 too (tester.rs)
 	g_rec = true;
-	fesetround(FE_TOWARDZERO);      // the PS2 FPU rounds toward zero: run the port's float maths the same way
+	// the PS2 FPU rounds toward zero and has no denormals: run the port's float maths as the PC game does
+	// (pc/include/pc_fpmode.h kPs2Mxcsr: round toward zero, FTZ, DAZ; the emulator flushes the same way)
+	__builtin_ia32_ldmxcsr(0x1f80 | 0x6000 | 0x8000 | 0x40);
+	{                               // the CPU-time limit starts here: building a large recorded world is not the function
+		struct itimerval it = {{0, 0}, {(time_t)g_alarm_s, 0}};
+		setitimer(ITIMER_VIRTUAL, &it, nullptr);
+	}
 	int ok = dpl_call(tr.target, a, r);
 	{                               // the limit times the function only, not the result output below
 		struct itimerval off = {{0, 0}, {0, 0}};
 		setitimer(ITIMER_VIRTUAL, &off, nullptr);
 		alarm(0);
 	}
-	fesetround(FE_TONEAREST);
+	__builtin_ia32_ldmxcsr(0x1f80);   // host mode: round to nearest, no FTZ / DAZ
 	g_rec = false;
 	if (!ok) unsupported("function not callable from the harness");
 	printf("STATUS ok\n");
@@ -929,6 +1334,14 @@ static void run_trial(const Trial &tr) {
 				if (!in_arena(ar)) continue;
 				uint32_t r = native_to_ps2_exact((const void *)(uintptr_t)ar);
 				if (r != 0xFFFFFFFFu) memcpy(img.data() + w, &r, 4);
+			}
+			// a native vtable pointer the port wrote (placement new into the bytes): the PS2 vtable
+			for (size_t w = 0; w + 8 <= o.psize && w + 8 <= o.nsize; w += 8) {
+				uint64_t now, was = 0;
+				memcpy(&now, o.nat + w, 8);
+				if (w + 8 <= o.image.size()) memcpy(&was, o.image.data() + w, 8);
+				if (!now || now == was) continue;
+				if (uint32_t r = native_vptr_ps2(now)) memcpy(img.data() + w, &r, 4);
 			}
 		}
 		img.resize(o.psize);            // drop the zero slack (see OBJ): only the PS2 bytes are compared
@@ -966,6 +1379,7 @@ void operator delete[](void *, size_t) noexcept {}
 int main(int argc, char **argv) {
 	using namespace dpl;
 	if (argc < 2) { fprintf(stderr, "usage: %s WORLD\n", argv[0]); return 2; }
+	snapshot_local_statics();
 	FILE *f = fopen(argv[1], "r");
 	if (!f) { perror(argv[1]); return 2; }
 	std::vector<Trial> trials;
@@ -997,8 +1411,7 @@ int main(int argc, char **argv) {
 			// the limit is the trial's own CPU time (SIGVTALRM), not wall time: with other tests and compiles
 			// running a quick trial could wait past one second and be reported as hanging. A wall-clock alarm
 			// stays as a backstop (30x).
-			struct itimerval it = {{0, 0}, {(time_t)alarm_s, 0}};
-			setitimer(ITIMER_VIRTUAL, &it, nullptr);
+			g_alarm_s = alarm_s;   // the CPU-time limit (SIGVTALRM) is armed in run_trial, around the call only
 			alarm(alarm_s * 30);
 			install_wild_handler();
 			run_trial(t);

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x32eb60(initFog: mocked getFogClutPixmap buffer too small for the 1 KB CLUT write)
+// STATUS: PORTED untested: 0x32eb60(initFog: mocked getFogClutPixmap buffer too small for the 1 KB CLUT write) | 0x32eb60 asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/fog.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/fog.cpp
 #include "dpl.h"

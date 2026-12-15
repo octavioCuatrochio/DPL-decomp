@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Animation/02.12/Animation/src/canimationinterpolator.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Animation/02.12/Animation/src/canimationinterpolator.cpp
 #include "dpl.h"
+#include "ee_fpu.h"   // ee_div: div.s rounds to nearest
 #include <math.h>
 
 // m_InterpolatorFlags bits.
@@ -35,7 +36,7 @@ static inline MAreal ps2Mul(MAreal a, MAreal b) {
 }
 
 static inline MAreal ps2Div(MAreal a, MAreal b) {
-	return ps2Fpu((double)a / (double)b);
+	return ee_div(a, b);   // div.s: rounded to nearest, x/0 = +-max
 }
 
 // 0x37fab0 CAnimationInterpolator::Step

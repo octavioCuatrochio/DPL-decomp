@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2c6530(PS2 crashes on random self)
+// STATUS: PORTED untested: 0x2c6530(PS2 crashes on random self) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/Renderer/PS2/CPS2ModelContainer.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Renderer/PS2/CPS2ModelContainer.cpp
 #include "dpl.h"
@@ -122,10 +122,10 @@ void CPS2ModelContainer::Draw(void *self) {
 	CPS2ModelContainer *container = (CPS2ModelContainer *)self;
 	IDrawToModelContainer *draw = container->drawToModelContainer_m.m_pPointer;
 	if (draw != nullptr) {
-		// vtable[2] Draw: the PS2 passes self itself as the viewport pointer
-		CAutoPtr_IViewport_Draw_int_ viewport;
-		viewport.m_pPointer = (CViewport *)self;
-		draw->Draw(viewport);
+		// vtable[2] Draw(CAutoPtr<IModelContainer>): the PS2 passes the container itself ($5 = self)
+		CAutoPtr_IModelContainer_int_ mc;
+		mc.m_pPointer = static_cast<IModelContainer *>(container);
+		draw->Draw(mc);
 	}
 }
 

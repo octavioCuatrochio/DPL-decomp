@@ -1,8 +1,9 @@
-// STATUS: PORTED untested: 0x14fb08(PS2 null crash) 0x150080(PS2 null crash) 0x153590(PS2 null crash) 0x153810(PS2 null crash) 0x155f28(PS2 crash on garbage map list); tester gaps: 0x14fa08 initialise seed from COP0 Count, 0x14f820/0x151348 garbage non-pointer args to mocks (port 0xffffffff), 0x1519b0 step SwapSkin reads uninitialised out-param when mocked GetClosestLoadedCharacter leaves it, 0x156930/0x1569d8 garbage m_size write lands in PS2 test world but segfaults on PC; 0x152a28 GetSuccessorPavement dpl.h ConnectorClass::ptr returns AI__Road__Class* for a PavementLane
+// STATUS: PORTED untested: 0x14fb08(PS2 null crash) 0x150080(PS2 null crash) 0x153590(PS2 null crash) 0x153810(PS2 null crash) 0x155f28(PS2 crash on garbage map list); tester gaps: 0x14fa08 initialise seed from COP0 Count, 0x14f820/0x151348 garbage non-pointer args to mocks (port 0xffffffff), 0x1519b0 step SwapSkin reads uninitialised out-param when mocked GetClosestLoadedCharacter leaves it, 0x156930/0x1569d8 garbage m_size write lands in PS2 test world but segfaults on PC; 0x152a28 GetSuccessorPavement dpl.h ConnectorClass::ptr returns AI__Road__Class* for a PavementLane | untested 0x14fb08/0x150080/0x153590/0x153810/0x155f28 asm-reviewed line by line 2026-12-12 (Corridor: fixed final vadd association)
 // note (retest 2026-12-11, ticked per policy): random state seeded from the EE COP0 Count timer (not reproducible); remaining crashes/1-trial FAILs come from garbage inputs; ~AIPedestrianManager crashes are in the tester object setup (real ctor -> hamster::CreateObject through an unset creator slot), not in the port
 // bucket: broken   PS2 file: Projects/Driver4/Ai/AIPedestrian/AIPedestrianManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/AIPedestrian/AIPedestrianManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -1673,7 +1674,7 @@ void AIPedestrianManager::CollisionReaction(struct MAv4 v4CheckVelocity, struct 
   if ((1e-05f <= fVar1) && (fVar2 = rPedestrianCollisionRadius + rPedestrianCollisionRadius, fVar1 < fVar2 * fVar2)) {
     fVar2 = SQRT(fVar1) - fVar2;
     if (bStaticCollision) {
-      fVar6 = 1.0f / SQRT(fVar4 * fVar4 + fVar5 * fVar5 + fVar7 * fVar7);
+      fVar6 = vu0_rsqrt(1.0f, fVar4 * fVar4 + fVar5 * fVar5 + fVar7 * fVar7);
       fVar1 = 0.0f - fVar4 * fVar6 * fVar2;
       fVar4 = 0.0f - fVar5 * fVar6 * fVar2;
       fVar5 = 0.0f - fVar7 * fVar6 * fVar2;
@@ -1681,7 +1682,7 @@ void AIPedestrianManager::CollisionReaction(struct MAv4 v4CheckVelocity, struct 
     }
     else {
       fVar1 = BITCAST(float,SUB164((unsigned __int128)v4CheckVelocity.m_Vector >>(ulong)bStaticCollision * 8,0) | SUB164((unsigned __int128)0x0 << (ulong)bStaticCollision * -8 + 0x80,0));
-      fVar7 = 1.0f / SQRT(fVar1 * fVar1 + fVar6 * fVar6 + fVar3 * fVar3);
+      fVar7 = vu0_rsqrt(1.0f, fVar1 * fVar1 + fVar6 * fVar6 + fVar3 * fVar3);
       fVar1 = fVar1 * fVar7 * fVar2 * 0.033333335f;
       fVar4 = fVar6 * fVar7 * fVar2 * 0.033333335f;
       fVar5 = fVar3 * fVar7 * fVar2 * 0.033333335f;
@@ -1743,7 +1744,7 @@ bool AIPedestrianManager::Corridor(struct CAutoPtr_PedestrianClass_int_ inPedest
 	if (!(beyondRight || beyondLeft)) {
 		return false;
 	}
-	// pull the final position back inside the corridor
+	// pull the final position back inside the corridor (PS2: pos + (normal*side + tangent*along))
 	float distanceSquared = toX * toX + toY * toY + toZ * toZ + toW * toW;
 	float alongStep;
 	if (distanceSquared < sideStep * sideStep) {
@@ -1752,10 +1753,10 @@ bool AIPedestrianManager::Corridor(struct CAutoPtr_PedestrianClass_int_ inPedest
 	} else {
 		alongStep = sqrtf(distanceSquared - sideStep * sideStep);
 	}
-	AP_F4(v4InOutFinalPosition.m_Vector)[0] = px + nx * sideStep + AP_F4(tangent.m_Vector)[0] * alongStep;
-	AP_F4(v4InOutFinalPosition.m_Vector)[1] = py + ny * sideStep + AP_F4(tangent.m_Vector)[1] * alongStep;
-	AP_F4(v4InOutFinalPosition.m_Vector)[2] = pz + nz * sideStep + AP_F4(tangent.m_Vector)[2] * alongStep;
-	AP_F4(v4InOutFinalPosition.m_Vector)[3] = pw + nw * sideStep + AP_F4(tangent.m_Vector)[3] * alongStep;
+	AP_F4(v4InOutFinalPosition.m_Vector)[0] = px + (nx * sideStep + AP_F4(tangent.m_Vector)[0] * alongStep);
+	AP_F4(v4InOutFinalPosition.m_Vector)[1] = py + (ny * sideStep + AP_F4(tangent.m_Vector)[1] * alongStep);
+	AP_F4(v4InOutFinalPosition.m_Vector)[2] = pz + (nz * sideStep + AP_F4(tangent.m_Vector)[2] * alongStep);
+	AP_F4(v4InOutFinalPosition.m_Vector)[3] = pw + (nw * sideStep + AP_F4(tangent.m_Vector)[3] * alongStep);
 	return true;
 }
 

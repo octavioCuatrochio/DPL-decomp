@@ -1,8 +1,9 @@
-// STATUS: PORTED untested: 0x357a18(PS2 crashes on the random block) 0x357e70 0x358b68 0x358bf8 0x358dd0(null list) 0x357c68 0x357f88 0x358eb8 0x358f18(null engine); obSizeOfObjectList returns PC sizes (user decision); obEvolveAll steps the objects in place (PS2: scratchpad DMA pipeline)
+// STATUS: PORTED untested: 0x357a18(PS2 crashes on the random block) 0x357e70 0x358b68 0x358bf8 0x358dd0(null list) 0x357c68 0x357f88 0x358eb8 0x358f18(null engine); obSizeOfObjectList returns PC sizes (user decision); obEvolveAll steps the objects in place (PS2: scratchpad DMA pipeline) | all untested asm-reviewed line by line 2026-12-12
 // note (retest 2026-12-11, ticked per policy): obSizeOfObjectList = PC sizes; obResolveCollision matches asm, the diff is inside dyCollision: the tester builds the object as PHbaseObj (bytes at 0x1d8) while dyCollision reads OBobject::field_0x1d8 (a pointer), different PC layouts of the same memory
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/objects/objects.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/objects/objects.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -23,7 +24,7 @@ static void build_bounds(OBobject *p1, struct PHprimitive *p2, bool use_p2) {
 			PHcollisionModel *model = p1->field_0xc;
 			if (model == nullptr || model->count < 1)
 				return;
-			p2 = model->primitives;
+			p2 = dpl_ptr32<struct PHprimitive>(model->primitives);
 		}
 		mmBuildLooseBounds(p2, mn, mx, m);
 		return;
@@ -227,7 +228,7 @@ void obEvolveAll(OBlist *p1, OBmultilist *p2, float p3) {
 			}
 		}
 		if (prevBounds)
-			mmBuildLooseBounds(prev->field_0xc->primitives, (struct MAv3 *)prev->m_boundsMin,
+			mmBuildLooseBounds(dpl_ptr32<struct PHprimitive>(prev->field_0xc->primitives), (struct MAv3 *)prev->m_boundsMin,
 			                   (struct MAv3 *)prev->m_boundsMax, (struct MAm4 *)ob_matrix(prev));
 		if (obj == nullptr)
 			break;

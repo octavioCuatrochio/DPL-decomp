@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Ai/Ping/AIPing.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/Ping/AIPing.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -113,7 +114,7 @@ unsigned int AIPingAtlasRoadDoughnutIntersectHorizontalCircle(struct AI__Atlas__
 				if (!atlas.validIndex2D(indexS, indexT)) {
 					continue;
 				}
-				struct AI__Atlas__SpatialUnit__Class *unit = &atlas.m_spatialUnitArray[atlas.index(indexS, indexT)];
+				struct AI__Atlas__SpatialUnit__Class *unit = &dpl_ptr32<struct AI__Atlas__SpatialUnit__Class>(atlas.m_spatialUnitArray)[atlas.index(indexS, indexT)];
 				struct AI__Atlas__SpatialUnit__RoadIteratorClass AIAtlasSpatialUnitEndRoadIterator;
 				AIAtlasSpatialUnitEndRoadIterator.m_ptr = unit;
 				AIAtlasSpatialUnitEndRoadIterator.m_index = unit->m_roadIndexArraySize;
@@ -148,7 +149,7 @@ unsigned int AIPingAtlasRoadDoughnutIntersectHorizontalCircle(struct AI__Atlas__
 		return numberOfAIPingAIRoadDoughnutIntersections;
 	}
 	// small circle: only the roads of the cell containing the position
-	struct AI__Atlas__SpatialUnit__Class *unit = &atlas.m_spatialUnitArray[atlas.index(x, y)];
+	struct AI__Atlas__SpatialUnit__Class *unit = &dpl_ptr32<struct AI__Atlas__SpatialUnit__Class>(atlas.m_spatialUnitArray)[atlas.index(x, y)];
 	struct AI__Atlas__SpatialUnit__RoadIteratorClass AIAtlasSpatialUnitEndRoadIterator;
 	AIAtlasSpatialUnitEndRoadIterator.m_ptr = unit;
 	AIAtlasSpatialUnitEndRoadIterator.m_index = unit->m_roadIndexArraySize;
@@ -401,7 +402,7 @@ void GenerateInitialPingRangesAndSubsequentPingLocations(struct AI__Atlas__Class
 			if (!atlas.validIndex2D(currentIndexS, currentIndexT)) {
 				continue;
 			}
-			struct AI__Atlas__SpatialUnit__Class *unit = &atlas.m_spatialUnitArray[atlas.index(currentIndexS, currentIndexT)];
+			struct AI__Atlas__SpatialUnit__Class *unit = &dpl_ptr32<struct AI__Atlas__SpatialUnit__Class>(atlas.m_spatialUnitArray)[atlas.index(currentIndexS, currentIndexT)];
 			struct AI__Atlas__SpatialUnit__RoadIteratorClass AIAtlasSpatialUnitEndRoadIterator;
 			AIAtlasSpatialUnitEndRoadIterator.m_ptr = unit;
 			AIAtlasSpatialUnitEndRoadIterator.m_index = unit->m_roadIndexArraySize;

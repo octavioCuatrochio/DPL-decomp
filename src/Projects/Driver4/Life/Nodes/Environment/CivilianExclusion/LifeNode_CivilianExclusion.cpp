@@ -91,7 +91,7 @@ CLifeNode_CivilianExclusion::~CLifeNode_CivilianExclusion() {
 void CLifeNode_CivilianExclusion::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ propertyStreamPtr, struct CAutoPtr_CLifeEventData_int_ unused1) {
 	// locals in the PS2 build (incl. inlined callees):
 	// struct CAutoPtr_ILifeActor_int_ actorPtr;
-  CAutoPtr_ILifeActor_int_ actorPtr;
+  CAutoPtr_ILifeActor_int_ actorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   this->m_lifeActor_TestVolumePtr = 0;
   actorPtr.m_pPointer = (ILifeActor *)0x0;

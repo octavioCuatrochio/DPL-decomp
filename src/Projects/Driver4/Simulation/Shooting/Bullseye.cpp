@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Shooting/Bullseye.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Shooting/Bullseye.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -12,7 +13,7 @@
 
 static inline float bullseye_rsqrt(float x) {
 	// VU0 vrsqrt / FPU rsqrt.s; PS2 FPU uses |x|
-	return (float)(1.0 / sqrt((double)fabsf(x)));
+	return vu0_rsqrt(1.0f, fabsf(x));
 }
 static inline float bullseye_dot4(const float *a, const float *b) {
 	return ((a[0] * b[0] + a[1] * b[1]) + a[2] * b[2]) + a[3] * b[3];
@@ -109,7 +110,7 @@ float CBullseye::GetPriority(struct MAv4 position, struct MAv4 direction, struct
     fVar4 = AP_F4(MVar8.m_Vector)[1] - AP_F4(cameraPosition.m_Vector)[1];
     fVar5 = AP_F4(MVar8.m_Vector)[2] - AP_F4(cameraPosition.m_Vector)[2];
     fVar6 = AP_F4(MVar8.m_Vector)[3] - AP_F4(cameraPosition.m_Vector)[3];
-    fVar15 = 1.0f / SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
+    fVar15 = vu0_rsqrt(1.0f, fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
     if (fVar3 * fVar15 * fStack_d0 + fVar4 * fVar15 * fStack_cc + fVar5 * fVar15 * fStack_c8 + fVar6 * fVar15 * fStack_c4 < angleBounds__p->m_fCamera) {
       return fVar19;
     }
@@ -201,7 +202,7 @@ float CBullseye::GetPriority(struct MAv4 position, struct MAv4 direction, struct
     AP_F4(mCenter.m_Matrix.col[3])[2] = AP_F4(result.m_Matrix.col[3])[2];
     AP_F4(mCenter.m_Matrix.col[3])[3] = AP_F4(result.m_Matrix.col[3])[3];
   }
-  fVar16 = 1.0f / SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
+  fVar16 = vu0_rsqrt(1.0f, fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
   anglePriority__p->m_fDistance = 1.0f / fVar16;
   anglePriority__p->m_fAngle =
        (fVar3 * fStack_d0 + fVar4 * fStack_cc + fVar5 * fStack_c8 + fVar6 * fStack_c4) * fVar16;

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x33a228 0x33a4f0 0x33a6a8 0x33aa28 0x33ac98 0x33aef8 (PS2 crashes on random dmaBuffer/prev/material)
+// STATUS: PORTED untested: 0x33a228 0x33a4f0 0x33a6a8 0x33aa28 0x33ac98 0x33aef8 (PS2 crashes on random dmaBuffer/prev/material) | all untested asm-reviewed line by line 2026-12-12 (jump tables 0x44dbc0/0x44dbe0 checked)
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/carmodel.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/carmodel.cpp
 #include "dpl.h"

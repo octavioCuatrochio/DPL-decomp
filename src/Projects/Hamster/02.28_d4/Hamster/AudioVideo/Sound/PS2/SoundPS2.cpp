@@ -40,6 +40,13 @@ static CSoundChannel *findAndAllocate(CSound *snd, int bank, int sample, EChanne
 	return &snd->m_cnl[best];
 }
 
+// cvt.w.s: truncating, saturating
+static int sndCvtW(float f) {
+	if (f >= 2147483648.0f) return 0x7fffffff;
+	if (f <= -2147483648.0f || f != f) return (int)0x80000000u;
+	return (int)f;
+}
+
 // 0x2ad648 CSound::CSound
 CSound::CSound() {
 	// ITimeFrame link: empty ring
@@ -86,8 +93,7 @@ CSound::~CSound() {
 	// inlined ~CCmdPacket: free the two command buffers (reverse order); the m_cnl[] destructors run as member destructors.
 	free_dbg(this->m_cCmdPacket.m_sdb[1].pBuffer);
 	free_dbg(this->m_cCmdPacket.m_sdb[0].pBuffer);
-	// inlined ~ITimeFrame (the PS2 calls unlink here; unlinking an already self-linked node is a no-op)
-	void_ri__chain__unlink_ITimeFrame__ri__chain__impl__DefaultGroupId_(*((link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *)&this->m_next));
+	// inlined ~ITimeFrame (chain unlink) at the end of the PS2 body: the ported base destructor does it after this body
 }
 
 // 0x2ad8c0 CSound::Initialise
@@ -297,10 +303,11 @@ LAB_002add84:
   pCVar6 = &this->m_cCmdPacket;
   volOverride = false;
   iVar10 = 0;
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020000);
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020001);
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020002);
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020003);
+  // the four output volumes (asm 0x2add84): cvt.w(m_volumes[k] (* the volume factor for 0 and 2) * 32767)
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020000, sndCvtW(this->m_volumes[0] * (this->m_fVolumeFactor).value * 32767.0f));
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020001, sndCvtW(this->m_volumes[1] * 32767.0f));
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020002, sndCvtW(this->m_volumes[2] * (this->m_fVolumeFactor).value * 32767.0f));
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020003, sndCvtW(this->m_volumes[3] * 32767.0f));
   for (iVar10 = 0; iVar10 < 0x96; iVar10++) {
     this_00 = &this->m_cnl[iVar10];
     if (this_00->m_flags != 0) {
@@ -377,12 +384,12 @@ bool CSound::SetReverb(EReverbMode mode, float fDepth, float fDelay, float fFeed
   case REVERB_City_Streets:
     uVar1 = 0xe030008;
 LAB_002ae044:
-    ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand(uVar1);
+    ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand((int)uVar1, iVar2, iVar3, iVar4);   // depth, delay, feedback
     goto switchD_002adfa0_default;
   case REVERB_City_Subway:
   case REVERB_City_Underpass:
   case REVERB_Pipe_Sewer:
-    ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand(0xe030009);
+    ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand(0xe030009, iVar2, 0, 0);
     goto switchD_002adfa0_default;
   case REVERB_Factory_SmallRoom:
     uVar1 = 0xe030002;
@@ -401,7 +408,7 @@ LAB_002ae044:
   default:
     goto switchD_002adfa0_default;
   }
-  ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand(uVar1);
+  ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand((int)uVar1, iVar2, 0, 0);   // depth, delay 0, feedback 0
 switchD_002adfa0_default:
   ((CCmdPacket *)(&this->m_cCmdPacket))->CCmdPacket::AddCommand(0xd010001);
   return true;

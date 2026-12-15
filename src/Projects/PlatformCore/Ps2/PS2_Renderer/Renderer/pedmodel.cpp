@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x324e08 0x325190(addInstance/addLitInstance: PS2 crashes on random prev/buffer) 0x3257c0(addModel: null material)
+// STATUS: PORTED untested: 0x324e08 0x325190(addInstance/addLitInstance: PS2 crashes on random prev/buffer) 0x3257c0(addModel: null material) | asm-reviewed line by line 2026-12-12: 0x3257c0 0x324e08 0x325190
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/pedmodel.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/pedmodel.cpp
 #include "dpl.h"

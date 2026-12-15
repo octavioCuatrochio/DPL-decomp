@@ -1411,7 +1411,7 @@ float CLifeInstance_Vehicle::doorAnimStartVehicleSpaceHeading(EVehicleDoor vehic
     fVar2 = 0.0f;
   }
   else {
-    fVar2 = getDoorAnimStartVehicleSpaceHeading(CAutoPtr_IVehicleSpecification_int_{(decltype(CAutoPtr_IVehicleSpecification_int_::m_pPointer))(CVar1.m_pPointer)}, vehicleDoor);
+    fVar2 = getDoorAnimStartVehicleSpaceHeading(CAutoPtr_const_IVehicleSpecification_int_{(decltype(CAutoPtr_const_IVehicleSpecification_int_::m_pPointer))(CVar1.m_pPointer)}, vehicleDoor);
   }
   return fVar2;
 }

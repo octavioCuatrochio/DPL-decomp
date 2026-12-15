@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Animation/02.12/Animation/src/CInterpolator.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Animation/02.12/Animation/src/CInterpolator.cpp
 #include "dpl.h"
+#include "ee_fpu.h"   // ee_div: div.s rounds to nearest
 #include <math.h>
 
 // Flags byte bits (PS2 constants 0x8 / 0x10).
@@ -27,7 +28,7 @@ static inline float ps2Sub(float a, float b) {
 }
 
 static inline float ps2Div(float a, float b) {
-	return ps2Fpu((double)a / (double)b);
+	return ee_div(a, b);   // div.s: rounded to nearest, x/0 = +-max
 }
 
 // 0x380040 CInterpolator::Initialise

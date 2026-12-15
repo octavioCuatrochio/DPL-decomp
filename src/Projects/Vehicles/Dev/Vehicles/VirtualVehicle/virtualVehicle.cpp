@@ -1,4 +1,5 @@
 // STATUS: PORTED
+// note (retest 2026-12-14, classified): BeginDrawingVVs 0x3071d0 / EndDrawingVVs 0x307ce8 = bytes of the raw batchmem buffer holding a cBatchLinearMorphInstance (PC layout)
 // bucket: broken   PS2 file: Projects/Vehicles/Dev/Vehicles/VirtualVehicle/virtualVehicle.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/VirtualVehicle/virtualVehicle.cpp
 #include "dpl.h"

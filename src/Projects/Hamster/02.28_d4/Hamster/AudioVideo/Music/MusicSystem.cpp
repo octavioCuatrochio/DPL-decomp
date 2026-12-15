@@ -171,9 +171,6 @@ bool CMusicSystem::UpdateTrack() {
   SPlayList *pList;
   SPlayListEntry *pSVar2;
   uint uVar3;
-  uint64_t uVar4;
-  uint64_t uVar5;
-  uint64_t uVar6;
   
   pList = this->m_pList;
   uVar3 = (uint)pList->playOrder[pList->nCurrent];
@@ -188,15 +185,7 @@ bool CMusicSystem::UpdateTrack() {
     return false;
   }
   pSVar2 = this->m_pList->pEntries + uVar3;
-  uVar4 = *(uint64_t *)((pSVar2->sData).sGameTrack.szFilename + 4);
-  uVar5 = *(uint64_t *)((pSVar2->sData).sGameTrack.szFilename + 0xc);
-  uVar6 = *(uint64_t *)((pSVar2->sData).sGameTrack.szFilename + 0x14);
-  *(uint64_t *)&this->m_sEntry = *(uint64_t *)pSVar2;
-  *(uint64_t *)((this->m_sEntry).sData.sGameTrack.szFilename + 4) = uVar4;
-  *(uint64_t *)((this->m_sEntry).sData.sGameTrack.szFilename + 0xc) = uVar5;
-  *(uint64_t *)((this->m_sEntry).sData.sGameTrack.szFilename + 0x14) = uVar6;
-  *(uint32_t *)((this->m_sEntry).sData.sGameTrack.szFilename + 0x1c) =
-       *(uint32_t *)((pSVar2->sData).sGameTrack.szFilename + 0x1c);
+  this->m_sEntry = *pSVar2;   // the inlined 0x24-byte struct copy
   this->m_pList->nCurrent = this->m_pList->nCurrent + '\x01';
   return true;
 }

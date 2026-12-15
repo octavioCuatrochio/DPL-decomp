@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x2c7898(tester: reference result) 0x2c8308(tester: reference result)
+// STATUS: PORTED untested: 0x2c7898(tester: reference result) 0x2c8308(tester: reference result) | asm-reviewed line by line 2026-12-12: 0x2c8308 0x2c7898
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/SystemConfig/PS2/SystemConfigPS2.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/SystemConfig/PS2/SystemConfigPS2.cpp
 #include "dpl.h"
+#include "ps2_softfp.h"   // atof / sscanf %f: the PS2 rounds them to nearest
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -171,7 +172,11 @@ void CSystemConfig::ReadGameSettings() {
 	}
 	pt = strstr(buffer, "FONTSCALE=");
 	if (pt != nullptr) {
-		float scale = (float)atof(pt + 10);
+		float scale;
+		{
+			ps2_round_nearest rn;   // PS2 newlib atof + __truncdfsf2 (soft-fp): round to nearest
+			scale = ps2_double_to_float(atof(pt + 10));
+		}
 		this->m_fMasterFontScale = scale;
 		if (scale < 1.0f) {
 			this->m_fMasterFontScale = 1.0f;

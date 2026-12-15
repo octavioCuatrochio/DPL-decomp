@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x325b98(initBatch: random inputs crash the PS2 side)
+// STATUS: PORTED untested: 0x325b98(initBatch: random inputs crash the PS2 side) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/runtimemodel.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/runtimemodel.cpp
 #include "dpl.h"

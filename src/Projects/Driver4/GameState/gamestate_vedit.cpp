@@ -2,6 +2,7 @@
 // bucket: broken   PS2 file: Projects/Driver4/GameState/gamestate_vedit.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/GameState/gamestate_vedit.cpp
 #include "dpl.h"
+#include "ps2_softfp.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -508,7 +509,8 @@ CGameState_VEdit::CGameState_VEdit() {
     psVar3 = (sGetTuningLimits *)(psVar3->limits + 1);
   } while (uVar4 < 5);
 
-  ((cGarageCamera *)(&this->m_GarageCam))->Initialise(eGarageHuntsPoint);
+  // PS2: the inlined cGarageCamera() of m_GarageCam = Initialise(eGarageHuntsPoint) here. dpl.h's cGarageCamera()
+  // does exactly that and C++ runs it before this body, so calling it here too initialised the camera twice.
 
   (this->m_playList).nEntries = '\0';
   (this->m_playList).playOrder[0] = 0xff;
@@ -1832,19 +1834,25 @@ ePartSubType CGameState_VEdit::GetPanelFromMenuString(char *pstr) {
   return eVar1;
 }
 
+// newlib's sscanf %f converts in software (round to nearest); the PC FPU runs round-toward-zero
+static int ps2_sscanf_float(const char *s, const char *fmt, float *out) {
+	ps2_round_nearest rn;
+	return sscanf(s, fmt, out);
+}
+
 // 0x1763a8 CGameState_VEdit::GetColourFromMenuMessage
 bool CGameState_VEdit::GetColourFromMenuMessage(char *pstr, struct MAv4 &col) {
 	float component = 1.0f;
 	char *found = strstr(pstr, "r=");
-	if (found != nullptr && sscanf(found, "r=%f", &component) == 1) {
+	if (found != nullptr && ps2_sscanf_float(found, "r=%f", &component) == 1) {
 		AP_F4(col.m_Vector)[0] = component * 0.003921569f;
 	}
 	found = strstr(pstr, "g=");
-	if (found != nullptr && sscanf(found, "g=%f", &component) == 1) {
+	if (found != nullptr && ps2_sscanf_float(found, "g=%f", &component) == 1) {
 		AP_F4(col.m_Vector)[1] = component * 0.003921569f;
 	}
 	found = strstr(pstr, "b=");
-	if (found != nullptr && sscanf(found, "b=%f", &component) == 1) {
+	if (found != nullptr && ps2_sscanf_float(found, "b=%f", &component) == 1) {
 		AP_F4(col.m_Vector)[2] = component * 0.003921569f;
 	}
 	return true;

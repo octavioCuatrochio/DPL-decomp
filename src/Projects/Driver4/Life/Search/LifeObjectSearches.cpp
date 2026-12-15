@@ -33,7 +33,7 @@ struct CAutoPtr_ILifeActor_int_ lifeSystemSearch__FindActor(uint64 uid) {
 			}
 		}
 	}
-	struct CAutoPtr_ILifeActor_int_ result;
+	struct CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = pFoundActor;
 	return result;
 }
@@ -66,7 +66,7 @@ struct CAutoPtr_ILifeActor_int_ lifeSystemSearch__FindActorFromVehicleInstance(s
 			}
 		}
 	}
-	struct CAutoPtr_ILifeActor_int_ result;
+	struct CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = pFoundActor;
 	return result;
 }

@@ -2,6 +2,7 @@
 // bucket: broken   PS2 file: Projects/Driver4/Life/Nodes/CharacterWatch/FacedByPlayer/WatchFacedByPlayerNode.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Nodes/CharacterWatch/FacedByPlayer/WatchFacedByPlayerNode.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -12,7 +13,7 @@
 static inline float faced_vu_rsqrt(float x) {
 	float ax = __builtin_fabsf(x);
 	if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-	return vu0_t(1.0 / __builtin_sqrt((double)ax));
+	return vu0_rsqrt(1.0f, ax);
 }
 
 // 0x1b4cf0 Life::Node::Watch::FacedByPlayer::Class::OnInitialise
@@ -23,8 +24,8 @@ void Life__Node__Watch__FacedByPlayer__Class::OnInitialise(struct CAutoPtr_CLife
 	// float viewAngle;
 	// int flags;
 	// struct ILifeActor *p;
-	CAutoPtr_ILifeActor_int_ targetedLifeActorPtr;
-	CAutoPtr_ILifeActor_int_ targeterLifeActorPtr;
+	CAutoPtr_ILifeActor_int_ targetedLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
+	CAutoPtr_ILifeActor_int_ targeterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	targetedLifeActorPtr.m_pPointer = nullptr;
 	targeterLifeActorPtr.m_pPointer = nullptr;
 	if (lifePropertyStreamPtr.m_pPointer->GetWireCollection((char *)"pWireCollection", this->m_wires)

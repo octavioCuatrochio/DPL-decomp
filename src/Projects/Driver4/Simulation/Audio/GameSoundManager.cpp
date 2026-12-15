@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x21e380(Initialise: PS2 crashes on every input)
+// STATUS: PORTED untested: 0x21e380(Initialise: PS2 crashes on every input) | asm-reviewed line by line 2026-12-12 (fixed: SFXSoundManager via operator new(file,0x42) as in the asm)
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Audio/GameSoundManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Audio/GameSoundManager.cpp
 #include "dpl.h"
@@ -56,7 +56,7 @@ void CGameSoundManager::Initialise(char *szFilename) {
 	this->m_piReverbMan.m_pPointer = (CReverbSoundManager *)_7hamster_g_aSingletons[ESingletonType_ReverbSoundManager];
 	_7hamster_g_aSingletons[ESingletonType_CopSoundManager] = hamster__CreateObject(ESingletonType_CopSoundManager);
 	this->m_piCopSoundMan.m_pPointer = (CCopSoundManager *)_7hamster_g_aSingletons[ESingletonType_CopSoundManager];
-	this->m_pcSFXSoundMan = new SFXSoundManager();
+	this->m_pcSFXSoundMan = new (operator_new(sizeof(SFXSoundManager) /* PS2 0x150 */, (char *)"z:/Projects/Driver4/Simulation/Audio/GameSoundManager.cpp", 0x42)) SFXSoundManager();
 	IVehicleSoundSpecManager *pSpecMan = this->m_piVSoundSpecMan.m_pPointer;
 	char *szSoundFilename = gs_LevelList.GetSoundFilename();
 	pSpecMan->Initialise(szSoundFilename);

@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Shared-D4/Include/SInteriorData.h
 // Bodies: python3 -I tools/agent.py body Projects/Shared-D4/Include/SInteriorData.h
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
@@ -45,7 +46,7 @@ void SInteriorHeader::ConvertCameraBoxen() {
       float radii[4];
       for (int k = 0; k < 3; k++) {
         // rsqrt.s: 1.0 / sqrt(x)
-        radii[k] = vu0_t(1.0 / __builtin_sqrt((double)(len_sq[k] < 0.0f ? -len_sq[k] : len_sq[k])));
+        radii[k] = vu0_rsqrt(1.0f, (len_sq[k] < 0.0f ? -len_sq[k] : len_sq[k]));
       }
       radii[3] = 1.0f;
       for (int k = 0; k < 3; k++) {

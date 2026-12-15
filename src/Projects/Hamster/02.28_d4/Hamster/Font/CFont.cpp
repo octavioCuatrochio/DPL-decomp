@@ -1,8 +1,9 @@
-// STATUS: PORTED untested: 0x2b84d8(PS2 never returns: random m_size countdown loops) 0x2b9470(PS2 crashes on every input) fails: 0x2b82e8/0x2b83f8(tester/dpl.h: PS2 vtable ptr at offset 0 is mapped to m_nChunkID; virtual base not modelled) 0x2b8f38(2/400 trials: random glyph index reads outside pFontData, PC/PS2 test worlds differ)
-// note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: ctor FAIL only on in_chrg=0 trials (C++ ctor always builds the virtual base); GetDimensions/Print: PS2 crashes or garbage stringBuf on random input
+// STATUS: PORTED untested: 0x2b84d8(PS2 never returns: random m_size countdown loops) 0x2b9470(PS2 crashes on every input) fails: 0x2b82e8/0x2b83f8(tester/dpl.h: PS2 vtable ptr at offset 0 is mapped to m_nChunkID; virtual base not modelled) 0x2b8f38(2/400 trials: random glyph index reads outside pFontData, PC/PS2 test worlds differ) | asm-reviewed line by line 2026-12-12: 0x2b9470 0x2b84d8
+// note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: ctor FAIL only on in_chrg=0 trials (C++ ctor always builds the virtual base); GetDimensions/Print stringBuf FAIL was CTextStrings::GetString returning a 1-byte char "" read as UTF16 (fixed 2026-12-14, now PASS)
 // bucket: manual   PS2 file: Projects/Hamster/02.28_d4/Hamster/Font/CFont.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Font/CFont.cpp
 #include "dpl.h"
+#include "ps2_varargs.h"
 #include "ps2_stub.h"
 #include <string.h>
 
@@ -85,10 +86,9 @@ static inline float ps2_max(float a, float b) {
 // 0x2b82e8 CGameFont::CGameFont
 CGameFont::CGameFont(int unused0) {
 	// unused0 is the compiler's "in charge" flag: it sets up the virtual CChunkDataReceiver base.
-	if (unused0 != 0) {
-		_vb9632 = static_cast<CChunkDataReceiver *>(this);
-		_vb9632->m_nChunkID = 0x4b4e4246; // 'FBNK'
-	}
+	// asm: the virtual base is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	_vb9632 = static_cast<CChunkDataReceiver *>(this);
+	_vb9632->m_nChunkID = 0x4b4e4246; // 'FBNK'
 	spriteInstance.whichSubstance = 0;
 	spriteInstance.materialID.handle_m = 0xcccccccc;
 	processedLines.m_size = 0;
@@ -862,14 +862,8 @@ static inline bool ms_room(CGameFont *f, UTF16 *out) {
 	return ((int32)((uintptr_t)out - (uintptr_t)f->stringBuf) >> 1) < 0x17e;
 }
 
-static inline uint32 ms_arg_w(const char *va) {
-	uint32 v;
-	memcpy(&v, va, sizeof(v));
-	return v;
-}
-
 template <typename CH>
-static void ms_make_string(CGameFont *f, UTF16 *out, const CH *fmt, const char *va) {
+static void ms_make_string(CGameFont *f, UTF16 *out, const CH *fmt, dpl_va &va) {   // va: the PS2 8-byte argument slots (ps2_varargs.h)
 	// numBuf: "%" then the digits / '.' of the spec; the index is a signed char on the PS2.
 	char numStore[256];
 	memset(numStore, 0, sizeof(numStore));
@@ -910,9 +904,7 @@ static void ms_make_string(CGameFont *f, UTF16 *out, const CH *fmt, const char *
 				numBuf[numIdx] = '\0';
 				break;
 			case 0x43: case 0x63: { // 'C' 'c'
-				uint16 ch;
-				memcpy(&ch, va, sizeof(ch));
-				va = va + 8;
+				uint16 ch = (uint16)va.w();
 				if (ms_room(f, out)) {
 					*out = ch;
 					out = out + 1;
@@ -925,13 +917,10 @@ static void ms_make_string(CGameFont *f, UTF16 *out, const CH *fmt, const char *
 				numIdx = (int8)(numIdx + 1);
 				numBuf[numIdx] = '\0';
 				if (c == 0x66) {
-					double d;
-					memcpy(&d, va, sizeof(d));
-					va = va + 8;
+					double d = va.d();
 					sprintf(tmp, numBuf, d);
 				} else {
-					int32 v = (int32)ms_arg_w(va);
-					va = va + 8;
+					int32 v = (int32)va.w();
 					sprintf(tmp, numBuf, v);
 				}
 				if (tmp[0] != '\0') {
@@ -948,8 +937,7 @@ static void ms_make_string(CGameFont *f, UTF16 *out, const CH *fmt, const char *
 				break;
 			}
 			case 0x73: { // 's'
-				const char *s = (const char *)(uintptr_t)ms_arg_w(va);
-				va = va + 8;
+				const char *s = (const char *)va.p();
 				if (s != nullptr && *s != '\0') {
 					const char *p = s;
 					for (;;) {
@@ -969,11 +957,9 @@ static void ms_make_string(CGameFont *f, UTF16 *out, const CH *fmt, const char *
 			case 0x74: { // 't'
 				const UTF16 *s;
 				if (c == 0x53) {
-					s = (const UTF16 *)(uintptr_t)ms_arg_w(va);
-					va = va + 8;
+					s = (const UTF16 *)va.p();
 				} else {
-					uint32 id = ms_arg_w(va);
-					va = va + 8;
+					uint32 id = va.w();
 					s = ((ITextManager *)_7hamster_g_aSingletons[ESingletonType_TextManager])->GetString(f->hText, id);
 				}
 				if (s != nullptr && *s != 0) {
@@ -1012,7 +998,8 @@ void CGameFont::MakeString(UTF16 *buffer, UTF16 *szString, va_list marker, bool 
 	// char *pS;
 	// UTF16 character;
 	(void)unused3;
-	ms_make_string<UTF16>(this, buffer, szString, reinterpret_cast<const char *>(marker));
+	dpl_va args(marker);
+	ms_make_string<UTF16>(this, buffer, szString, args);
 }
 
 // 0x3c7ff8 void CGameFont::MakeString<char *>
@@ -1028,5 +1015,6 @@ void CGameFont::MakeString(UTF16 *buffer, char *szString, va_list marker, bool u
 	// char *pS;
 	// UTF16 character;
 	(void)unused3;
-	ms_make_string<char>(this, buffer, szString, reinterpret_cast<const char *>(marker));
+	dpl_va args(marker);
+	ms_make_string<char>(this, buffer, szString, args);
 }

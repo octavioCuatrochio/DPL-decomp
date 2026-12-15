@@ -158,7 +158,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_SpecialEffect::Initialise(struct CAut
 	this->m_bCreated = false;
 	this->m_offsetSet = false;
 	AP_SET4(this->m_offset.m_Vector, 0.0f, 0.0f, 0.0f, 1.0f);
-	CAutoPtr_ILifeActor_int_ result;
+	CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = static_cast<ILifeActor *>(this);
 	return result;
 }

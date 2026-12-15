@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Visuals/Camera/AutoPlaceCamera.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/AutoPlaceCamera.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -17,7 +18,7 @@ static inline float apc_dot4(const float *a, const float *b) {
 }
 static inline float apc_rsqrt(float x) {
 	// VU0 vrsqrt / FPU rsqrt.s (PS2 uses |x|)
-	return (float)(1.0 / sqrt((double)fabsf(x)));
+	return vu0_rsqrt(1.0f, fabsf(x));
 }
 
 // camera::TreeShadowAttractorLineClipper has a reference member and no constructor in dpl.h, so it cannot be

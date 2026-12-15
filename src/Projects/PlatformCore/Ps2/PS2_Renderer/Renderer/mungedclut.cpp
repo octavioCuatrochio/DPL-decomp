@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x337540(addMunger: PS2 crashes on random inputs, findEntry garbage / null privateData)
+// STATUS: PORTED untested: 0x337540(addMunger: PS2 crashes on random inputs, findEntry garbage / null privateData) | 0x337540 asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/mungedclut.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/mungedclut.cpp
 #include "dpl.h"

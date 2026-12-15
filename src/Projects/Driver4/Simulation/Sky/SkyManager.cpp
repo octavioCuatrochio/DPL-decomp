@@ -1,8 +1,9 @@
-// STATUS: PORTED untested: 0x281d90(PS2 crashes) 0x281510(PS2 crashes) 0x282618(PS2 crashes) 0x282a08(PS2 crashes). Tester gaps: ctor 0x2800d8/dtor 0x2801d0 m_nChunkID mapped to vtable slot; 0x282a88 garbage IFramework pointer
+// STATUS: PORTED untested: 0x281d90(PS2 crashes) 0x281510(PS2 crashes) 0x282618(PS2 crashes) 0x282a08(PS2 crashes). Tester gaps: ctor 0x2800d8/dtor 0x2801d0 m_nChunkID mapped to vtable slot; 0x282a88 garbage IFramework pointer | untested 0x281d90/0x281510/0x282618/0x282a08 asm-reviewed line by line 2026-12-12
 // note (retest 2026-12-11, ticked per OOB/PC-size policy): remaining FAILs are tester/PC-layout gaps: tester (retest 2026-12-11): ctor 0x2800d8 5/40 with __in_chrg = 0: PS2 reports virtual-base m_nChunkID 0x54445053 although the asm stores it only when __in_chrg != 0 (port keeps input 7) -- same stale vbase-field artefact as LitterManager/CFont; GenerateCloudInstances 0x281d90 1/476 only with garbage m_CloudPositioningAnglesArray.m_size (out-of-range PS2 writes land on m_size: PS2 3265949533 port 35). All else PASS; ctor FAIL only on in_chrg=0 trials: a C++ ctor always builds its virtual base (CChunkDataReceiver), the PS2 not-in-charge ctor leaves it untouched
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Sky/SkyManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Sky/SkyManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -31,7 +32,7 @@ static inline float sky_u2f(uint32 v) {
 static inline float sky_rsqrt(float x) {
 	float ax = __builtin_fabsf(x);
 	if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-	return vu0_t(1.0 / __builtin_sqrt((double)ax));
+	return vu0_rsqrt(1.0f, ax);
 }
 // vmul.xyzw + vaddy.x + vaddz.x + vaddw.x: the dot product of v with itself, summed in lane order.
 static inline float sky_sumsq(const float v[4]) {
@@ -49,9 +50,8 @@ static inline void sky_cross(float out[4], const float a[4], const float b[4]) {
 // 0x2800d8 CSkyManager::CSkyManager
 CSkyManager::CSkyManager(int unused0) {
 	// unused0 is the PS2 __in_chrg flag: the most-derived constructor sets up the CChunkDataReceiver virtual base.
-	if (unused0 != 0) {
-		this->m_nChunkID = 0x54445053;
-	}
+	// asm: the virtual base is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	this->m_nChunkID = 0x54445053;
 	// PS2: vtable pointer stores (no PC equivalent).
 	this->m_uiNumVertsPerCloud = 4;
 	this->m_fCloudScaleValue = 1000.0f;

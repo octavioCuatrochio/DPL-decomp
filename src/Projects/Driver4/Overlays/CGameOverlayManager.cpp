@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Overlays/CGameOverlayManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Overlays/CGameOverlayManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -194,7 +195,7 @@ void CGameOverlayManager::DrawCrosshair(struct CAutoPtr_IViewport_int_ piViewpor
 	for (int i = 0; i < 4; i++) d[i] = vu0_sub(tp[i], c3[i]);
 	float lenSq = vu0_add(vu0_add(vu0_add(vu0_mul(d[0], d[0]), vu0_mul(d[1], d[1])), vu0_mul(d[2], d[2])), vu0_mul(d[3], d[3]));
 	// VU0 vrsqrt Q = 1 / sqrt(x)
-	float q = lenSq == 0.0f ? 3.4028235e38f : vu0_t(1.0 / sqrt(fabs((double)lenSq)));
+	float q = lenSq == 0.0f ? 3.4028235e38f : vu0_rsqrt(1.0f, lenSq);
 	for (int i = 0; i < 4; i++) d[i] = vu0_mul(d[i], q);
 	float dot = vu0_add(vu0_add(vu0_add(vu0_mul(d[0], camFwd[0]), vu0_mul(d[1], camFwd[1])), vu0_mul(d[2], camFwd[2])), vu0_mul(d[3], camFwd[3]));
 	float fovLimit = viewport->GetFOV() * 0.55f;

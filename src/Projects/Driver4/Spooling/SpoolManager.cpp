@@ -2,6 +2,7 @@
 // bucket: broken   PS2 file: Projects/Driver4/Spooling/SpoolManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Spooling/SpoolManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -272,7 +273,7 @@ void SpoolManager::Initialise(char *city_filename) {
 	}
 	memorylogging_closetag();
 	int IndexDataWidth = (int)floorf(sqrtf((float)(int)(this->m_citySpoolLoader).m_pPointer->m_pIndexLookupHeader->nNumRegionsPresent_m) + 0.1f);
-	uint8 *pSRMap = this->m_pSuperRegionIndexData->_anon12.pRegionData;
+	uint8 *pSRMap = dpl_ptr32<uint8>(this->m_pSuperRegionIndexData->_anon12.pRegionData);
 	for (uint x = 0; x < 15; x++) {
 		uint chunk = x;
 		for (uint y = 0; y < 15; y++) {
@@ -1420,7 +1421,7 @@ size_t SpoolManager::GetNumInteriors() {
 
 // 0x296258 SpoolManager::GetInteriorMap
 float *SpoolManager::GetInteriorMap(int i) {
-	return this->m_pSuperRegionIndexData->_anon24.pInteriorsMap + i * 0x10;
+	return dpl_ptr32<float>(this->m_pSuperRegionIndexData->_anon24.pInteriorsMap) + i * 0x10;
 }
 
 // 0x296270 {anonymous}::DitchIfNecessary

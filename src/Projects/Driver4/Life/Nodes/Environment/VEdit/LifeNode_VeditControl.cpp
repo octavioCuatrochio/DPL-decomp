@@ -24,7 +24,7 @@ void CLifeNode_VeditControl::OnEnable(bool &enabled, eNodeFireWire &wireToFire) 
     ((FrontendInputManager *)(_7hamster_g_aSingletons[0x76]))->Reconnect();
     ((CMenuManager *)(_7hamster_g_aSingletons[0x4f]))->EnableInput(0);
     _12garage_store_bBypassCharacterDraw = true;
-    ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x439448), 0);
+    ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"vedit_enter", CAutoPtr_IUserCommand_int_{nullptr});
     *enabled__p = true;
     return;
   case 4:
@@ -95,7 +95,7 @@ void CLifeNode_VeditControl::OnEnable(bool &enabled, eNodeFireWire &wireToFire) 
     *enabled__p = false;
     return;
   case 0xb:
-    ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x439458), 0);
+    ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"launch_vedit_teleport_scr", CAutoPtr_IUserCommand_int_{nullptr});
   default:
     *enabled__p = false;
   }

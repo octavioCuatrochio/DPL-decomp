@@ -1,0 +1,34 @@
+# profile_save: from boot with an empty memory card: "No profile found ... create one?" -> YES, name entry
+# (types AAAAA), Setup screen, autosave notice, "Save Successful", then the story intro cutscenes to frame 4000.
+# The card it writes is kept as cards/profile_AAAAA (input of profile_load).
+# snapshot: none
+# start: 0
+# exit: 4000
+200:cross
+260:start
+320:cross
+400:cross
+460:start
+600:left
+700:cross
+850:cross
+1000:cross
+1150:cross
+1300:cross
+1450:cross
+1500:down
+1540:down
+1580:down
+1620:down
+1700:cross
+1850:cross
+2000:cross
+2150:cross
+2300:cross
+2450:cross
+2600:cross
+2900:cross
+3100:cross
+3300:cross
+3500:cross
+3700:cross

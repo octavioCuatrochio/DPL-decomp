@@ -2,6 +2,7 @@
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/objects/dynamics/apply.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/objects/dynamics/apply.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -20,7 +21,7 @@ void dyExplode(DYdynamics *p1, OBobject *p2, struct MAv3 *p3, float p4, float p5
 	d[1] = d[1] + halfRadius; // aim the push upwards
 	{
 		float sum = vu0_add(vu0_add(vu0_mul(d[0], d[0]), vu0_mul(d[1], d[1])), vu0_mul(d[2], d[2]));
-		float q = vu0_t(1.0 / __builtin_sqrt((double)sum)); // vrsqrt Q, vf0w
+		float q = vu0_rsqrt(1.0f, sum); // vrsqrt Q, vf0w
 		for (int i = 0; i < 4; i++) d[i] = vu0_mul(d[i], q);
 	}
 	if (p4 < dist) {

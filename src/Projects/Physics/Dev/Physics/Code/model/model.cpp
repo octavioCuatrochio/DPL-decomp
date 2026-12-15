@@ -105,7 +105,7 @@ static void obj_position(float out[4], PHbaseObj *o) {
 // the 16 PS2 bytes the asm copies (ldl / ldr / sdl / sdr) from the model
 static void copy_model(uint32_t out[4], const struct PHcollisionModel *m) {
 	out[0] = (uint32_t)m->count;
-	out[1] = dpl_word32(m->primitives);
+	out[1] = m->primitives;
 	memcpy(&out[2], &m->boundingRadius, 4);
 	out[3] = m->flag;
 }
@@ -173,20 +173,20 @@ unsigned int mmCollisionDetection(PHbaseObj *p1, PHbaseObj *p2, PHclosestPoints 
 		set_hit_word(p3, 0);
 		return 1;
 	}
-	if (ma.count == 1 && prim_disabled(&ma.primitives[0])) {
+	if (ma.count == 1 && prim_disabled(&dpl_ptr32<struct PHprimitive>(ma.primitives)[0])) {
 		set_hit_word(p3, 0);
 		return 1;
 	}
-	if (mb.count == 1 && prim_disabled(&mb.primitives[0])) {
+	if (mb.count == 1 && prim_disabled(&dpl_ptr32<struct PHprimitive>(mb.primitives)[0])) {
 		set_hit_word(p3, 0);
 		return 1;
 	}
 	float m[4][4];
 	obj_matrix(m, p1);
-	set_prim_a(S, m, &ma.primitives[0]);
+	set_prim_a(S, m, &dpl_ptr32<struct PHprimitive>(ma.primitives)[0]);
 	obj_matrix(m, p2);
-	set_prim_b(S, m, &mb.primitives[0]);
-	mmPrimitiveDetection(&ma.primitives[0], &mb.primitives[0], cp);
+	set_prim_b(S, m, &dpl_ptr32<struct PHprimitive>(mb.primitives)[0]);
+	mmPrimitiveDetection(&dpl_ptr32<struct PHprimitive>(ma.primitives)[0], &dpl_ptr32<struct PHprimitive>(mb.primitives)[0], cp);
 	if (cp_word(cp, &cp->field_0x34) == 0) {
 		set_hit_word(p3, 0);
 		return 0xffffffffu;
@@ -195,21 +195,21 @@ unsigned int mmCollisionDetection(PHbaseObj *p1, PHbaseObj *p2, PHclosestPoints 
 	obj_position(S->posB, p2);
 	if (ma.count == 1 && mb.count == 1) {
 		// one primitive each: the test above is the answer
-		store_contact(p3, S, cp, &ma.primitives[0], &mb.primitives[0]);
+		store_contact(p3, S, cp, &dpl_ptr32<struct PHprimitive>(ma.primitives)[0], &dpl_ptr32<struct PHprimitive>(mb.primitives)[0]);
 		*p5 = mb.count;
 		return 0xffffffffu;
 	}
 	// several primitives: primitive 0 is the bounding one, test the others pairwise (up to p4 contacts)
 	PHclosestPoints *out = p3;
 	for (int i = ma.count >= 2 ? 1 : 0; i < ma.count; i++) {
-		struct PHprimitive *pa = &ma.primitives[i];
+		struct PHprimitive *pa = &dpl_ptr32<struct PHprimitive>(ma.primitives)[i];
 		if (prim_disabled(pa))
 			continue;
 		float mA[4][4];
 		memcpy(mA, S->matA, sizeof(mA));
 		set_prim_a(S, mA, pa);
 		for (int j = mb.count >= 2 ? 1 : 0; j < mb.count; j++) {
-			struct PHprimitive *pb = &mb.primitives[j];
+			struct PHprimitive *pb = &dpl_ptr32<struct PHprimitive>(mb.primitives)[j];
 			if (prim_disabled(pb))
 				continue;
 			float mB[4][4];
@@ -248,18 +248,18 @@ unsigned int mmCollisionDetection(PHbaseObj *p1, PHbaseObj *p2, PHclosestPoints 
 	struct PHcollisionModel ma = *p1->field_0xc, mb = *p2->field_0xc;
 	copy_model(S->modelA, &ma);
 	copy_model(S->modelB, &mb);
-	if (ma.count == 0 || mb.count == 0 || (prim_disabled(&ma.primitives[0]) && ma.count == 1) ||
-	    (prim_disabled(&mb.primitives[0]) && mb.count == 1)) {
+	if (ma.count == 0 || mb.count == 0 || (prim_disabled(&dpl_ptr32<struct PHprimitive>(ma.primitives)[0]) && ma.count == 1) ||
+	    (prim_disabled(&dpl_ptr32<struct PHprimitive>(mb.primitives)[0]) && mb.count == 1)) {
 		set_hit_word(cur, 0);
 		*p3 = publish(cur);
 		return 1;
 	}
 	float m[4][4];
 	obj_matrix(m, p1);
-	set_prim_a(S, m, &ma.primitives[0]);
+	set_prim_a(S, m, &dpl_ptr32<struct PHprimitive>(ma.primitives)[0]);
 	obj_matrix(m, p2);
-	set_prim_b(S, m, &mb.primitives[0]);
-	mmPrimitiveDetection(&ma.primitives[0], &mb.primitives[0], cur);
+	set_prim_b(S, m, &dpl_ptr32<struct PHprimitive>(mb.primitives)[0]);
+	mmPrimitiveDetection(&dpl_ptr32<struct PHprimitive>(ma.primitives)[0], &dpl_ptr32<struct PHprimitive>(mb.primitives)[0], cur);
 	if (cp_word(cur, &cur->field_0x34) == 0) {
 		*p3 = publish(cur);
 		return 0xffffffffu;
@@ -270,8 +270,8 @@ unsigned int mmCollisionDetection(PHbaseObj *p1, PHbaseObj *p2, PHclosestPoints 
 	if (ma.count == 1 && mb.count == 1) {
 		res = publish(cur);
 		*p3 = res;
-		res->field_0x40 = prim_id(&ma.primitives[0]);
-		res->field_0x44 = prim_id(&mb.primitives[0]);
+		res->field_0x40 = prim_id(&dpl_ptr32<struct PHprimitive>(ma.primitives)[0]);
+		res->field_0x44 = prim_id(&dpl_ptr32<struct PHprimitive>(mb.primitives)[0]);
 	} else {
 		// several primitives: the deepest contact of the pairs (primitive 0 bounds the others); the bounding
 		// test's own record stays the best while there is only one primitive on that side
@@ -287,14 +287,14 @@ unsigned int mmCollisionDetection(PHbaseObj *p1, PHbaseObj *p2, PHclosestPoints 
 			cur = best;
 		}
 		for (int i = startA; i < ma.count; i++) {
-			struct PHprimitive *pa = &ma.primitives[i];
+			struct PHprimitive *pa = &dpl_ptr32<struct PHprimitive>(ma.primitives)[i];
 			if (prim_disabled(pa))
 				continue;
 			float mA[4][4];
 			memcpy(mA, S->matA, sizeof(mA));
 			set_prim_a(S, mA, pa);
 			for (int j = startB; j < mb.count; j++) {
-				struct PHprimitive *pb = &mb.primitives[j];
+				struct PHprimitive *pb = &dpl_ptr32<struct PHprimitive>(mb.primitives)[j];
 				if (prim_disabled(pb))
 					continue;
 				float mB[4][4];
@@ -396,7 +396,7 @@ float mmLineSegmentIntercept(struct PHcollisionModel *p1, struct MAm4 *p2, struc
 	iModelLastIntersected = 0;
 	float best = p5;
 	for (int i = 0; i < p1->count; i++) {
-		struct PHprimitive *prim = &p1->primitives[i];
+		struct PHprimitive *prim = &dpl_ptr32<struct PHprimitive>(p1->primitives)[i];
 		// the primitive's world transform and its rigid inverse
 		struct MAm4 world;
 		prim_world_transform(&world, p2, prim);
@@ -569,8 +569,8 @@ void mmBuildTightBounds(struct PHcollisionModel *p1, struct MAv3 *p2, struct MAv
 	// primitive 0 bounds the others when there are several
 	for (int i = p1->count != 1 ? 1 : 0; i < p1->count; i++) {
 		struct MAm4 world;
-		prim_world_transform(&world, p4, &p1->primitives[i]);
-		mmBuildPrimBounds(&p1->primitives[i], p2, p3, &world);
+		prim_world_transform(&world, p4, &dpl_ptr32<struct PHprimitive>(p1->primitives)[i]);
+		mmBuildPrimBounds(&dpl_ptr32<struct PHprimitive>(p1->primitives)[i], p2, p3, &world);
 	}
 }
 
@@ -629,7 +629,7 @@ unsigned int mmGetLongAxis(struct PHcollisionModel *p1, struct MAv3 *p2) {
   if (p1 == nullptr) {
     return 0;
   }
-  primitives2 = p1->primitives;
+  primitives2 = dpl_ptr32<struct PHprimitive>(p1->primitives);
   cVar1 = (char)primitives2->flag;
   if (cVar1 == '\0') {
     fVar5 = (primitives2->as).primitivebox.boxSize[0];

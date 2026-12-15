@@ -8,12 +8,15 @@
 // C = SQUARE, V/Esc = TRIANGLE, Q/E = L1/R1, 1/3 = L2/R2, IJKL = right stick.
 // DPL_PC_PRESS="frame:button[:frames],...": scripted presses (button names as below), for automated runs.
 #include <SDL3/SDL.h>
+#include "pc_fpmode.h"
 
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
+
+#include "../rt/sys_alloc.h"
 
 namespace pcgl { uint64_t frame_number(); }
 
@@ -58,6 +61,7 @@ SDL_Gamepad *gamepad(int port) {
 	static bool init = false;
 	if (!init) {
 		init = true;
+		pcfp::HostFp hostFp;   // SDL's joystick threads start in the host FP mode (pc_fpmode.h)
 		SDL_InitSubSystem(SDL_INIT_GAMEPAD);
 	}
 	if (pads[port] && !SDL_GamepadConnected(pads[port])) {
@@ -79,6 +83,7 @@ uint8_t axis8(int16_t v) { return (uint8_t)((v + 32768) >> 8); }
 
 // 32 values, one per libpad2 button index. Returns false when nothing is connected to the port.
 extern "C" bool pc_input_read(int port, uint8_t out[32]) {
+	pcrt::SysHeapScope sysHeap;   // the press script: not in the game arena (sys_alloc.h)
 	memset(out, 0, 32);
 	out[0x10] = out[0x11] = out[0x12] = out[0x13] = 0x80;
 	bool down[NUM_BTN] = {};
@@ -129,8 +134,14 @@ extern "C" bool pc_input_read(int port, uint8_t out[32]) {
 		}
 	if (port == 0) {
 		uint64_t f = pcgl::frame_number();
+		bool scripted[NUM_BTN] = {};
 		for (const Press &p : script())
-			if (f >= p.frame && f < p.frame + p.frames) down[p.button] = true;
+			if (f >= p.frame && f < p.frame + p.frames) down[p.button] = scripted[p.button] = true;
+		// scripted directions also push the left stick, like the keyboard arrows (driving steers with the stick)
+		if (scripted[LEFT]) out[0x12] = 0x00;
+		if (scripted[RIGHT]) out[0x12] = 0xff;
+		if (scripted[UP]) out[0x13] = 0x00;
+		if (scripted[DOWN]) out[0x13] = 0xff;
 	}
 	for (int b = 0; b < NUM_BTN; b++) {
 		out[b] = down[b] ? 1 : 0;

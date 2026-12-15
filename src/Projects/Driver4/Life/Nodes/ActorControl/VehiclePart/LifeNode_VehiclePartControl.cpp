@@ -12,7 +12,7 @@ void CLifeNode_VehiclePartControl::OnInitialise(struct CAutoPtr_CLifePropertyStr
 	// struct CAutoPtr_ILifeActor_int_ actor;
 	// int part;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ actor;
+  CAutoPtr_ILifeActor_int_ actor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   int part;
   
   ((CLifePropertyStream *)(((propertiesStream)).m_pPointer))->CLifePropertyStream::GetActor((char *)"Vehicle", actor);

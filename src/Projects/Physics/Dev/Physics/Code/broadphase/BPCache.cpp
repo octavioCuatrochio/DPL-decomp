@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x3545d8(PS2 crashes on the random disabled-bits read); PS2 hashes the PHstaticObject address % 97, the PC hashes its own address (slot choice differs; m_altObjects = scratchpad+0x400 cannot hold 98 PC-sized records)
+// STATUS: PORTED untested: 0x3545d8(PS2 crashes on the random disabled-bits read); PS2 hashes the PHstaticObject address % 97, the PC hashes its own address (slot choice differs; m_altObjects = scratchpad+0x400 cannot hold 98 PC-sized records) | 0x3545d8 asm-reviewed line by line 2026-12-12
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/broadphase/BPCache.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/broadphase/BPCache.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -51,7 +52,7 @@ PHbaseObj *CObjectCache::GetObject(struct PHstaticObject *p1, BPRegion *p2, BPBr
 		flag_set(m_usedA, h);
 		flag_set(m_usedB, h);
 	}
-	static_inst__Instance *inst = &p2->m_instanceState->m_instance_data->m_instances[idx];
+	static_inst__Instance *inst = &dpl_ptr32<static_inst__Instance>(p2->m_instanceState->m_instance_data->m_instances)[idx];
 	struct PHmodelReference ref = p1->m_collision_model_ref;
 	struct MAm4 m;
 	if ((int)inst->m_position_x < 0) {
@@ -78,7 +79,7 @@ PHbaseObj *CObjectCache::GetObject(struct PHstaticObject *p1, BPRegion *p2, BPBr
 	bool isAnim = i16 < hdr->m_anim_static || (!(i16 < hdr->m_non_physical) && i16 < hdr->m_anim_non_physical);
 	rec->field_0x70 = isAnim ? 0 : 6;
 	if (p4 != 0) {
-		rec->field_0x74 = &p2->m_instanceState->m_instance_data->m_instances[idx];
+		rec->field_0x74 = &dpl_ptr32<static_inst__Instance>(p2->m_instanceState->m_instance_data->m_instances)[idx];
 	} else {
 		rec->field_0x74 = 0;
 	}

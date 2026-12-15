@@ -55,10 +55,9 @@ static bool SRM_IsExcluded(fuz__fixed_list_int__20__ri__fuz_container_failure_po
 // 0x28cbc0 SpoolableResourceManager::SpoolableResourceManager
 SpoolableResourceManager::SpoolableResourceManager(int unused0) {
 	// unused0 is the compiler's "in charge" flag: it sets up the virtual CChunkDataReceiver base.
-	if (unused0 != 0) {
-		_vb9619 = static_cast<CChunkDataReceiver *>(this);
-		_vb9619->m_nChunkID = 0x4452524d;
-	}
+	// asm: the virtual base is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	_vb9619 = static_cast<CChunkDataReceiver *>(this);
+	_vb9619->m_nChunkID = 0x4452524d;
 	for (int i = 0; i < 6; i++) {
 		fixed_list_pair_const_short_unsigned_int_short_unsigned_int__256_ri__fuz_container_failure_policy_ &list = m_entity_requests[i].m_list;
 		list.m_allocator.m_next_free = &list.m_allocator.m_array[0].pointers;

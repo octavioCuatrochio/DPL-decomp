@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x32aba0 0x32ae88 0x32b138 0x32b288 0x32b3c8 0x32b870 (PS2 crashes on random substances/materials) 0x32aaa0 0x32b658 (garbage DMA storage)
+// STATUS: PORTED untested: 0x32aba0 0x32ae88 0x32b138 0x32b288 0x32b3c8 0x32b870 (PS2 crashes on random substances/materials) 0x32aaa0 0x32b658 (garbage DMA storage) | all untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/displaylist.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/displaylist.cpp
 #include "dpl.h"
@@ -159,7 +159,7 @@ struct DmaEntry *DisplayList::addSubstance(struct Substance *substance, unsigned
                     /* end of inlined section */
     }
     else {
-      colour = *(MAv4 *)mungeColour->m_Vector;
+      colour = *mungeColour;
     }
     pDVar3 = ((MungedCluts *)(&this->mungedCluts_m))->addMunger(&this->dmaBuffer_m, vramAddr, substance, colour, mungeDamage, routineSet, isNew);
     pSVar5 = dpl_ptr32<struct SubstancePrivateData>(substance->privateData_m);

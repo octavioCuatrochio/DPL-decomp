@@ -474,6 +474,12 @@ impl Cpu {
         if pc & 3 != 0 {
             return Err(Fault(format!("jump to unaligned address 0x{pc:x}")));
         }
+        if pc < 0x10_0000 {
+            // a call through a null (or small garbage) function pointer: the zero words of low memory decode as
+            // nop, so the CPU slid through them into whatever code came next and "returned normally" while the
+            // native side crashed (hamster::CreateObject with no creator registered in a fresh test world)
+            return Err(Fault(format!("jump to low memory 0x{pc:x} (null function pointer?)")));
+        }
         if (pc as u64) < RAM_SIZE {
             let (p, o) = ((pc >> 12) as usize, ((pc >> 2) & 1023) as usize);
             if let Some(page) = &self.code[p] {
@@ -536,6 +542,7 @@ impl Cpu {
                 let target = (pc.wrapping_add(4) & 0xF000_0000) | ((w & 0x3FF_FFFF) << 2);
                 if op == 0x03 {
                     self.g[31] = pc as u64 + 8;
+                    if *TRACE { eprintln!("PS2TRACE jal 0x{target:x} from 0x{pc:x}"); }
                 }
                 self.npc = target;
             }
@@ -621,6 +628,17 @@ impl Cpu {
                     if a < 0x10_0000 {
                         let what = if op == 0x36 { "read from" } else { "write to" };
                         return Err(Fault(format!("{what} low memory 0x{a:x} (null pointer?) (pc 0x{pc:x})")));
+                    }
+                    // and the same bookkeeping: a global only reached by lqc2/sqc2 (a VU0 vector table) was never
+                    // marked touched, so the native side never got its recorded value (AI::Spline::closestParameter
+                    // read NewJersey::positionArray as zeros); heap / gap checks as for lq / sq
+                    let write = op == 0x3e;
+                    if self.heap_lo <= a && a < self.heap_hi {
+                        self.heap_check(a, 16)?;
+                    } else if self.data_lo <= a && a < self.data_hi {
+                        self.on_data(a, write);
+                    } else {
+                        self.gap_check(a, write)?;
                     }
                 }
                 let (mem, g, gh) = (&mut self.mem, &mut self.g, &mut self.gh);
@@ -788,6 +806,7 @@ impl Cpu {
             0x08 => self.npc = (g[rs] & M32) as u32,
             0x09 => {
                 let t = (g[rs] & M32) as u32;
+                if *TRACE { eprintln!("PS2TRACE jalr 0x{t:x} from 0x{pc:x}"); }
                 self.w(rd, pc as u64 + 8);
                 self.npc = t;
             }
@@ -978,15 +997,16 @@ impl Cpu {
                     crate::vu0::fpu_special();
                     self.f[fd] = ((F[fs] ^ F[ft]) & 0x8000_0000) | MAXF;
                 } else {
-                    self.f[fd] = ff(a / b);
+                    self.f[fd] = crate::vu0::ff_rn(a / b);
                 }
             }
-            0x04 => self.f[fd] = ff(b.abs().sqrt()),
+            0x04 => self.f[fd] = crate::vu0::ff_rn(b.abs().sqrt()),
             0x05 => self.f[fd] = F[fs] & 0x7FFF_FFFF,
             0x06 => self.f[fd] = F[fs],
             0x07 => self.f[fd] = F[fs] ^ 0x8000_0000,
             0x16 => {
-                let d = b.abs().sqrt();
+                // PCSX2 (RSQRT_S): sqrtss then divss, the FPU's chop mode: the root is rounded to a float first
+                let d = crate::vu0::vf_val(ff(b.abs().sqrt()));
                 if d == 0.0 {
                     crate::vu0::fpu_special();
                     self.f[fd] = (F[fs] & 0x8000_0000) | MAXF;
@@ -1602,3 +1622,6 @@ fn sgn(x: u128, b: u32) -> i128 {
         x as i128
     }
 }
+
+/// DPL_PS2_TRACE=1: every jal/jalr the emulated PS2 code executes, on stderr (which real callees ran)
+pub static TRACE: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("DPL_PS2_TRACE").is_ok());

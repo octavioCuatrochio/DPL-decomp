@@ -13,7 +13,7 @@ struct CRPCClient *CRPCManager::GetClient(uint32 requestID) {
 		CRPCClient *pClient = this->m_pClients[i];
 		if (pClient == nullptr) {
 			// new CRPCClient(requestID), constructor inlined
-			pClient = (CRPCClient *)operator_new(0x14, (char *)"z:/Projects/Hamster/02.28_d4/Hamster/AudioVideo/Common/PS2/RPCManager.cpp", 0x32);
+			pClient = (CRPCClient *)operator_new(sizeof(CRPCClient), (char *)"z:/Projects/Hamster/02.28_d4/Hamster/AudioVideo/Common/PS2/RPCManager.cpp", 0x32);
 			pClient->m_lastRes = 0;
 			pClient->m_bBlocked = false;
 			pClient->m_pClientData = (sceSifClientData *)memalign_dbg(0x40, 0x28, (char *)"z:/Projects/Hamster/02.28_d4/Hamster/AudioVideo/Common/PS2/RPCClient.cpp", 0x1a);

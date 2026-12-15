@@ -127,7 +127,7 @@ void CLifeNode_HUDClockControl::OnInitialise(struct CAutoPtr_CLifePropertyStream
 // 0x1be850 CLifeNode_HUDClockControl::OnUpdate
 int CLifeNode_HUDClockControl::OnUpdate(bool &enabled, eNodeFireWire &wireToFire) {
   void *this_00;
-  CAutoPtr_ILifeActor_int_ playerActor;
+  CAutoPtr_ILifeActor_int_ playerActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   ICharacter *playerCharacter;
   MAreal health;
   

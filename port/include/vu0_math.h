@@ -29,8 +29,26 @@ static inline float vu0_t(double d) {
 	if (__builtin_fabsf(f) < 1.17549435e-38f) f = (d < 0 || __builtin_signbit(f)) ? -0.0f : 0.0f;
 	return f;
 }
-static inline float vu0_add(float a, float b) { return vu0_t((double)a + (double)b); }
-static inline float vu0_sub(float a, float b) { return vu0_t((double)a - (double)b); }
+// a + b as the reference computes it: the exact sum rounded to nearest in double, then vu0_t. The PC game runs with
+// MXCSR rounding toward zero (pc/include/pc_fpmode.h), so the double sum is formed here without depending on the host
+// rounding mode: two floats sum exactly in double unless their exponents are far apart; then only an opposite-sign
+// operand within half a double ulp of the larger one matters (to nearest it vanishes, as the VU adder shifts it out;
+// toward zero it would take the result one float ulp down: 1 - 1e-29 must stay 1, as in the table sine's last step).
+static inline float vu0_add(float a, float b) {
+	const double da = (double)a, db = (double)b;
+	double s = da + db;
+	const double fa = __builtin_fabs(da), fb = __builtin_fabs(db);
+	const double hi = fa >= fb ? da : db, lo = fa >= fb ? db : da;
+	if (lo != 0.0 && (hi < 0.0) != (lo < 0.0)) {
+		int e;
+		const double m = __builtin_frexp(__builtin_fabs(hi), &e);   // |hi| = m * 2^e, m in [0.5, 1)
+		// half the double ulp of the values just below |hi| (a quarter of it below a power of two)
+		const double half = __builtin_ldexp(1.0, e - (m == 0.5 ? 55 : 54));
+		if (__builtin_fabs(lo) <= half) s = hi;
+	}
+	return vu0_t(s);
+}
+static inline float vu0_sub(float a, float b) { return vu0_add(a, -b); }
 static inline float vu0_mul(float a, float b) { return vu0_t((double)a * (double)b); }
 
 static const uint32_t kVu0SinTable[64][2] = {   // VU0 data memory qwords 0..63, lanes y and z

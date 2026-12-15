@@ -276,6 +276,7 @@ impl<'a> Native<'a> {
                 }
             }
         }
+        hdrs.push(format!("{ROOT}/pc/build/ps2fpu.so"));   // the float-rounding plugin ported files are built with
         self.hdr_time = hdrs.iter().filter_map(|f| mtime(f)).max();
         let mut objs: Vec<String> = ["rt.o", "tables.o", "mocks.o"].iter().map(|x| format!("{BUILD}/{x}")).collect();
         for o in &objs {
@@ -298,7 +299,7 @@ impl<'a> Native<'a> {
         for f in files {
             let mut src = format!("{ROOT}/src/{f}");
             let san: String = f.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-            let mut obj = format!("{BUILD}/ported/{san}.o");
+            let mut obj = format!("{BUILD}/ported/{san}.fp.o");   // .fp: built with the ps2fpu plugin
             let mut extra: Vec<String> = Vec::new();
             let raw = if self.mocked.is_empty() { Vec::new() } else { std::fs::read(&src).unwrap_or_default() };
             let mut text = String::from_utf8_lossy(&raw).into_owned();
@@ -322,7 +323,7 @@ impl<'a> Native<'a> {
                 } else {
                     // a ticked file with mocked (AUTOPORT_FAIL) bodies: cached rewrite, rewritten only on change
                     src = format!("{BUILD}/ported/{san}.mock.cpp");
-                    obj = format!("{BUILD}/ported/{san}.mock.o");
+                    obj = format!("{BUILD}/ported/{san}.mock.fp.o");
                     if std::fs::read_to_string(&src).ok().as_deref() != Some(text.as_str()) {
                         let tmp = format!("{src}.{}.tmp", std::process::id());
                         std::fs::write(&tmp, &text).expect("mock source");
@@ -331,6 +332,12 @@ impl<'a> Native<'a> {
                 }
                 let dir = Path::new(&format!("{ROOT}/src/{f}")).parent().unwrap().to_string_lossy().into_owned();
                 extra = vec!["-I".into(), dir, "-include".into(), "dpl.h".into(), "-include".into(), "dpl_test.h".into()];
+            }
+            // the game sources' EE float rounding, as in pc/CMakeLists.txt: div.s / sqrt.s to nearest (ps2fpu plugin);
+            // the rest truncates (rt.cpp runs trials in FE_TOWARDZERO), like the emulator (cpu.rs ff / ff_rn)
+            let plugin = format!("{ROOT}/pc/build/ps2fpu.so");
+            if Path::new(&plugin).exists() {
+                extra.push(format!("-fpass-plugin={plugin}"));
             }
             jobs.push((f, src, obj, extra));
         }
@@ -401,7 +408,9 @@ impl<'a> Native<'a> {
             if name.is_empty() || name.ends_with("::") || name.contains("operator") || f.pt.iter().any(|p| p.trim() == "va_list" || p.contains("...")) {
                 continue;
             }
-            fns.push(format!("\t{{(const void *)static_cast<{} (*)({})>(&{name}), 0x{addr:x}u}},", f.rt, f.pt.join(", ")));
+            // trailing return type: a function returning a function pointer (for_each: `void (*)()`) is not
+            // spelt `RT (*)(params)`
+            fns.push(format!("\t{{(const void *)static_cast<auto (*)({}) -> {}>(&{name}), 0x{addr:x}u}},", f.pt.join(", "), f.rt));
         }
         out.push("extern \"C\" const dpl::FnRef dpl_fns[] = {".into());
         out.extend(fns);
@@ -477,6 +486,10 @@ impl<'a> Native<'a> {
                 format!("{e};")
             } else if let TRef::S { .. } = f.ret {
                 format!("{{ auto &&rv_ = {e}; stop_recording(); r.set(std::move(rv_), {rid}); }}")
+            } else if matches!(f.ret, TRef::R(_)) {
+                // a reference to a scalar (`unsigned short &operator[]`): the PS2 returns its address in $v0;
+                // Ret::set alone would read the value through the reference
+                format!("r.set(&({e}), {rid});")
             } else {
                 format!("r.set({e}, {rid});")
             };

@@ -27,7 +27,7 @@ void CLifeNode_RandomActorEnable::OnInitialise(struct CAutoPtr_CLifePropertyStre
 	m_lifeActor_targetCharacterPtr.m_pPointer = nullptr;
 	m_lifeActor_targetVehiclePtr.m_pPointer = nullptr;
 	m_piZone.m_pPointer = nullptr;
-	CAutoPtr_ILifeActor_int_ lifeActor;
+	CAutoPtr_ILifeActor_int_ lifeActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	lifeActor.m_pPointer = nullptr;
 	propertiesStream.m_pPointer->GetActor((char *)"Actor", lifeActor);
 	m_newHeading = 0.0f;

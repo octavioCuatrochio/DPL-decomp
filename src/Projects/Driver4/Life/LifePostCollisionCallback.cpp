@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x188320(PS2 crashes inside PostCollisionCallbackHandler on 399/400 random inputs; 1 trial PASS; Scrape dir.w = stale GPR bits on PS2, 0 here)
+// STATUS: PORTED untested: 0x188320(PS2 crashes inside PostCollisionCallbackHandler on 399/400 random inputs; 1 trial PASS; Scrape dir.w = stale GPR bits on PS2, 0 here) | 0x188320 asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Life/LifePostCollisionCallback.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/LifePostCollisionCallback.cpp
 #include "dpl.h"
@@ -137,7 +137,7 @@ void PostCollisionCB(PHbaseObj *object, PHbaseObj *collidedObject, PHcollisionFr
 	float uInit[4];
 	memcpy(uInit, &collisionFrameInfo->uInit.m_Vector, 16);
 	float tangentDen = ((uInit[0] * uInit[0] + uInit[1] * uInit[1]) + 0.0f) + 1.0f;
-	float tangent = fabsf((float)((double)uInit[2] / sqrt((double)fabsf(tangentDen))));
+	float tangent = fabsf(uInit[2] / sqrtf(fabsf(tangentDen)));   // rsqrt.s
 	float ip[4];
 	PHbaseObj *posObject;
 	if (object != nullptr) {
@@ -201,7 +201,7 @@ void PostCollisionCB(PHbaseObj *object, PHbaseObj *collidedObject, PHcollisionFr
 	for (int k = 0; k < 3; k++) d[k] = v[k] * scale + f2w[2][k] * -0.19999999f;
 	// PS2: dir.w comes from stale upper GPR bits (not modelled)
 	d[3] = 0.0f;
-	float q = (float)(1.0 / sqrt((double)fabsf((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2])));
+	float q = 1.0f / sqrtf(fabsf((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]));   // vrsqrt
 	for (int k = 0; k < 4; k++) d[k] = d[k] * q;
 	alignas(16) struct MAv3 posArg, dirArg;
 	{

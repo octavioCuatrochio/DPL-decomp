@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Life/Actors/Switch/LifeActor_Switch.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Actors/Switch/LifeActor_Switch.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "vu0_math.h"
 #include <string.h>
 
@@ -9,7 +10,7 @@
 static inline float sw_vu_rsqrt(float x) {
 	float ax = __builtin_fabsf(x);
 	if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-	return vu0_t(1.0 / __builtin_sqrt((double)ax));
+	return vu0_rsqrt(1.0f, ax);
 }
 // VU0 vaddy.x / vaddz.x / vaddw.x chain on a product vector.
 static inline float sw_vu_sum4(const float a[4], const float b[4]) {
@@ -89,7 +90,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_Switch::Initialise(struct CAutoPtr_CL
 	entity.m_pPointer = static_cast<ILifeEntity *>(this);
 	((CLifeEntityManager *)_7hamster_g_aSingletons[0xa6])->RegisterUpdate(entity);
 	this->m_bPressed = false;
-	CAutoPtr_ILifeActor_int_ result;
+	CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = (ILifeActor *)this;
 	return result;
 }

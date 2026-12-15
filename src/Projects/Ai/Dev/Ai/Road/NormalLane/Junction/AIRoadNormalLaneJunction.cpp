@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x30f420(PS2 crashes on every random input)
+// STATUS: PORTED untested: 0x30f420(PS2 crashes on every random input) | untested asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Ai/Dev/Ai/Road/NormalLane/Junction/AIRoadNormalLaneJunction.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Ai/Dev/Ai/Road/NormalLane/Junction/AIRoadNormalLaneJunction.cpp
 #include "dpl.h"

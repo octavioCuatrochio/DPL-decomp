@@ -63,7 +63,7 @@ struct MAv3 Life__Node__Watch__LineOfSight__Class::GetTargetLocation(int gameSte
 	// bool originalFreeAim;
 	// struct IPlayer *piPlayer;
 	// struct MAm4 position;
-  CAutoPtr_ILifeActor_int_ CVar1;
+  CAutoPtr_ILifeActor_int_ CVar1 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   IPlayer *piPlayer;
   CAutoPtr_IPlayerDriverBehaviour_int_ CVar3;
   GameCamera *this_00;
@@ -161,7 +161,7 @@ bool Life__Node__Watch__LineOfSight__Class::StatusCheck() {
 	// struct CAutoPtr_CLifeActor_Vehicle_int_ vehicleForCharacter;
   unsigned int gameStepIndex;
   void *this_00;
-  CAutoPtr_ILifeActor_int_ playerActor;
+  CAutoPtr_ILifeActor_int_ playerActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   ICharacter *playerCharacter;
   CAutoPtr_IVehicle_int_ vehicle2;
   CAutoPtr_IHandling_int_ handling;

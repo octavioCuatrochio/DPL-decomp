@@ -37,7 +37,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_OnlineLobby::Initialise(struct CAutoP
 	m_select.input_ = static_cast<FrontendInputManager *>(_7hamster_g_aSingletons[ESingletonType_InputManager_Frontend])->get_input(EInputAction_Menu_Select);
 	m_select.was_pressed_ = false;
 	m_uID = uid;
-	CAutoPtr_ILifeActor_int_ result;
+	CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = this;
 	return result;
 }

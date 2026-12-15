@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x1ee248(ctor: PS2 hangs on random input; reviewed vs asm twice)
+// STATUS: PORTED untested: 0x1ee248(ctor: PS2 hangs on random input; reviewed vs asm twice) | 2026-12-12: fixed the memorylogging tag literal (was "Spool Buffer: Menu _13sBulletHolder_materials"; asm 0x43c3f8 = "Spool Buffer: Menu materials")
 // bucket: auto   PS2 file: Projects/Driver4/Menu/CMenuScreenLoader.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Menu/CMenuScreenLoader.cpp
 #include "dpl.h"
@@ -20,7 +20,7 @@ CMenuScreenLoader::CMenuScreenLoader() {
   pIVar3 = (IChunkBuffer *)(hamster__CreateObject(EFactoryType_ChunkBuffer));
   hamster__GetFactoryName(EFactoryType_ChunkBuffer);
   (this->m_piChunkBuf).m_pPointer = pIVar3;
-  memorylogging_opentag((char *)"Spool Buffer: Menu _13sBulletHolder_materials");
+  memorylogging_opentag((char *)"Spool Buffer: Menu materials");
   pIVar3 = (this->m_piChunkBuf).m_pPointer;
   (pIVar3)->Initialise(&this->m_piChunkDataManager, (CAutoPtr_IChunkDataManager_int_ *)this->m_strScreenLoading, 0x10000, CAutoPtr_IChunkMemoryPool_int_{(decltype(CAutoPtr_IChunkMemoryPool_int_::m_pPointer))(0x0)});
   memorylogging_closetag();

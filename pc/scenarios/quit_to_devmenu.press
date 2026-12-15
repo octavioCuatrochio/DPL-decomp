@@ -1,0 +1,94 @@
+# quit_to_devmenu: from the first-mission drive: pause > Quit Game > YES; the game state is torn down (CState_Game
+# leave: repository/spooling/sound singletons deleted) and the review build's Development front end appears
+# (Debug Options / FMV Preview / Level Select). devmenu_7380.snap is saved from this at frame 7380.
+# Then Debug Options > Game page (labels and values), back, and the level list scrolled through all 43 levels.
+# snapshot: drive_7000.snap
+# start: 7005
+# exit: 8500
+# 2026-12-14: snapshots remade after the MXCSR fix; a tutorial message now shows at ~7010-7040 (cross dismisses it)
+200:cross
+260:start
+320:cross
+400:cross
+460:start
+700:cross
+800:left
+900:cross
+1000:cross
+1100:cross
+1200:down
+1230:down
+1260:down
+1290:down
+1330:cross
+1500:cross
+1700:cross
+1900:cross
+2100:cross
+5260:cross
+5400:cross
+5550:cross
+5700:cross
+5850:cross
+6000:triangle:10
+6200:cross
+6300:triangle:10
+6600:square:200
+6820:cross:60
+6950:cross
+7020:cross
+7060:start
+7100:left
+7140:left
+7180:cross
+7230:left
+7270:cross
+7400:down
+7440:cross
+7520:triangle
+7560:down
+7600:down
+7640:down
+7700:right
+7716:right
+7732:right
+7748:right
+7764:right
+7780:right
+7796:right
+7812:right
+7828:right
+7844:right
+7860:right
+7876:right
+7892:right
+7908:right
+7924:right
+7940:right
+7956:right
+7972:right
+7988:right
+8004:right
+8020:right
+8036:right
+8052:right
+8068:right
+8084:right
+8100:right
+8116:right
+8132:right
+8148:right
+8164:right
+8180:right
+8196:right
+8212:right
+8228:right
+8244:right
+8260:right
+8276:right
+8292:right
+8308:right
+8324:right
+8340:right
+8356:right
+8372:right

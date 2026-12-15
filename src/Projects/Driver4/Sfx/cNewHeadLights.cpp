@@ -2,17 +2,14 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Sfx/cNewHeadLights.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/cNewHeadLights.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
 
-// VU0 vrsqrt Q = 1 / sqrt(|x|), one rounding toward zero, clamped to the VU max
+// VU0 vrsqrt Q = 1 / sqrt(|x|): sqrt rounded to a float, then the division (toward zero); x = 0: the VU max
 static inline float vu0RsqrtQ(float x) {
-	double r = 1.0 / __builtin_sqrt(__builtin_fabs((double)x));
-	if (r >= 3.4028234663852886e38) return 3.4028234663852886e38f;
-	float f = (float)r;
-	if (__builtin_fabs((double)f) > r) f = __builtin_nextafterf(f, 0.0f);
-	return f;
+	return vu0_rsqrt(1.0f, x);   // the root rounded to a float first, then 1 / root (both toward zero), as PCSX2
 }
 
 // 0x202290 CNewHeadLights::CNewHeadLights

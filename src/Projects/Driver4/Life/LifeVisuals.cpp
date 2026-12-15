@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x18d890(PS2 crashed on every random input)
+// STATUS: PORTED untested: 0x18d890(PS2 crashed on every random input) | untested asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Life/LifeVisuals.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/LifeVisuals.cpp
 #include "dpl.h"

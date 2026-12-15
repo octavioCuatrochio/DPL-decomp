@@ -25,7 +25,7 @@ CSfxDebris::CSfxDebris(struct CAutoPtr_IModelContainer_int_ pModelContainer) {
   float fVar6;
   CParticlesEmitter *pCVar7;
   
-  pCVar7 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxDebris.cpp",0x24));
+  pCVar7 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxDebris.cpp",0x24));
   pCVar7 = new ((void *)(pCVar7)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0006)}, PARTICLES_SPRITE, 0x19);
   fVar1 = 0.1f;
   fVar2 = 0.05f;
@@ -60,7 +60,7 @@ CSfxDebris::CSfxDebris(struct CAutoPtr_IModelContainer_int_ pModelContainer) {
   (pCVar7->m_vParticlesAcceleration).fX = 0.0f;
   (pCVar7->m_vParticlesAcceleration).fZ = 0.0f;
   this->m_Debris1 = pCVar7;
-  pCVar7 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxDebris.cpp",0x3f));
+  pCVar7 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxDebris.cpp",0x3f));
   pCVar7 = new ((void *)(pCVar7)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0006)}, PARTICLES_SPRITE, 0x19);
   pCVar7->m_fParticlesStartColorVariationRGB = '\x1d';
   pCVar7->m_fParticlesStartColorB = ';';
@@ -89,7 +89,7 @@ CSfxDebris::CSfxDebris(struct CAutoPtr_IModelContainer_int_ pModelContainer) {
   (pCVar7->m_vParticlesAcceleration).fX = 0.0f;
   (pCVar7->m_vParticlesAcceleration).fZ = 0.0f;
   this->m_Debris2 = pCVar7;
-  pCVar7 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxDebris.cpp",0x5a));
+  pCVar7 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxDebris.cpp",0x5a));
   pCVar7 = new ((void *)(pCVar7)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0006)}, PARTICLES_SPRITE, 0x19);
   (pCVar7->m_vEmitterPositionVariation).fZ = 0.2f;
   (pCVar7->m_vParticlesAcceleration).fY = -0.002f;

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2a5358(PS2 hang on random input)
+// STATUS: PORTED untested: 0x2a5358(PS2 hang on random input) | untested asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/SingletonHandler.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/SingletonHandler.cpp
 #include "dpl.h"

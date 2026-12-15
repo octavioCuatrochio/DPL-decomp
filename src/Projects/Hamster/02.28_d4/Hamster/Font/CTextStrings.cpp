@@ -223,7 +223,9 @@ UTF16 *CTextStrings::GetString(uint32 textID) {
 			return string;
 		}
 	}
-	return (UTF16 *)"";}
+	// PS2 returns the char "" at 0x44ab40 read as UTF16: an empty UTF16 string (u16 0). A 1-byte
+	// char "" read as UTF16 picks up the next PC rodata byte, so use a 2-byte empty literal.
+	return (UTF16 *)u"";}
 
 // 0x2bbca0 CTextStrings::GetStringCount
 uint32 CTextStrings::GetStringCount() {

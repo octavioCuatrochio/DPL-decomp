@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Fragments/Types/Rocket.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Fragments/Types/Rocket.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -25,7 +26,7 @@ bool fragment__Rocket::Create(struct SCreateRocket &create_parameters) {
 	memcpy(vel, &create_parameters.m_velocity, 16);
 	// vrsqrt on x*x + y*y + z*z (no zero-length check on the PS2)
 	float lenSq = vu0_add(vu0_add(vu0_mul(vel[0], vel[0]), vu0_mul(vel[1], vel[1])), vu0_mul(vel[2], vel[2]));
-	float q = vu0_t(1.0 / sqrt(fabs((double)lenSq)));
+	float q = vu0_rsqrt(1.0f, lenSq);
 	float dir[4];
 	for (int i = 0; i < 4; i++) dir[i] = vu0_mul(vel[i], q);
 	dir[3] = 0.0f;

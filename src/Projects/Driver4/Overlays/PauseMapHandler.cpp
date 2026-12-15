@@ -368,7 +368,7 @@ void CPauseMapHandler::ProcessCommand(char *unused0, char *szCommand) {
 		else
 			text = this->m_sItemOfInterest.utfDescription;
 		if (text == nullptr)
-			link->SetText((UTF16 *)"");
+			link->SetText((UTF16 *)u"");   // PS2: "" at 0x43cfc0, followed by 0: an empty UTF16 string (a 1-byte "" read the next PC byte)
 		else
 			link->SetText(text);
 		return;

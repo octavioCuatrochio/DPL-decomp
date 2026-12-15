@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Life/Actors/WorldProp/LifeActor_WorldProp.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Actors/WorldProp/LifeActor_WorldProp.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -81,7 +82,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_WorldProp::Initialise(struct CAutoPtr
 	if (wormsData != nullptr) {
 		Create();
 	}
-	CAutoPtr_ILifeActor_int_ result;
+	CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = this;
 	return result;
 }
@@ -523,7 +524,7 @@ void CLifeActor_WorldProp::GetInstanceData() {
 		return;
 	}
 	PropManager *propManager = (PropManager *)_7hamster_g_aSingletons[0x58];
-	m_exportedInstanceData = &m_pRegion->m_config.m_instance_data->m_instances[m_pWormsData->m_uiInstanceIndex];
+	m_exportedInstanceData = &dpl_ptr32<static_inst__Instance>(m_pRegion->m_config.m_instance_data->m_instances)[m_pWormsData->m_uiInstanceIndex];
 	uint32_t h = (uint16_t)m_exportedInstanceData->m_position_y;
 	prop__CPropData propData;
 	memset(&propData, 0, sizeof(propData));

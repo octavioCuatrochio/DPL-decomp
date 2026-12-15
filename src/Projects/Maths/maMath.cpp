@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2bce68(PS2 spins forever on the VIF0 CHCR busy bit: the emulator register file never clears it)
+// STATUS: PORTED untested: 0x2bce68(PS2 spins forever on the VIF0 CHCR busy bit: the emulator register file never clears it) | 0x2bce68 asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Maths/maMath.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Maths/maMath.cpp
 #include "dpl.h"

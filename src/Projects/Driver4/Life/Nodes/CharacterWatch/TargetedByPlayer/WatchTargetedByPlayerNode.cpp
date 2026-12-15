@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x1b43e0(PS2 crashes on every input). Tester gap?: OnEnable 0x1b4b78 / OnUpdate 0x1b4c38 port crash in 1-3 of 100-600 trials (always arg0 0x1020670 world with CLifePlayer/CPlayerDriverBehaviour objects behind IPlayer*); StatusCheck 0x1b45a8 PASS alone (278 trials)
+// STATUS: PORTED untested: 0x1b43e0(PS2 crashes on every input). Tester gap?: OnEnable 0x1b4b78 / OnUpdate 0x1b4c38 port crash in 1-3 of 100-600 trials (always arg0 0x1020670 world with CLifePlayer/CPlayerDriverBehaviour objects behind IPlayer*); StatusCheck 0x1b45a8 PASS alone (278 trials) | untested asm-reviewed line by line 2026-12-12
 // bucket: vecmath   PS2 file: Projects/Driver4/Life/Nodes/CharacterWatch/TargetedByPlayer/WatchTargetedByPlayerNode.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Nodes/CharacterWatch/TargetedByPlayer/WatchTargetedByPlayerNode.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -12,7 +13,7 @@
 static inline float targeted_vu_rsqrt(float x) {
 	float ax = __builtin_fabsf(x);
 	if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-	return vu0_t(1.0 / __builtin_sqrt((double)ax));
+	return vu0_rsqrt(1.0f, ax);
 }
 
 // 0x1b43e0 Life::Node::Watch::TargetedByPlayer::Class::OnInitialise
@@ -22,8 +23,8 @@ void Life__Node__Watch__TargetedByPlayer__Class::OnInitialise(struct CAutoPtr_CL
 	// struct CAutoPtr_ILifeActor_int_ targetedLifeActorPtr;
 	// int flags;
 	// struct ILifeActor *p;
-	CAutoPtr_ILifeActor_int_ targeterLifeActorPtr;
-	CAutoPtr_ILifeActor_int_ targetedLifeActorPtr;
+	CAutoPtr_ILifeActor_int_ targeterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
+	CAutoPtr_ILifeActor_int_ targetedLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	int flags = 0;
 	targeterLifeActorPtr.m_pPointer = nullptr;
 	targetedLifeActorPtr.m_pPointer = nullptr;

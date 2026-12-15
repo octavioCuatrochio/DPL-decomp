@@ -3,6 +3,7 @@
 // bucket: auto   PS2 file: Projects/Driver4/Data/AnimatedObjects/AnimatedObjectData.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/AnimatedObjects/AnimatedObjectData.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 
 // 0x163270 AnimatedObjectDataModule::RegisterData
 void AnimatedObjectDataModule::RegisterData(struct CFileChunker *pFileChunker, uint32 nChunk) {
@@ -11,7 +12,7 @@ void AnimatedObjectDataModule::RegisterData(struct CFileChunker *pFileChunker, u
 		struct Header *header = (struct Header *)pFileChunker->GetChunkData(nChunk);
 		this->m_header = header;
 		// Serialised offset (relative to the header start) becomes a pointer.
-		header->m_anim_data = (struct AnimData *)((char *)header + (uintptr_t)header->m_anim_data);
+		header->m_anim_data = dpl_reloc32(header, header->m_anim_data);   // PS2 in-place 32-bit pointer
 	}
 	struct SpoolEvent event;
 	event.m_event_type = ESpoolEvent_Registered;
@@ -46,7 +47,7 @@ void AnimatedObjectDataModule::UnRegisterData() {
 
 // 0x163428 AnimatedObjectDataModule::GetAnimatedObjectData
 struct AnimData *AnimatedObjectDataModule::GetAnimatedObjectData(PI_MODEL_HANDLE model_handle) {
-	struct AnimData *first = this->m_header->m_anim_data;
+	struct AnimData *first = dpl_ptr32<struct AnimData>(this->m_header->m_anim_data);
 	struct AnimData *last = first + this->m_header->m_num_anim_data;
 	PI_MODEL_HANDLE key;
 	key.handle_m = model_handle.handle_m;

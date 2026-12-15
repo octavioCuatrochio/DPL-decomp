@@ -125,3 +125,73 @@ the 13 still-open ones were unblocked and mostly ticked): `retest_blocked_summar
   re-tested); real bugs still turned up in ticked files.
 - The auto-mode permission classifier sometimes denied a worker's `next` call or a `sed -i`; workers used the
   Edit tool instead. Denied commands were not re-run on a worker's behalf.
+
+## Session 2026-12-14 (FPU accuracy, PCSX2 lockstep, failure re-verification)
+
+Stopped by the user. Nothing committed. Result files: `work/coord_2026-12-14/`; PCSX2 lockstep scripts and data:
+`~/Desktop/DPL/ps2iso/dongle_free/tools/lockstep/`.
+
+### Tester (tools/difftest-rs, port/test/rt.cpp)
+- `div.s` / `sqrt.s` round to nearest (`ff_rn`, as PCSX2); `rsqrt.s` and VU `vrsqrt` = root truncated to a float, then
+  a truncated division (two roundings).
+- Ported sources compiled with the `ps2fpu` pass plugin (`ported/*.fp.o`); trials run under MXCSR RZ+FTZ+DAZ.
+- Random worlds zero every `cage_handler_data` `m_cage_ptr` slot (both sides) so cage functions stop following garbage.
+- `explain()` prints struct-by-value arguments.
+- Known gaps (not fixed): objects created during a call (heap pointers from a mocked allocator cannot be mapped
+  back), HAwheel marshalling, IZoneInstance, deleter_list_begin, raw-pool / SFX-pool recording, rodata stand-ins
+  zeroed instead of the ELF's bytes (e.g. 0x443ee0 in `get_registered_size_and_alignment`), structs passed by hidden
+  reference (FindExplodees::AddResult).
+
+### Port fixes (src/, port/include/)
+- **Whole-program FPU mode, 2 bugs.** `port/include/ps2_softfp.h` `ps2_round_nearest` saved `fegetround()` (the x87
+  word: always nearest) and restored it into MXCSR, so the PC game ran round-to-nearest after its first config
+  parse; now saves/restores MXCSR. `pc/rt/pc_rt.cpp` snapshot-load path never called `pcfp::enter_ps2_mode()`.
+- **rsqrt.** 76 sites in total now use `vu0_rsqrt(num, x)` (36 earlier in the session, 40 `1.0f / SQRT(x)` sites
+  later, all checked to be rsqrt.s / vrsqrt in the asm): two truncated roundings, and +-max instead of inf at x=0
+  (inf became NaN downstream). `ps2fpu` plugin: every float sqrt operand wrapped in fabs.
+- **div.s.** `port/include/ee_fpu.h` `ee_div` (+-max on /0, else rounded to nearest by the plugin): InteriorFrustum,
+  animKeys, CInterpolator, canimationinterpolator, CDeadPlayerCamera.
+- **Real bugs:** CVehicleManager signed->unsigned division (RegistrationCompleted, CancelNominatedRelease);
+  LifeNode_PropMove uninitialised CAutoPtr (+79 `CAutoPtr_ILifeActor_int_` locals null-initialised in 53 files);
+  CTextStrings::GetString and PauseMapHandler `(UTF16 *)""` -> `u""` (a 1-byte literal read the next PC byte);
+  CCarHandling::UpdatePhysicsValues massTensor.w = sign word of TweakVals[0x10] (register leftover);
+  8 constructors' virtual-base setup no longer gated on `unused0` (it is `__in_chrg` in $5).
+
+### Test numbers (targeted, no full sweep)
+- 75 affected files rerun: 2497 functions, PASS 1966, FAIL 58, UNTESTED 472, SAME 1.
+- All 58 FAILs re-verified against the asm (`work/coord_2026-12-14/failures58_classify.txt`): 5 real bugs (fixed,
+  PASS), 52 not port bugs (PC sizes by user decision, garbage inputs, tester gaps), 1 open:
+  **CDeadPlayerCamera::Step 0x29b520** fails 1/40 trials (m_matAdjusted PS2 valid rotation, port 0; cause not found,
+  noted in the file).
+- 27 rsqrt functions retested: 24 PASS, 2 UNTESTED, 1 FAIL (the same camera function).
+- Whole port: 12192 functions, 1105/1105 files ticked (24 PARTIAL, 4 ticked with BLOCKED notes), no stubs left.
+
+### PCSX2 lockstep
+- With the FPU fixes, frames 1..247 match PCSX2 exactly (frame, Count reads, render time, every CLoop time frame;
+  CSound 50 Hz step 5898239, CMusic 19660800).
+- Frame 247 is a disc load: the PS2 presents 34 passes there, the PC 9 (disc timing; Count is held on both sides,
+  game time still flows per pass at the renderer's 1000 Hz cap). New harness option `DPL_PC_FROZEN_PASSES=frame:passes,...`
+  (pc/render/gl_hooks.cpp, with DPL_PC_FREEZE_LOADING) keeps the frame frozen for the PS2's pass count: with
+  `247:34`, all 127 traced passes 240..333 are identical to PCSX2 (`tools/lockstep/ps2_ring_240_333.txt`).
+- Not finished: the PS2 pass counts of later loads (up to the drive at frame 7000). `tools/lockstep/extra.pnach`
+  patches the installed inject blob into a 64-entry wrap ring with a running count (0x2b0f70, 0x2b0f74, 0x2b0f9c)
+  and adds the drive presses (5260..6950) to the press table at 0x2b1410; `pass_poll.py` polls it. The first run
+  hung (HOLD at 0x2b13f0 starts equal to frame 0: write it first, now done); the second hung on PINE after ~17 min
+  (a new connection per read: keep one connection open). The active PCSX2 patch file is restored to the original.
+- The installed `inject.pnach` is not a plain build of the current `inject.c` (press table at 0x2b1410, ring cap
+  in one `srl`/`sltiu`): patch words, do not rebuild.
+
+### Snapshots and scenarios
+- All five snapshots remade (pc/snapshots/README): portable arena hashes equal save vs load. With correct rounding a
+  tutorial message shows at ~7010-7040: the foot/devmenu presses and 8 scenario scripts were retimed.
+- All 11 scenarios run (rc 0). `car_reenter` retuned (back in the car from cover). Open: **foot_busted**: after leaving
+  the car under fire the player stays in cover and barely moves, so the arrest is not reached (PS2 behaviour or port
+  bug: needs PCSX2 lockstep to frame ~7500). d-pad down switches to a cinematic (no-HUD) camera.
+- `profile_load` / `profile_save` (boot runs) changed with the rounding fix (traffic and pedestrians elsewhere).
+
+### Open items
+1. PCSX2 pass counts for loads after frame 333 (finish `pass_poll.py`), then compare the drive at ~7000.
+2. foot_busted outcome (depends on 1).
+3. CDeadPlayerCamera::Step 1/40 trial.
+4. Tester/recorder gaps listed above.
+5. No full test sweep since 2026-12-11 (not run: no bulk retests without the user's go-ahead).

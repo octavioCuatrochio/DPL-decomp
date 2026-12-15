@@ -11,7 +11,7 @@ SpeedOverlay::SpeedOverlay(struct COverlays *pcOverlays, int *pIDs, float fScala
 	// locals in the PS2 build (incl. inlined callees):
 	// int i;
 		static const char kFile[] = "z:/Projects/Driver4/Overlays/SpeedOverlay.cpp";
-	void *p = operator_new(0x4c, (char *)kFile, 0x14);
+	void *p = operator_new(sizeof(IntegerArray), (char *)kFile, 0x14);
 	IntegerArray *pValue = new (p) IntegerArray(pcOverlays, pIDs, fScalar, fMax);
 	this->m_nOverlays = count;
 	this->m_pcValue = pValue;

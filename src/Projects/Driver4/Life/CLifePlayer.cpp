@@ -55,7 +55,7 @@ CLifePlayer::~CLifePlayer() {
 // 0x182050 CLifePlayer::Enable
 void CLifePlayer::Enable() {
   this->m_bEnabled = true;
-  ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x431018), 0);
+  ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"enablepausecontrol", CAutoPtr_IUserCommand_int_{nullptr});
   ((VisualsInputManager *)(_7hamster_g_aSingletons[0x75]))->VisualsInputManager::EnableAction(EInputAction_Camera_Change);
   return;
 }
@@ -63,7 +63,7 @@ void CLifePlayer::Enable() {
 // 0x1820b0 CLifePlayer::Disable
 void CLifePlayer::Disable() {
   this->m_bEnabled = false;
-  ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x431030), 0);
+  ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"disablepausecontrol", CAutoPtr_IUserCommand_int_{nullptr});
   ((VisualsInputManager *)(_7hamster_g_aSingletons[0x75]))->VisualsInputManager::DisableAction(EInputAction_Camera_Change);
   return;
 }

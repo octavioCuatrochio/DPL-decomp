@@ -15,9 +15,9 @@ void Life__Node__Helicopter__PathMove__Class::OnInitialise(struct CAutoPtr_CLife
 	// int flags;
 	// struct ILifeActor *p;
 	// PS2 asm: each property is read in order; the next one is only read if the previous one succeeded.
-	CAutoPtr_ILifeActor_int_ helicopterLifeActorPtr;
+	CAutoPtr_ILifeActor_int_ helicopterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	helicopterLifeActorPtr.m_pPointer = nullptr;
-	CAutoPtr_ILifeActor_int_ pathLifeActorPtr;
+	CAutoPtr_ILifeActor_int_ pathLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	pathLifeActorPtr.m_pPointer = nullptr;
 	float rSpeed = 0.0f;
 	int flags = 0;

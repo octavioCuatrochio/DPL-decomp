@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x17fac8(CompileLevel PS2 crashed on random input) 0x180130(CompileStartPoints PS2 crashed on random input); tester gaps: 0x17f8f0 Initialise and 0x180490 Shutdown (PS2 logs no __builtin_delete call), 0x180638/0x180710/0x180820/0x1808c0 (garbage index reads outside the object)
+// STATUS: PORTED untested: 0x17fac8(CompileLevel PS2 crashed on random input) 0x180130(CompileStartPoints PS2 crashed on random input); tester gaps: 0x17f8f0 Initialise and 0x180490 Shutdown (PS2 logs no __builtin_delete call), 0x180638/0x180710/0x180820/0x1808c0 (garbage index reads outside the object) | asm-reviewed line by line 2026-12-12: 0x180130 0x17fac8
 // bucket: vecmath   PS2 file: Projects/Driver4/InitialisationData/LevelList.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/InitialisationData/LevelList.cpp
 #include "dpl.h"

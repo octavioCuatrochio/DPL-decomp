@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Ai/Dev/Ai/Road/Lane/AIRoadLane.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Ai/Dev/Ai/Road/Lane/AIRoadLane.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -17,7 +18,7 @@ static inline void lane_f4(const MAv4 &v, float f[4]) { memcpy(f, &v, 16); }
 static inline float lane_vu_rsqrt(float x) {
   float ax = __builtin_fabsf(x);
   if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-  return vu0_t(1.0 / __builtin_sqrt((double)ax));
+  return vu0_rsqrt(1.0f, ax);
 }
 // result = pos + (n.x * S, T, n.z * S, 0): FPU multiplies, VU0 vadd.
 static inline MAv4 lane_offset_result(const float pos[4], const float nrm[4], float S, float T) {

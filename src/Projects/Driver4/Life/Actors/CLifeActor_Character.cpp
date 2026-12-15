@@ -280,7 +280,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_Character::Initialise(struct CAutoPtr
 	piProperties.m_pPointer->GetAssetID((char *)"Character Skin Type", m_skin);
 	piProperties.m_pPointer->GetMatrix((char *)"Matrix", m_matrix);
 	piProperties.m_pPointer->GetScalar((char *)"Initial Felony", m_fFelony);
-	struct CAutoPtr_ILifeActor_int_ vehicleLifeActorPtr;
+	struct CAutoPtr_ILifeActor_int_ vehicleLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	vehicleLifeActorPtr.m_pPointer = nullptr;
 	piProperties.m_pPointer->GetOptionalActor((char *)"Initial Vehicle", vehicleLifeActorPtr);
 	m_vehiclePtr.m_pPointer = (struct CLifeActor_Vehicle *)vehicleLifeActorPtr.m_pPointer;
@@ -405,7 +405,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_Character::Initialise(struct CAutoPtr
 	}
 	((struct CLifeEntityManager *)_7hamster_g_aSingletons[ESingletonType_LifeEntityManager])->RegisterUpdate(
 	    CAutoPtr_ILifeEntity_int_{static_cast<struct ILifeEntity *>(this)});
-	struct CAutoPtr_ILifeActor_int_ result;
+	struct CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = static_cast<struct ILifeActor *>(this);
 	return result;
 }

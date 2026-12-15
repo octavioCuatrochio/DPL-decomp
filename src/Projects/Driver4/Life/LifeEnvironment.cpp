@@ -1,7 +1,9 @@
 // STATUS: PORTED untested: 0x184800 Step 0x184bb0 Draw 0x184ec8 UpdateEnvironment (PS2 crashes on random input; reviewed)
+// note (retest 2026-12-14, classified): ParseMoodSequenceFile 0x184408 1/200 = random parser m_buffer pointer outside every test object (null natively: immediate EOF), as TextFileParser.cpp
 // bucket: manual   PS2 file: Projects/Driver4/Life/LifeEnvironment.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/LifeEnvironment.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -49,8 +51,8 @@ void CLifeEnvironment::Initialise(char *moodFilename) {
 	float shadowY = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[1];
 	float shadowZ = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[2];
 	float shadowW = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[3];
-	float shadowScale = 1.0f / SQRT(shadowX * shadowX + shadowY * shadowY + shadowZ * shadowZ);
-	float dirScale = 1.0f / SQRT(dirX * dirX + dirY * dirY + dirZ * dirZ);
+	float shadowScale = vu0_rsqrt(1.0f, shadowX * shadowX + shadowY * shadowY + shadowZ * shadowZ);
+	float dirScale = vu0_rsqrt(1.0f, dirX * dirX + dirY * dirY + dirZ * dirZ);
 	float dirW = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[3] * dirScale;
 	AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[0] = shadowX * shadowScale;
 	AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[1] = shadowY * shadowScale;
@@ -244,10 +246,10 @@ void CLifeEnvironment::Draw(struct CAutoPtr_IViewport_int_ piViewport) {
 
 // 0x184ec8 CLifeEnvironment::UpdateEnvironment
 void CLifeEnvironment::UpdateEnvironment() {
-	static float xval = 1.0f;
-	static float zval;
-	static MAv4 vec;
-	static int initialised;
+	// the function's statics are the PS2 globals (dpl.h): xval 0x3f0570, zval 0x3f0574, vec 0x46f3c0 + its guard
+	float &xval = CLifeEnvironment__UpdateEnvironment__xval;
+	float &zval = CLifeEnvironment__UpdateEnvironment__zval;
+	MAv4 &vec = CLifeEnvironment__UpdateEnvironment__vec;
 	float dirX = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[0];
 	float dirY = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[1];
 	float dirZ = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[2];
@@ -256,9 +258,9 @@ void CLifeEnvironment::UpdateEnvironment() {
 	float shadowZ = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[2];
 	float shadowW = AP_F4((this->m_currentMood).shadow.vDir.m_Vector)[3];
 	xval = xval + 0.0001f;
-	float dirScale = 1.0f / SQRT(dirX * dirX + dirY * dirY + dirZ * dirZ);
+	float dirScale = vu0_rsqrt(1.0f, dirX * dirX + dirY * dirY + dirZ * dirZ);
 	float dirW = AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[3] * dirScale;
-	float shadowScale = 1.0f / SQRT(shadowX * shadowX + shadowY * shadowY + shadowZ * shadowZ);
+	float shadowScale = vu0_rsqrt(1.0f, shadowX * shadowX + shadowY * shadowY + shadowZ * shadowZ);
 	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[0] = dirX * dirScale;
 	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[1] = dirY * dirScale;
 	AP_F4((this->m_currentMood).dirLight.vDir.m_Vector)[2] = dirZ * dirScale;
@@ -275,10 +277,10 @@ void CLifeEnvironment::UpdateEnvironment() {
 		xval = 0.0f;
 	}
 	zval = 1.0f - xval;
-	if (initialised == 0) {
-		initialised = 1;
+	if (CLifeEnvironment__UpdateEnvironment__vec__guard == 0) {   // vec's first-use construction (MAv4: no-op)
+		CLifeEnvironment__UpdateEnvironment__vec__guard = 1;
 	}
-	float vecScale = 1.0f / SQRT(xval * xval + 0.0f + zval * zval);
+	float vecScale = vu0_rsqrt(1.0f, xval * xval + 0.0f + zval * zval);
 	AP_F4(vec.m_Vector)[0] = xval * vecScale;
 	AP_F4(vec.m_Vector)[1] = 0.0f * vecScale;
 	AP_F4(vec.m_Vector)[2] = zval * vecScale;

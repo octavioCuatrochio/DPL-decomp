@@ -1,5 +1,6 @@
 // STATUS: PORTED
 // note (regression 2026-12-11): GetCageFreeSlotCount now binds the singleton by reference (was a 0x480-byte copy); get_registered_size_and_alignment / CreateCageObject 1 trial each = singleton first-use guard + raw typed_node storage (see singleton.hpp)
+// note (retest 2026-12-14, classified): FreeCageSlot 0x2a4f68 1/400 = the free-list link written into a raw-bytes object is 8 bytes on PC, 4 on the PS2 (PC pointer size); random worlds now get an empty cage table (tester)
 // bucket: auto   PS2 file: Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/CageHandler.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/CageHandler.cpp
 #include "dpl.h"
@@ -152,7 +153,8 @@ ECageType hamster__FindCageSlot(void *ptr) {
 		if (base == 0 || target < base) {
 			continue;
 		}
-		uintptr_t end = base + slot.m_object_size * slot.m_capacity;
+		// asm 0x2a5144 mult/addu: the span is a 32-bit product (wraps like the PS2's)
+		uintptr_t end = base + (uint32_t)(slot.m_object_size * slot.m_capacity);
 		if (target < end) {
 			return (ECageType)i;
 		}

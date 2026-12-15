@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Simulation/LitterManager/detail/transform_source_quad_to_litter_group.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/LitterManager/detail/transform_source_quad_to_litter_group.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -47,7 +48,7 @@ struct litter_group_type litter_manager__transform_source_quad_to_litter_group::
   fVar8 = fVar8 + fVar12;
   fVar10 = fVar10 + corner4_to_3_z;
   fVar11 = fVar11 + corner4_to_3_w;
-  fVar12 = 1.0f / SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4 + 0.0f);
+  fVar12 = vu0_rsqrt(1.0f, fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4 + 0.0f);
   AP_SET4((__return_storage_ptr__->normal).m_Vector, fVar2 * fVar12, fVar3 * fVar12, fVar4 * fVar12, fVar12 * 0.0f);
   fVar2 = AP_F4((quad_t.quad_t).m_corner1.m_Vector)[1];
   fVar3 = AP_F4((quad_t.quad_t).m_corner1.m_Vector)[2];

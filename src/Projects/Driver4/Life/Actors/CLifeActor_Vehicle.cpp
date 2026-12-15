@@ -133,7 +133,8 @@ void CLifeActor_Vehicle::OverrideVehicleStartPoint(MAv4ref position) {
 
 // 0x1947c8 CLifeActor_Vehicle::CreateInstance
 struct CAutoPtr_ISpoolableMissionObject_int_ CLifeActor_Vehicle::CreateInstance() {
-	ILifeInstance_Vehicle *inst = static_cast<ILifeInstance_Vehicle *>((CLifeInstance_Vehicle *)hamster__CreateObject(EFactoryType_LifeInstance_Vehicle));
+	// the factory returns the ILifeInstance subobject (PS2: instance + 4; the downcast is null-safe, asm movn)
+	ILifeInstance_Vehicle *inst = static_cast<ILifeInstance_Vehicle *>((ILifeInstance *)hamster__CreateObject(EFactoryType_LifeInstance_Vehicle));
 	hamster__GetFactoryName(EFactoryType_LifeInstance_Vehicle);
 	m_piVehicleInstance.m_pPointer = inst;
 	if (m_bSpoolRequested) {

@@ -39,7 +39,7 @@ void CState_MULoadSaveProfile::Step() {
       bVar3 = (pIVar1)->WasDataLoaded();
       if (bVar3) {
         gReloadLevel = 0xffffffff;
-        ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x43b518), 0);
+        ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"reload", CAutoPtr_IUserCommand_int_{nullptr});
       }
       else {
         lVar5 = strcmp(this->m_szPrevScreenTag,(char *)"MisFail");

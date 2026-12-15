@@ -105,13 +105,7 @@ FloatArray::FloatArray(struct COverlays *pcOvl, int *pIDs, float fFactor, float 
 	// float tUp;
 	// float tDn;
 	// float tMax;
-  int id;
-  SGameOverlayGraphic *overlayGraphic;
-  FloatArray *pFVar2;
-  int *piVar3;
-  int *piVar4;
-  
-  piVar4 = pIDs + 5;
+  int *piVar4 = pIDs + 5;
 
   (this->m_cValue).target = 0.0f;
   (this->m_cValue).value = 0.0f;
@@ -119,16 +113,9 @@ FloatArray::FloatArray(struct COverlays *pcOvl, int *pIDs, float fFactor, float 
   (this->m_cValue).decStep = 0.0f;
   (this->m_cValue).maxVal = 0.0f;
   (this->m_cValue).minVal = 0.0f;
-  piVar3 = pIDs;
-  pFVar2 = this;
-  do {
-    pFVar2 = (FloatArray *)pFVar2->m_pOvl;
-    id = *piVar3;
-    pIDs = pIDs + 1;
-    piVar3 = piVar3 + 1;
-    overlayGraphic = pcOvl->GetOverlayGraphic(id);
-    *(SGameOverlayGraphic **)pFVar2 = overlayGraphic;
-  } while ((uintptr_t)(pIDs) < (uintptr_t)(piVar4));
+  for (int i = 0; pIDs + i < piVar4; i++) {   // m_pOvl[0..4]
+    this->m_pOvl[i] = pcOvl->GetOverlayGraphic(pIDs[i]);
+  }
   this->m_fFactor = fFactor;
   this->m_bRoundToInt = bRoundToInt;
   (this->m_cValue).incStep = fIncSpeed;

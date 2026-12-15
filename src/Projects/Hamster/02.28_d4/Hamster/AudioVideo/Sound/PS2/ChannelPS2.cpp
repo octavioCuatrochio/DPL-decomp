@@ -40,6 +40,16 @@ static void surroundSide(CSoundChannel *ch, int side, int ang, float vol) {
 	ch->m_volr[side] = applyNegAng(ch->m_volr[side], ch->m_negAng[side]);
 }
 
+// the pitch word of command 6 (asm 0x2ac3ec): cvt.w.s(pitch * dscale * the sound's time scale * 4096)
+static int chPitch(struct CSoundChannel *ch) {
+	float f = ch->m_pitch * ch->m_dscale;
+	f = f * ch->m_pSnd->m_tscale;
+	f = f * 4096.0f;
+	if (f >= 2147483648.0f) return 0x7fffffff;
+	if (f <= -2147483648.0f || f != f) return (int)0x80000000u;
+	return (int)f;
+}
+
 // 0x2abad0 CSoundChannel::Allocate
 bool CSoundChannel::Allocate(EChannelMode mode, int32 bank, int32 sample) {
 	// locals in the PS2 build (incl. inlined callees):
@@ -421,30 +431,30 @@ LAB_002ac16c:
   uVar3 = this->m_flags;
 LAB_002ac370:
   if ((uVar3 & 0x80) != 0) {
-    ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id | 0x3040000);
+    ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id | 0x3040000), (int)this->m_bank, (int)this->m_sample, (int)this->m_flags);   // play: bank, sample, flags
     if ((ulong)this->m_id2 != 0xff) {
-      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0x3040000);
+      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id2 | 0x3040000), (int)this->m_bank, (int)this->m_sample, (int)this->m_flags);
     }
     this->m_flags = this->m_flags | 0x300;
   }
   if ((this->m_flags & 0x200) != 0) {
-    ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id | 0x6020000);
+    ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id | 0x6020000), chPitch(this));   // pitch * 4096
     if ((ulong)this->m_id2 != 0xff) {
-      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0x6020000);
+      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id2 | 0x6020000), chPitch(this));
     }
   }
   if ((this->m_flags & 0x100) != 0) {
-    ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id | 0xb030000);
+    ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id | 0xb030000), (int)this->m_voll[0], (int)this->m_volr[0]);   // volume left, right
     if ((ulong)this->m_id2 != 0xff) {
-      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0xb030000);
+      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id2 | 0xb030000), (int)this->m_voll[1], (int)this->m_volr[1]);
     }
   }
   if ((this->m_flags & 0x80) != 0) {
     this->m_bJustPlayed = false;
     ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id | 0x4010000);
     if ((ulong)this->m_id2 != 0xff) {
-      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0x9020000);
-      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0x4010000);
+      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id2 | 0x9020000), 0x10);
+      ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id2 | 0x4010000), (int)this->m_bank, (int)this->m_sample);   // the PS2 loads $6 / $7 too (unread: length 1)
     }
   }
   if ((this->m_flags & 0x20) != 0) {
@@ -483,10 +493,10 @@ bool CSoundChannel::ChangeLoopingSample(int sample) {
           this->m_sample = (int8)sample;
           if ((ulong)this->m_id != 0xff) {
             ((CCmdPacket *)(&pCVar1->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id | 0x5010000);
-            ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id | 0x3040000);
+            ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id | 0x3040000), (int)this->m_bank, (int)this->m_sample, (int)this->m_flags);
             if ((ulong)this->m_id2 != 0xff) {
               ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0x5010000);
-              ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((ulong)this->m_id2 | 0x3040000);
+              ((CCmdPacket *)(&this->m_pSnd->m_cCmdPacket))->CCmdPacket::AddCommand((int)((ulong)this->m_id2 | 0x3040000), (int)this->m_bank, (int)this->m_sample, (int)this->m_flags);
             }
             if ((this->m_flags & 0xc00) == 0x800) {
               this->m_flags = this->m_flags | 0x80;

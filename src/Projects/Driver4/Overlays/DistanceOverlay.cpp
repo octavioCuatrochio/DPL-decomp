@@ -11,7 +11,7 @@ void CDistanceOverlay::Update() {
 	// locals in the PS2 build (incl. inlined callees):
 	// int val1;
 	// MAreal result;
-  CAutoPtr_ILifeActor_int_ piActor;
+  CAutoPtr_ILifeActor_int_ piActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   MAv4 MVar1;
   MAv4 MVar2;
   float fVar3;

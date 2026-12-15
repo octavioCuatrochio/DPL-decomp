@@ -124,6 +124,8 @@ void Memory::upload(Psm psm, uint32_t bp, uint32_t bw, uint32_t w, uint32_t h, c
 		break;
 	}
 }
+void Memory::write32(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y, uint32_t v) { memcpy(bytes + addr32(bp, bw, x, y), &v, 4); }
+void Memory::write16(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y, uint16_t v) { memcpy(bytes + addr16(bp, bw, x, y), &v, 2); }
 uint32_t Memory::read32(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y) const {
 	uint32_t v;
 	memcpy(&v, bytes + addr32(bp, bw, x, y), 4);

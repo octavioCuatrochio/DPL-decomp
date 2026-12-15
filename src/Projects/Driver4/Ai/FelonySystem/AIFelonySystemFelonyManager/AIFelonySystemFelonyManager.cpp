@@ -1,4 +1,6 @@
 // STATUS: PORTED
+// note (retest 2026-12-14, classified): Notify 0x130960 / Notify_InVehicle 0x130a78 port crash = character->GetVehicle() returns a PS2 vehicle pointer the tester cannot build natively (null on PC; the PS2 calls through it); code matches asm
+// note (retest 2026-12-14, classified): Notify_StartedGettingIn 0x130a08 = original out-of-bounds write: a character missing from the suspect map gets node = the end sentinel (this + 0xcbc) and the PS2 stores the flag byte at +0x281 = a byte of m_PatrolDataArray[0] list link m_array[3].next; the port writes the same relative offset from its sentinel (a different PC field)
 // bucket: broken   PS2 file: Projects/Driver4/Ai/FelonySystem/AIFelonySystemFelonyManager/AIFelonySystemFelonyManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/FelonySystem/AIFelonySystemFelonyManager/AIFelonySystemFelonyManager.cpp
 #include "dpl.h"
@@ -554,7 +556,6 @@ AIFelonySystemFelonyManagerClass::AIFelonySystemFelonyManagerClass() {
 
   pAVar8 = this->m_PatrolDataArray;
 
-  counter = 1;
   (this->m_FelonySuspectsMap).m_list.m_allocator.m_next_free =
        (fixed_list_node_pointers *)&this->m_FelonySuspectsMap;
   (this->m_FelonySuspectsMap).m_list.m_end.prev = pfVar7;
@@ -583,11 +584,8 @@ AIFelonySystemFelonyManagerClass::AIFelonySystemFelonyManagerClass() {
   this->m_iMissionHelicopterInUse = 0;
   this->m_ui32StepCounter = 0;
   this->m_ui8currentPatrolCarTypeAsInt = '\0';
-  do {
-    counter = counter + -1;
-    new ((void *)(pAVar8)) AIFelonySystemPatrolDataClass();
-    pAVar8 = pAVar8 + 1;
-  } while (counter != -1);
+  // PS2: here it calls the AIFelonySystemPatrolDataClass ctor (0x1391c8) on m_PatrolDataArray[0..1]; C++ constructs
+  // that member array before this body, so a placement-new loop here ran each ctor (and its seed) twice.
   (this->m_CopRadioSampleManager).m_bPlayerIsBeingChased = false;
   (this->m_CopRadioSampleManager).m_bPlayerHasBeenDealtWith = false;
   (this->m_CopRadioSampleManager).m_ui32TimeOfLastReportage = 0;

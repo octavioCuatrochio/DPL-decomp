@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x390990 0x3925d0 (PS2 crashes on every random input: free-list element pointers outside the test world)
+// STATUS: PORTED untested: 0x390990 0x3925d0 (PS2 crashes on every random input: free-list element pointers outside the test world) | 0x3925d0 0x390990 asm-reviewed line by line 2026-12-12
 // bucket: header   PS2 file: Projects/Driver4/AI/NewCopCarAI/AISearchAStar/AISearchAStar.h
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/AI/NewCopCarAI/AISearchAStar/AISearchAStar.h
 #include "dpl.h"

@@ -13,7 +13,7 @@ CSfxBulletShell::CSfxBulletShell(struct CAutoPtr_IModelContainer_int_ pModelCont
 	// struct CParticlesEmitter *pShells;
   CParticlesEmitter *pShells;
   
-  pShells = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxBulletShell.cpp",0x26));
+  pShells = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxBulletShell.cpp",0x26));
   pShells = new ((void *)(pShells)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0007)}, PARTICLES_SPRITE, 10);
   (pShells->m_vParticlesAcceleration).fY = -0.002f;
   pShells->m_fParticlesPitchVariation = 0.34906584f;

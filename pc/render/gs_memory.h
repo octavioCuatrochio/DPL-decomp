@@ -12,6 +12,8 @@ struct Memory {
 	uint8_t bytes[4 * 1024 * 1024];
 	// host -> local transfer of a w x h rectangle at (0,0) of the buffer (bp in 256-byte blocks, bw in 64 pixels)
 	void upload(Psm psm, uint32_t bp, uint32_t bw, uint32_t w, uint32_t h, const void *data, uint32_t sizeBytes);
+	void write32(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y, uint32_t v);
+	void write16(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y, uint16_t v);
 	uint32_t read32(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y) const;
 	uint16_t read16(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y) const;
 	uint8_t read8(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y) const;

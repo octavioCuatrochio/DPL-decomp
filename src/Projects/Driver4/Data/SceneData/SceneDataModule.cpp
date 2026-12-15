@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Driver4/Data/SceneData/SceneDataModule.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/SceneData/SceneDataModule.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 
 // 0x163cb8 SceneDataModule::RegisterData
 void SceneDataModule::RegisterData(struct CFileChunker *pFileChunker, uint32 nChunk) {
@@ -10,11 +11,11 @@ void SceneDataModule::RegisterData(struct CFileChunker *pFileChunker, uint32 nCh
 		struct QuadTree *tree = (struct QuadTree *)pFileChunker->GetChunkData(nChunk);
 		this->m_scene_data = tree;
 		// Serialised offsets (relative to the header start) become pointers.
-		tree->_anon0.m_quad_tree = (struct Node__15_11003 *)((char *)tree + (uintptr_t)tree->_anon0.m_quad_tree_offset);
+		tree->_anon0.m_quad_tree = dpl_reloc32(tree, tree->_anon0.m_quad_tree_offset);   // PS2 in-place 32-bit pointers
 		if (tree->m_num_instances == 0) {
-			tree->_anon4.m_instance = (uint8 *)0;
+			tree->_anon4.m_instance = 0;
 		} else {
-			tree->_anon4.m_instance = (uint8 *)tree + (uintptr_t)tree->_anon4.m_instance_offset;
+			tree->_anon4.m_instance = dpl_reloc32(tree, tree->_anon4.m_instance_offset);
 		}
 	}
 	struct SpoolEvent__96_9787 event;

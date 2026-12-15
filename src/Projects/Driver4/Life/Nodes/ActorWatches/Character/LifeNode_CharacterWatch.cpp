@@ -14,7 +14,7 @@ void CLifeNode_CharacterWatch::OnInitialise(struct CAutoPtr_CLifePropertyStream_
 	// struct ILifeActor *p;
   int iVar1;
   AIFelonySystemPatrolCarTypeEnum AVar2;
-  CAutoPtr_ILifeActor_int_ actor;
+  CAutoPtr_ILifeActor_int_ actor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   actor.m_pPointer = nullptr;
   int flags = 0;
   

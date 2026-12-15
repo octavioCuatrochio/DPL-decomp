@@ -1,8 +1,9 @@
-// STATUS: PORTED untested: 0x109248 0x1094b8 0x112c28 0x112d68 0x112da0 0x112df8 0x112e50 0x112ea0 0x112ee8 0x112f18 0x112f70 0x112ff8 0x113058 0x113080 0x1130b8 0x113110 0x113190 0x113210 0x113258 0x1132a0 0x1132f0 0x113330 0x113ab8(PS2 crashes on gp-relative read 0xffff8021 every trial) 0x109880 0x109cd8 0x10f798 0x111200(PS2 null crash every trial at 200; step PASS 9/2000) 0x1115b8 0x111998 0x111c48(tester: PC node storage/stride, PC ctor member call, stack args read as 0) 0x10ad48(tester: global AIManagerVirtualVehicleDrawOrderList mapped 4 bytes off, port passes &global as the asm)
+// STATUS: PORTED untested: 0x109248 0x1094b8 0x112c28 0x112d68 0x112da0 0x112df8 0x112e50 0x112ea0 0x112ee8 0x112f18 0x112f70 0x112ff8 0x113058 0x113080 0x1130b8 0x113110 0x113190 0x113210 0x113258 0x1132a0 0x1132f0 0x113330 0x113ab8(PS2 crashes on gp-relative read 0xffff8021 every trial) 0x109880 0x109cd8 0x10f798 0x111200(PS2 null crash every trial at 200; step PASS 9/2000) 0x1115b8 0x111998 0x111c48(tester: PC node storage/stride, PC ctor member call, stack args read as 0) 0x10ad48(tester: global AIManagerVirtualVehicleDrawOrderList mapped 4 bytes off, port passes &global as the asm) | asm-reviewed line by line 2026-12-12: all untested above, and 0x109cd8 step (vadd -0 fix)
 // note: AIManagerParkedCivilianPingInVirtual differs on 2 garbage trials (random m_next_free inside the vehicle node array: PC node stride differs, so the slot written differs); matches asm
 // bucket: manual   PS2 file: Projects/Driver4/Ai/Manager/AIManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/Manager/AIManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -58,7 +59,7 @@ static void AIManagerSetV4(MAv4 &v, float x, float y, float z, float w) {
 // VU0: vmul.xyzw, vaddy.x, vaddz.x, vrsqrt Q = 1 / sqrt(x), vmulq.xyzw
 static void AIManagerNormalise4(const float in[4], float out[4]) {
 	float lengthSquared = vu0_add(vu0_add(vu0_mul(in[0], in[0]), vu0_mul(in[1], in[1])), vu0_mul(in[2], in[2]));
-	float q = vu0_t(1.0 / __builtin_sqrt((double)lengthSquared));
+	float q = vu0_rsqrt(1.0f, lengthSquared);
 	for (int lane = 0; lane < 4; lane++) {
 		out[lane] = vu0_mul(in[lane], q);
 	}
@@ -716,9 +717,10 @@ void AIManagerClass::step(VehicleSpecificationAutoPtrVectorClass &vehicleSpecifi
 				}
 				MAv4 pursuerPosition = AICopCarAIAutoPtr.m_pPointer->m_piPursuer.m_pPointer->GetPursuerPosition();
 				MAv4 AICopCarAIPosition;
-				AP_F4(AICopCarAIPosition.m_Vector)[0] = AP_F4(pursuerPosition.m_Vector)[0];
-				AP_F4(AICopCarAIPosition.m_Vector)[1] = AP_F4(pursuerPosition.m_Vector)[1];
-				AP_F4(AICopCarAIPosition.m_Vector)[2] = AP_F4(pursuerPosition.m_Vector)[2];
+				// vadd.xyz vf1, vf0, vf2: 0 + p (turns -0.0 into +0.0)
+				AP_F4(AICopCarAIPosition.m_Vector)[0] = vu0_add(0.0f, AP_F4(pursuerPosition.m_Vector)[0]);
+				AP_F4(AICopCarAIPosition.m_Vector)[1] = vu0_add(0.0f, AP_F4(pursuerPosition.m_Vector)[1]);
+				AP_F4(AICopCarAIPosition.m_Vector)[2] = vu0_add(0.0f, AP_F4(pursuerPosition.m_Vector)[2]);
 				AP_F4(AICopCarAIPosition.m_Vector)[3] = 1.0f;
 				MAv4 targetPosition = AIChaseTargetAutoPtr.m_pPointer->GetTargetPosition();
 				float difference[3];
@@ -2732,7 +2734,7 @@ void AIManagerClass::setWeaponDischarged(MAv4ref position, MAv4ref direction) {
   direction_x = AP_F4(direction.m_Vector)[0];
   direction_y = AP_F4(direction.m_Vector)[1];
   direction_z = AP_F4(direction.m_Vector)[2];
-  fVar13 = 1.0f / SQRT(direction_x * direction_x + direction_y * direction_y + direction_z * direction_z);
+  fVar13 = vu0_rsqrt(1.0f, direction_x * direction_x + direction_y * direction_y + direction_z * direction_z);
   end = &this->m_AIVehicleList[0].m_end;
   pfVar4 = this->m_AIVehicleList[0].m_end.next;
   if (pfVar4 != end) {
@@ -2746,7 +2748,7 @@ void AIManagerClass::setWeaponDischarged(MAv4ref position, MAv4ref direction) {
       fVar6 = fVar7 * fVar7 + fVar8 * fVar8 + fVar9 * fVar9;
       if (fVar6 < fVar1) {
         if (1e-05f < fVar6) {
-          fVar6 = 1.0f / SQRT(fVar6);
+          fVar6 = vu0_rsqrt(1.0f, fVar6);
           fVar7 = fVar7 * fVar6;
           fVar8 = fVar8 * fVar6;
           fVar9 = fVar9 * fVar6;

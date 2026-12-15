@@ -10,7 +10,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_RestartPoint::Initialise(struct CAuto
 	struct MAm4 matrix;
 	propertyStream.m_pPointer->GetMatrix((char *)"Matrix", matrix);
 	GetLifeProgression().SetLifeEventRestartPoint((EMS_MissionID)pDataObjects->m_fingerprint.m_eventID, matrix);
-	struct CAutoPtr_ILifeActor_int_ result;
+	struct CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = (struct ILifeActor *)this;
 	return result;
 }

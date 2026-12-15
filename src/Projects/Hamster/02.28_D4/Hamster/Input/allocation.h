@@ -15,6 +15,32 @@ static inline bool alloc_in_range(void *test, void *begin, void *end) {
 	return (uintptr_t)test >= (uintptr_t)begin && (uintptr_t)test < (uintptr_t)end;
 }
 
+#ifdef DPL_PC_BUILD
+// PC: the input wrappers are larger (8-byte vtable / pointers): some exceed the PS2's largest 64-byte block, so the PC
+// build adds a 128-byte bucket (as many blocks as the 64-byte table) used only by those sizes
+alignas(16) static unsigned char s_pcTable128[0x40][128];
+static unsigned int s_pcNext128[0x40];
+static unsigned int s_pcIndex128 = 0;
+static bool s_pcInit128 = false;
+static void *pc_alloc128() {
+	if (!s_pcInit128) {
+		for (unsigned int i = 0; i < 0x40; i++) s_pcNext128[i] = i + 1;
+		s_pcInit128 = true;
+	}
+	if (s_pcIndex128 == 0x40) return nullptr;
+	unsigned int idx = s_pcIndex128;
+	s_pcIndex128 = s_pcNext128[idx];
+	return s_pcTable128[idx];
+}
+static bool pc_free128(void *address) {
+	if (!alloc_in_range(address, s_pcTable128, s_pcTable128 + 0x40)) return false;
+	unsigned int idx = (unsigned int)(((uintptr_t)address - (uintptr_t)s_pcTable128) >> 7);
+	s_pcNext128[idx] = s_pcIndex128;
+	s_pcIndex128 = idx;
+	return true;
+}
+#endif
+
 // 0x3c3790 NHamsterInput::CAllocation::CAllocation
 NHamsterInput__CAllocation::NHamsterInput__CAllocation() {
 	for (unsigned int i = 0; i < 0x50; i++) *alloc_block(&table16_, i, 16) = i + 1;
@@ -57,12 +83,18 @@ void *NHamsterInput__CAllocation::Allocate(unsigned int n) {
 			}
 		}
 	}
+#ifdef DPL_PC_BUILD
+	if (p == nullptr && n > 0x40 && n <= 0x80) return pc_alloc128();
+#endif
 	return p;
 }
 
 // 0x3c4598 NHamsterInput::CAllocation::Deallocate
 void NHamsterInput__CAllocation::Deallocate(void *address) {
 	bool deallocated;
+#ifdef DPL_PC_BUILD
+	if (address != nullptr && pc_free128(address)) return;
+#endif
 	if (address != nullptr && alloc_in_range(address, &table16_, &block_index16_)) {
 		unsigned int idx = (unsigned int)((uintptr_t)address - (uintptr_t)&table16_) >> 4;
 		deallocated = true;

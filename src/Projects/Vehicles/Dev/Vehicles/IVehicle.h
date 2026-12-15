@@ -77,7 +77,7 @@ void IVehicle::SendManipulationPacketInternal(struct SVehicleManipulationPacket 
 }
 
 // 0x3cc3e8 IVehicle::VehicleIsInsideTrailer
-bool IVehicle::VehicleIsInsideTrailer(struct CAutoPtr_IVehicle_int_ unused0) {
+bool IVehicle::VehicleIsInsideTrailer(struct CAutoPtr_const_IVehicle_int_ unused0) {
   return false;
 }
 

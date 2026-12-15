@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x1964d8(Initialise: PS2 null-pointer crash on every random input)
+// STATUS: PORTED untested: 0x1964d8(Initialise: PS2 null-pointer crash on every random input) | asm-reviewed line by line 2026-12-12: fixed GetOptionalActor literal "Attach_To" -> "Attach To" (asm 0x4320a0)
 // bucket: auto   PS2 file: Projects/Driver4/Life/Actors/TestVolume/CLifeActor_TestVolume.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Actors/TestVolume/CLifeActor_TestVolume.cpp
 #include "dpl.h"
@@ -7,7 +7,7 @@
 struct CAutoPtr_ILifeActor_int_ CLifeActor_TestVolume::Initialise(struct CAutoPtr_CLifePropertyStream_int_ piProperties, unsigned int unused1, uint64 uid, struct SLifeDataObjects *pDataObjects) {
 	this->m_pOwner.m_pPointer = pDataObjects->m_lifeEventData.m_pPointer;
 	this->m_pActorRef.m_pPointer = (struct ILifeActor *)0;
-	piProperties.m_pPointer->GetOptionalActor((char *)"Attach_To", this->m_pActorRef);
+	piProperties.m_pPointer->GetOptionalActor((char *)"Attach To", this->m_pActorRef);
 	struct SPrimitiveData primData;
 	piProperties.m_pPointer->GetPrimitive((char *)"Primitive", primData);
 	struct MAm4 matrix;
@@ -17,7 +17,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_TestVolume::Initialise(struct CAutoPt
 	p->Initialise(matrix, primData._anon4.fWidth, primData.fHeight, primData.fLength, 0.0f, (uint32)primData.eType, this->m_pActorRef);
 	this->m_piZone.m_pPointer = (struct IZoneInstance *)p;
 	this->m_UID = uid;
-	struct CAutoPtr_ILifeActor_int_ result;
+	struct CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = (struct ILifeActor *)this;
 	return result;
 }

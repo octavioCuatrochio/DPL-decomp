@@ -111,18 +111,8 @@ SFXSoundManager::SFXSoundManager() {
 
 // 0x220c60 SFXSoundManager::~SFXSoundManager
 SFXSoundManager::~SFXSoundManager() {
-  SChannel *pSVar1;
-  SChannel *pSVar2;
-  
-  if ((this != nullptr) && (pSVar2 = (SChannel *)&this->m_pEffects, this != (SFXSoundManager *)pSVar2)) {
-    pSVar1 = this->m_cSounds + 3;
-    do {
-      pSVar2 = pSVar2 + -1;
-      ((COneTimeSound *)(&pSVar1->cSound))->~COneTimeSound();
-      pSVar1 = (SChannel *)(&pSVar1->cSound + -2);
-    } while (this != (SFXSoundManager *)pSVar2);
-  }
-  return;
+	// empty in original apart from the inlined member destructors (m_cSounds[3..0].cSound, ~COneTimeSound); C++ runs them
+	// automatically after this body (calling them here too released every sound channel twice).
 }
 
 // 0x220ce0 SFXSoundManager::Initialise

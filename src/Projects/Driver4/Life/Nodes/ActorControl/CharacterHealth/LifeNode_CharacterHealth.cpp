@@ -37,7 +37,7 @@ void CLifeNode_CharacterHealth::OnInitialise(struct CAutoPtr_CLifePropertyStream
 	// locals in the PS2 build (incl. inlined callees):
 	// struct CAutoPtr_ILifeActor_int_ pActor;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ pActor;
+  CAutoPtr_ILifeActor_int_ pActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   this->m_pActor.m_pPointer = 0;
   pActor.m_pPointer = nullptr;

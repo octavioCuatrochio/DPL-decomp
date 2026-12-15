@@ -1563,20 +1563,9 @@ OnBikeStateMachine::OnBikeStateMachine() {
 
 // 0x24cc40 OnBikeStateMachine::~OnBikeStateMachine
 OnBikeStateMachine::~OnBikeStateMachine() {
-  bool bVar1;
-  HAnimInstance *this_00;
-  
-  this->m_data = nullptr;
-  this->m_character = nullptr;
-  if ((this != (OnBikeStateMachine *)0xfffffff0) && (this->m_overlayAnims != (HAnimInstance *)this->m_overlayAnimTypes)) {
-    this_00 = this->m_overlayAnims + 3;
-    do {
-      this_00->~HAnimInstance();
-      bVar1 = this->m_overlayAnims != this_00;
-      this_00 = this_00 + -1;
-    } while (bVar1);
-  }
-  return;
+	this->m_data = nullptr;
+	this->m_character = nullptr;
+	// PS2 then runs ~HAnimInstance on m_overlayAnims[3..0]: C++ member destruction does it after this body.
 }
 
 // 0x24ccc8 OnBikeStateMachine::Release

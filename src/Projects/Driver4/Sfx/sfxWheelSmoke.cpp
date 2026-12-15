@@ -14,7 +14,7 @@ CSfxWheelSmoke::CSfxWheelSmoke(struct CAutoPtr_IModelContainer_int_ pModelContai
 	// struct tParticlesVector vPosition;
   CParticlesEmitter *pWheel;
   
-  pWheel = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxWheelSmoke.cpp",0x2b));
+  pWheel = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxWheelSmoke.cpp",0x2b));
   pWheel = new ((void *)(pWheel)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x3c);
   pWheel->m_tEmitterType = PARTICLES_EMITTER_POINT;
   pWheel->m_vEmitterPosition[0].fX = 0.0f;

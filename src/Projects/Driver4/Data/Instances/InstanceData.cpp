@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Driver4/Data/Instances/InstanceData.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/Instances/InstanceData.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 
 // 0x15ef18 InstanceDataModule::RegisterData
 void InstanceDataModule::RegisterData(struct CFileChunker *pFileChunker, uint32 nChunk) {
@@ -9,7 +10,7 @@ void InstanceDataModule::RegisterData(struct CFileChunker *pFileChunker, uint32 
 	uint8 version = pFileChunker->GetChunkVersion(nChunk);
 	if (version == 9) {
 		this->m_instance_data = data;
-		data->m_instances = (struct static_inst__Instance *)((char *)&data->m_instances + (uintptr_t)data->m_instances);
+		data->m_instances = dpl_reloc32(&data->m_instances, data->m_instances);   // PS2 in-place 32-bit pointer
 	}
 	struct SpoolEvent event;
 	event.m_event_type = ESpoolEvent_Registered;

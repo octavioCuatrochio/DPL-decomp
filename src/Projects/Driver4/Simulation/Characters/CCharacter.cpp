@@ -3,6 +3,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Characters/CCharacter.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/CCharacter.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -1688,7 +1689,7 @@ void CCharacter::FaceDirection(MAv4ref worldVec) {
     AP_SET4((this->m_data).m_m4Matrix.m_Matrix.col[2], fVar1, AP_F4(worldVec.m_Vector)[1], fVar2, fVar3);
   }
   else {
-    fVar4 = 1.0f / SQRT(fVar1 * fVar1 + 0.0f + fVar2 * fVar2 + fVar3 * fVar3);
+    fVar4 = vu0_rsqrt(1.0f, fVar1 * fVar1 + 0.0f + fVar2 * fVar2 + fVar3 * fVar3);
     AP_SET4((this->m_data).m_m4Matrix.m_Matrix.col[2], fVar1 * fVar4, fVar4 * 0.0f, fVar2 * fVar4, fVar3 * fVar4);
   }
   fVar1 = AP_F4((this->m_data).m_m4Matrix.m_Matrix.col[2])[0];
@@ -3153,7 +3154,7 @@ struct MAm4 CCharacter::GetMatrixByUpWithHeading(MAm4ref m, MAv4ref vUp) {
     AP_F4(m4Matrix.m_Matrix.col[0])[3] = 0.0f;
   }
   else {
-    fVar8 = 1.0f / SQRT(fVar1 * fVar1 + fVar4 * fVar4 + fVar3 * fVar3 + 0.0f);
+    fVar8 = vu0_rsqrt(1.0f, fVar1 * fVar1 + fVar4 * fVar4 + fVar3 * fVar3 + 0.0f);
     AP_F4(m4Matrix.m_Matrix.col[0])[0] = fVar1 * fVar8;
     AP_F4(m4Matrix.m_Matrix.col[0])[1] = fVar4 * fVar8;
     AP_F4(m4Matrix.m_Matrix.col[0])[2] = fVar3 * fVar8;

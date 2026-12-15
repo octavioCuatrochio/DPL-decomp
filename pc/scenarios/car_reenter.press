@@ -1,0 +1,48 @@
+# car_reenter: on foot in cover beside the car after leaving it (foot_7500): triangle: open the door, get back in,
+# drive off (cross + left/right), cops on foot shooting nearby ("Your client's dead" message).
+# snapshot: foot_7500.snap
+# start: 7505
+# exit: 8350
+# frames 0-7500: the presses of foot_7500.snap (scenario a)
+# 2026-12-14: snapshots remade after the MXCSR fix; a tutorial message now shows at ~7010-7040 (cross dismisses it)
+200:cross
+260:start
+320:cross
+400:cross
+460:start
+700:cross
+800:left
+900:cross
+1000:cross
+1100:cross
+1200:down
+1230:down
+1260:down
+1290:down
+1330:cross
+1500:cross
+1700:cross
+1900:cross
+2100:cross
+5260:cross
+5400:cross
+5550:cross
+5700:cross
+5850:cross
+6000:triangle:10
+6200:cross
+6300:triangle:10
+6600:square:200
+6820:cross:60
+6950:cross
+7050:cross
+7120:triangle:10
+7200:up:300
+7520:triangle:8
+7560:triangle:8
+7600:triangle:8
+7700:cross:200
+7750:left:30
+7950:cross:300
+8000:right:30
+8100:left:20

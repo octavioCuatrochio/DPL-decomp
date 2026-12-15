@@ -90,7 +90,7 @@ void CLifeNode_HUDLapCounterControl::OnInitialise(struct CAutoPtr_CLifePropertyS
 	// int iCheckpoint;
 	// size_t size;
 	CLifePropertyStream *stream = propertiesStream.m_pPointer;
-	struct CAutoPtr_ILifeActor_int_ m_pDriverActor;
+	struct CAutoPtr_ILifeActor_int_ m_pDriverActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	stream->GetActor((char *)"Driver", m_pDriverActor);
 	stream->GetInteger((char *)"Lap Count", this->m_iLapCount);
 	stream->GetLocalisedString((char *)"Race Position Text", this->m_racePositionText);
@@ -102,7 +102,7 @@ void CLifeNode_HUDLapCounterControl::OnInitialise(struct CAutoPtr_CLifePropertyS
 	struct fixed_vector_hamster__CAutoPtr_ILifeActor_int__5_ri__fuz_container_failure_policy_ vecOpponentsActors;
 	vecOpponentsActors.m_size = 0;
 	char szBuffer[32];
-	struct CAutoPtr_ILifeActor_int_ piOpponentActor;
+	struct CAutoPtr_ILifeActor_int_ piOpponentActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	for (int iOpponent = 1; iOpponent <= this->m_iOpponentCount; iOpponent++) {
 		sprintf(szBuffer, "Opponent %02d", iOpponent);
 		if (stream->GetActor(szBuffer, piOpponentActor)) {
@@ -114,7 +114,7 @@ void CLifeNode_HUDLapCounterControl::OnInitialise(struct CAutoPtr_CLifePropertyS
 	stream->GetInteger((char *)"Checkpoint Count", iCheckpointCount);
 	struct fixed_vector_hamster__CAutoPtr_ILifeActor_int__31_ri__fuz_container_failure_policy_ vecCheckpointActors;
 	vecCheckpointActors.m_size = 0;
-	struct CAutoPtr_ILifeActor_int_ piCheckpointActor;
+	struct CAutoPtr_ILifeActor_int_ piCheckpointActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	for (int iCheckpoint = 1; iCheckpoint <= iCheckpointCount; iCheckpoint++) {
 		sprintf(szBuffer, "Checkpoint %02d", iCheckpoint);
 		if (stream->GetActor(szBuffer, piCheckpointActor)) {

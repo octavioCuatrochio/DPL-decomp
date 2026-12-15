@@ -62,12 +62,12 @@ HealthOverlay::HealthOverlay(struct COverlays *pcOverlays, int *pIDs, float fSca
   SGameOverlayGraphic *pSVar3;
   
   if (bAnalogue) {
-    pFVar1 = (FloatArray *)(operator_new(0x3c,(char *)"z:/Projects/Driver4/Overlays/HealthOverlay.cpp",0x13));
+    pFVar1 = (FloatArray *)(operator_new(sizeof(FloatArray),(char *)"z:/Projects/Driver4/Overlays/HealthOverlay.cpp",0x13));
     pFVar1 = new ((void *)(pFVar1)) FloatArray(pcOverlays, pIDs, fScalar, fMax, fIncVal, fDecVal, true);
     this->m_pcValue = (NumberArray *)pFVar1;
   }
   else {
-    pIVar2 = (IntegerArray *)(operator_new(0x4c,(char *)"z:/Projects/Driver4/Overlays/HealthOverlay.cpp",0x17));
+    pIVar2 = (IntegerArray *)(operator_new(sizeof(IntegerArray),(char *)"z:/Projects/Driver4/Overlays/HealthOverlay.cpp",0x17));
     pIVar2 = new ((void *)(pIVar2)) IntegerArray(pcOverlays, pIDs, fScalar, fMax);
     this->m_pcValue = (NumberArray *)pIVar2;
   }

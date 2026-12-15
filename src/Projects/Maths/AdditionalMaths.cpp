@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Maths/AdditionalMaths.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Maths/AdditionalMaths.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -30,7 +31,7 @@ struct MAm4 CreateLookAtMatrix(MAv4ref from, MAv4ref to, MAv4ref normal) {
   fVar5 = AP_F4(from.m_Vector)[2] - AP_F4(to.m_Vector)[2];
   fVar6 = AP_F4(from.m_Vector)[3] - AP_F4(to.m_Vector)[3];
   (__return_storage_ptr__->m_Matrix).col[3] = from.m_Vector;
-  fVar7 = 1.0f / SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
+  fVar7 = vu0_rsqrt(1.0f, fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);   // vrsqrt: |x|=0 gives max, not inf
   fVar3 = fVar3 * fVar7;
   fVar4 = fVar4 * fVar7;
   fVar5 = fVar5 * fVar7;
@@ -38,7 +39,7 @@ struct MAm4 CreateLookAtMatrix(MAv4ref from, MAv4ref to, MAv4ref normal) {
   fVar1 = AP_F4(normal.m_Vector)[2] * fVar3 - fVar5 * AP_F4(normal.m_Vector)[0];
   fVar2 = AP_F4(normal.m_Vector)[0] * fVar4 - fVar3 * AP_F4(normal.m_Vector)[1];
   AP_SET4((__return_storage_ptr__->m_Matrix).col[2], fVar3, fVar4, fVar5, fVar6 * fVar7);
-  fVar7 = 1.0f / SQRT(fVar8 * fVar8 + fVar1 * fVar1 + fVar2 * fVar2 + 0.0f);
+  fVar7 = vu0_rsqrt(1.0f, fVar8 * fVar8 + fVar1 * fVar1 + fVar2 * fVar2 + 0.0f);   // vrsqrt: |x|=0 gives max, not inf
   fVar8 = fVar8 * fVar7;
   fVar1 = fVar1 * fVar7;
   fVar2 = fVar2 * fVar7;
@@ -46,7 +47,7 @@ struct MAm4 CreateLookAtMatrix(MAv4ref from, MAv4ref to, MAv4ref normal) {
   fVar5 = fVar5 * fVar8 - fVar2 * fVar3;
   fVar3 = fVar3 * fVar1 - fVar8 * fVar4;
   AP_SET4((__return_storage_ptr__->m_Matrix).col[0], fVar8, fVar1, fVar2, fVar7 * 0.0f);
-  fVar8 = 1.0f / SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar3 * fVar3 + 0.0f);
+  fVar8 = vu0_rsqrt(1.0f, fVar6 * fVar6 + fVar5 * fVar5 + fVar3 * fVar3 + 0.0f);   // vrsqrt: |x|=0 gives max, not inf
   AP_SET4((__return_storage_ptr__->m_Matrix).col[1], fVar6 * fVar8, fVar5 * fVar8, fVar3 * fVar8, fVar8 * 0.0f);
   return __ret;
 }

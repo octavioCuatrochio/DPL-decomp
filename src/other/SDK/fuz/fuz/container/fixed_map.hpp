@@ -1214,6 +1214,7 @@ struct sSpecificationInfo &fuz__fixed_map_tVehicleModelUID__CVehicleSpecificatio
 		node = static_cast<Node *>(m_list.m_allocator.m_next_free);
 		node->value.first = key;
 		node->value.second = {};
+		node->value.second.available = true;   // inlined sSpecificationInfo() (asm: sb 1, 0x29($sp)); the rest zero
 		if (m_list.m_allocator.m_num_freed == 0) {
 			m_list.m_allocator.m_next_free = node + 1;
 		} else {

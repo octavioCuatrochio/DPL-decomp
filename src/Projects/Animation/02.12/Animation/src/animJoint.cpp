@@ -91,11 +91,11 @@ bool AnimLib__CAnimJoint::GetTranslation(struct MAv4 &translation, MAreal animAl
 	size_t next;
 	float ratio;
 	joint_find_keys(ts, nPos, t, prev, next, ratio);
-	const float zero = 0.0f;
+	const float one = 1.0f;   // vmulaw ACC, k0, vf0w: vf0.w = 1
 	MAv4 k0 = *(AnimLib__CompressedPositionKey *)(joint_pos_keys(this) + prev * 6);
 	MAv4 k1 = *(AnimLib__CompressedPositionKey *)(joint_pos_keys(this) + next * 6);
 	for (int i = 0; i < 4; i++) {
-		AP_F4(translation.m_Vector)[i] = (AP_F4(k0.m_Vector)[i] * zero - AP_F4(k0.m_Vector)[i] * ratio) + AP_F4(k1.m_Vector)[i] * ratio;
+		AP_F4(translation.m_Vector)[i] = (AP_F4(k0.m_Vector)[i] * one - AP_F4(k0.m_Vector)[i] * ratio) + AP_F4(k1.m_Vector)[i] * ratio;
 	}
 	return true;
 }

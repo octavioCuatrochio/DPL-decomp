@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x39d208(PS2 crashed every trial: chains through random pmf) 0x3b2a30(same) 0x3bcb78(same) 0x3bcbc8(same)
+// STATUS: PORTED untested: 0x39d208(PS2 crashed every trial: chains through random pmf) 0x3b2a30(same) 0x3bcb78(same) 0x3bcbc8(same) | asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: other/SDK/fuz/fuz/utility/event.hpp
 // Bodies: python3 -I tools/agent.py body other/SDK/fuz/fuz/utility/event.hpp
 #include "dpl.h"

@@ -1,8 +1,12 @@
 // STATUS: PORTED tester gap: 0x29b2f8 Initialise port crash 11 inside the real (ticked) CCameraCollision ctor placement-new on m_cCollision (same gap as CChaseCamera::Initialise; without that call the crash goes away); hand-reviewed against asm
+// note (retest 2026-12-14): Step 0x29b520 fails 1 trial of 40 (trial 13): m_cCollision.m_buffer.m_matAdjusted PS2 a valid
+// rotation, port 0 (was NaN before ee_div here and vu0_rsqrt in CreateLookAtMatrix); 14 more diffs not shown. Open: the
+// camera position feeding ForceCameraMatrix differs; cause not found.
 // note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: tester: Step FAIL (10/60 trials, first trial 3) m_camMatrix.col[0] lane0 PS2 -0.829 port 0.447 and m_cCollision.m_buffer differ; Step re-read vs asm line by line and matches, divergence appears to come from real ported CCameraCollision::Step/ForceCameraMatrix (m_cCollision buffer differs); Initialise also fails: PS2 m_fDistance 4.0 port 0 (port crash/ctor placement-new gap)
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/CDeadPlayerCamera.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/CDeadPlayerCamera.cpp
 #include "dpl.h"
+#include "ee_fpu.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -143,12 +147,12 @@ void CDeadPlayerCamera::Step() {
 	fDist = fDist + g_fCamColObjectExpansion;
 	float shift = fDist < g_fCamColShiftUpDist ? 1.0f - this->m_fUpwardShift : -this->m_fUpwardShift;
 	this->m_fUpwardShift = this->m_fUpwardShift + shift * 0.04f;
-	float ratio = fDist / dist;   // PS2 FPU: x/0 gives +-max
+	float ratio = ee_div(fDist, dist);   // PS2 div.s: x/0 gives +-max (a plain / gave inf, then NaN)
 	if (hit) {
 		if (fDist < g_fCamColAbsoluteClosest) {
 			this->m_fCurrentDistance = g_fCamColAbsoluteClosest;
 			fDist = g_fCamColAbsoluteClosest;
-			this->m_fDistanceFactor = g_fCamColAbsoluteClosest / dist;
+			this->m_fDistanceFactor = ee_div(g_fCamColAbsoluteClosest, dist);
 		} else {
 			this->m_fDistanceFactor = ratio;
 			this->m_fCurrentDistance = fDist * 0.9f;

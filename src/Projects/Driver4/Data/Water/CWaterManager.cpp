@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Data/Water/CWaterManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/Water/CWaterManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -14,11 +15,7 @@ static SStripVertexPNTC s_waterScratchRows[2][22];
 static SinCosVal s_waterScratchSeeds[2][3][2];
 
 static inline float waterRsqrtQ(float x) {
-	double r = 1.0 / __builtin_sqrt(__builtin_fabs((double)x));
-	if (r >= 3.4028234663852886e38) return 3.4028234663852886e38f;
-	float f = (float)r;
-	if (__builtin_fabs((double)f) > r) f = __builtin_nextafterf(f, 0.0f);
-	return f;
+	return vu0_rsqrt(1.0f, x);   // the root rounded to a float first, then 1 / root (both toward zero), as PCSX2
 }
 
 static inline float waterDot4(const float *a, const float *b) {

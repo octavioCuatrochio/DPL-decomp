@@ -1,5 +1,6 @@
-// STATUS: PORTED untested: 0x2e36c8(FreeBucket: PS2 null-crash) 0x2e3860(ReleaseRTModel) 0x2e5190(DSstatechange) 0x2e67a8(Revert) 0x2e68c0(FindDPIDFromSubType) 0x2e7c60(RestoreState) 0x2ea4e8(GetWheelTransform) 0x2eb750(DrawVehicleHierarchy) 0x2ecff0(DrawShadowOnly) 0x2eeca8(CoreInitialise) 0x2f73a8(CreateInPlace_CVehicle) 0x2f73e0(cDamageSectionHolder::ResetDamage) 0x2f7748/0x2f7780(Initialise) 0x3d5ec8(RestoreDamage)
+// STATUS: PORTED untested: 0x2e36c8(FreeBucket: PS2 null-crash; asm-reviewed) 0x2e3860(ReleaseRTModel; asm-reviewed) 0x2e5190(DSstatechange; asm-reviewed) 0x2e67a8(Revert; asm-reviewed) 0x2e68c0(FindDPIDFromSubType; asm-reviewed) 0x2e7c60(RestoreState; asm-reviewed) 0x2ea4e8(GetWheelTransform; asm-reviewed 2026-12-12) 0x2eb750(DrawVehicleHierarchy; asm-reviewed 2026-12-12) 0x2ecff0(DrawShadowOnly; asm-reviewed) 0x2eeca8(CoreInitialise; asm-reviewed) 0x2f73a8(CreateInPlace_CVehicle; asm-reviewed) 0x2f73e0(cDamageSectionHolder::ResetDamage; asm-reviewed) 0x2f7748/0x2f7780(Initialise; asm-reviewed) 0x3d5ec8(RestoreDamage; asm-reviewed)
 // note (retest 2026-12-11, ticked per policy): sAnimatingPanel::Init NaN = sqrt.s of a negative on garbage non-orthonormal matrices (PS2 FPU takes |x|); GetCarShadowPlane = valid[] out-param of the mocked GetAllWheelContactFrames not replayed (stack garbage both sides); ReleaseCollisionShape/Step/UpdateSFX = 1 garbage trial each
+// note (retest 2026-12-14, classified): GetPassengers 0x3d6c58 / sPassengers::Get 0x3d7d18 = random m_pNext: the count is a byte distance / element size (8 on the PS2, 16 on PC); SetCustomCarData 0x3d6010 m_pParams = PC offset
 // bucket: broken   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicle.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicle.cpp
 #include "dpl.h"
@@ -691,7 +692,7 @@ void cDamageSection::MakePhysical(struct MAm4 &partM, PHmodelList *pModels, PHob
 	}
 	r[3] = 0.0f;
 	float lenSq = (cav[0] * cav[0] + cav[1] * cav[1]) + cav[2] * cav[2];
-	if (!(lenSq < 1e-10f)) {
+	if (!(lenSq < BITCAST(float, 0x2edbe6feu))) {
 		float inv = 1.0f / sqrtf(lenSq);
 		float axis[4];
 		for (int i = 0; i < 4; i++) {
@@ -6274,7 +6275,7 @@ MAreal cDamageSection::Damage(struct cDamageSection *pDS, MAreal impulseL, MArea
 	if (indestructible) {
 		return 0.0f;
 	}
-	float impact = impulseL * sft * 0.005f;
+	float impact = impulseL * (sft * 0.005f);   // asm: sft * 0.005 first
 	float ratio = CL / (outerR * 0.6666667f);
 	float remaining = 1.0f - (impact < 1.0f ? impact : 1.0f);
 	if (1.0f < ratio) {
@@ -6680,11 +6681,11 @@ void CVehicle::GlassShatter(int32 dpid) {
 		side[3] = 0.0f;
 		pos[3] = 0.0f;
 		float lenSq = ((side[0] * side[0] + side[1] * side[1]) + side[2] * side[2]) + side[3] * side[3];
-		if (lenSq < 1e-10f) {
+		if (lenSq < BITCAST(float, 0x2edbe6feu)) {
 			cross(n, xAxis, side);
 			side[3] = 0.0f;
 			lenSq = ((side[0] * side[0] + side[1] * side[1]) + side[2] * side[2]) + side[3] * side[3];
-			if (lenSq < 1e-10f) {
+			if (lenSq < BITCAST(float, 0x2edbe6feu)) {
 				return;
 			}
 		}
@@ -6727,7 +6728,7 @@ void CVehicle::GlassShatter(int32 dpid) {
 		xform(v4, w4);
 		float speedSq = (vel[0] * vel[0] + vel[1] * vel[1]) + vel[2] * vel[2];
 		float speed;
-		if (speedSq < 1e-10f) {
+		if (speedSq < BITCAST(float, 0x2edbe6feu)) {
 			speed = 0.0f;
 		}
 		else {

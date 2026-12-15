@@ -205,7 +205,8 @@ void CDebugOptions::Draw(struct CAutoPtr_IViewport_int_ piViewport) {
 }
 
 // 0x166c18 CDebugOptions::ProcessCommand
-void CDebugOptions::ProcessCommand(char *unused0, char *szCommand) {
+void CDebugOptions::ProcessCommand(char *szCommand, char *unused1) {
+	// the PS2 compares the FIRST string ($5; $6 unused): dpl.h's parameter names are swapped
 	// locals in the PS2 build (incl. inlined callees):
 	// int debugOption;
 	// unsigned int numOptions;

@@ -45,11 +45,11 @@ void Life__Node__Character__PathMove__Class::OnInitialise(struct CAutoPtr_CLifeP
 	// struct ILifeActor *p;
 	// Hand-written from the asm (0x1adce0)
 	CLifePropertyStream *stream = propertyStreamPtr.m_pPointer;
-	CAutoPtr_ILifeActor_int_ characterActorPtr;
+	CAutoPtr_ILifeActor_int_ characterActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	characterActorPtr.m_pPointer = nullptr;
 	if (!stream->GetActor((char *)"Character", characterActorPtr)) return;
 	this->m_actorCharacterPtr.m_pPointer = static_cast<CLifeActor_Character *>(characterActorPtr.m_pPointer);
-	CAutoPtr_ILifeActor_int_ pathActorPtr;
+	CAutoPtr_ILifeActor_int_ pathActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	pathActorPtr.m_pPointer = nullptr;
 	if (!stream->GetActor((char *)"Path", pathActorPtr)) return;
 	this->m_actorPathPtr.m_pPointer = static_cast<Life__Actor__Path__Class *>(pathActorPtr.m_pPointer);
@@ -96,7 +96,7 @@ void Life__Node__Character__PathMove__Class::OnInitialise(struct CAutoPtr_CLifeP
 	float perUpdate = perGameStep * 4.0f;
 	this->m_speedMetersPerGameStep = perGameStep;
 	this->m_speedMetersPerActorCharacterUpdate = perUpdate;
-	CAutoPtr_ILifeActor_int_ targetStrafeAndDrawWeaponActorPtr;
+	CAutoPtr_ILifeActor_int_ targetStrafeAndDrawWeaponActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	targetStrafeAndDrawWeaponActorPtr.m_pPointer = nullptr;
 	this->m_actorPathParameterIncrementPerActorCharacterUpdate = perUpdate * this->m_actorPathPtr.m_pPointer->m_reciprocalLength;
 	stream->GetActor((char *)"Target Strafe And Draw Weapon", targetStrafeAndDrawWeaponActorPtr);

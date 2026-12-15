@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x38d080 0x38d220 0x38db80 (every trial hit a PS2 FPU special value)
+// STATUS: PORTED untested: 0x38d080 0x38d220 0x38db80 (every trial hit a PS2 FPU special value) | all untested asm-reviewed line by line 2026-12-12
 // note (retest 2026-12-11, ticked per policy): CreateFragmentImpl Grenade/Rocket diffs = fields of the PS2 stack temporary the original never initialises (port zero-fills); RemoveFragmentsImpl 2/40 = garbage list links
 // bucket: header   PS2 file: Projects/Driver4/Simulation/Fragments/FragmentManager.h
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Fragments/FragmentManager.h

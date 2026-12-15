@@ -11,7 +11,7 @@ void CLifeNode_TrainMove::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ 
 	// locals in the PS2 build (incl. inlined callees):
 	// struct CAutoPtr_ILifeActor_int_ pActor;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ pActor;
+  CAutoPtr_ILifeActor_int_ pActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   this->m_pTrainActor.m_pPointer = 0;
   (*(uint32_t *)&this->m_topSpeed) = 0;

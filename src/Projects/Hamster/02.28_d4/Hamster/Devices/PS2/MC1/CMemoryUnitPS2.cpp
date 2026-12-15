@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2b2408(PS2 crashes: m_pAccess garbage) (PS2-only bodies translated; Initialise FAIL is a tester gap, see todo)
+// STATUS: PORTED untested: 0x2b2408(PS2 crashes: m_pAccess garbage) (PS2-only bodies translated; Initialise FAIL is a tester gap, see todo) | untested asm-reviewed line by line 2026-12-12
 // note (retest 2026-12-11, ticked per policy): Initialise: 72-char file literal not mapped back + operator new PC size (PS2 0x18 vs 40)
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/Devices/PS2/MC1/CMemoryUnitPS2.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Devices/PS2/MC1/CMemoryUnitPS2.cpp

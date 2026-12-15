@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x218ca8(PS2 hangs on random chain) 0x219100(PS2 crashed) 0x219278(PS2 crashed) 0x219528(PS2 hangs on random chain); fails (tester?): 0x218f60 (port crash in real CParticleEffectData::GetMaxNumParticles with garbage emitter count), 0x219840 (mock GetIssueNum return not sign-extended in 64-bit compare)
+// STATUS: PORTED untested: 0x218ca8(PS2 hangs on random chain) 0x219100(PS2 crashed) 0x219278(PS2 crashed) 0x219528(PS2 hangs on random chain); fails (tester?): 0x218f60 (port crash in real CParticleEffectData::GetMaxNumParticles with garbage emitter count), 0x219840 (mock GetIssueNum return not sign-extended in 64-bit compare) | untested 0x218ca8/0x219100/0x219278/0x219528 asm-reviewed line by line 2026-12-12
 // bucket: vecmath   PS2 file: Projects/Driver4/Sfx/ParticleEffects/ParticleEffectsManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/ParticleEffects/ParticleEffectsManager.cpp
 #include "dpl.h"

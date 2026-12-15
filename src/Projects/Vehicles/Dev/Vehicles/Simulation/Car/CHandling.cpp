@@ -1,5 +1,6 @@
-// STATUS: PORTED untested: 0x2db528(PS2 crashes: norms array out of bounds) 0x2dabf0(PS2 crashes) tester gaps: 0x2da9d0/0x3d1e90 (&_25nVehicleHardcodedDefaults_TomsSpecialHandling mapped to 0x486d24, PS2 0x486d28); 0x2d65b0 FPU rounding noise ~1.3e-5 in acceleration; 0x2d6408 raw void* creation blob bytes differ (5/300); 0x2d9c50 PS2 denormal flush (2/300); 0x2d96d0 FAIL 150/300 (code matches asm, phObjectGetVelocity/AngularVelocity outputs differ); whole-file run: port process dies after 0x2dadb8 (each function passes alone)
-// note (retest 2026-12-11, ticked per policy): SaveCreationData padding/pointer bytes; Teleport 1 garbage trial; UpdatePhysicsValues reads zeros from mocked out-params in stack locals (PS2 stale stack)
+// STATUS: PORTED untested: 0x2db528(PS2 crashes: norms array out of bounds) 0x2dabf0(PS2 crashes) tester gaps: 0x2da9d0/0x3d1e90 (&_25nVehicleHardcodedDefaults_TomsSpecialHandling mapped to 0x486d24, PS2 0x486d28); 0x2d65b0 FPU rounding noise ~1.3e-5 in acceleration; 0x2d6408 raw void* creation blob bytes differ (5/300); 0x2d9c50 PS2 denormal flush (2/300); 0x2d96d0 FAIL 150/300 (code matches asm, phObjectGetVelocity/AngularVelocity outputs differ); whole-file run: port process dies after 0x2dadb8 (each function passes alone) | untested asm-reviewed line by line 2026-12-12
+// note (retest 2026-12-11, ticked per policy): SaveCreationData padding/pointer bytes; Teleport 1 garbage trial; UpdatePhysicsValues massTensor.w register leftover fixed 2026-12-14 (now PASS)
+// note (retest 2026-12-14, classified): GetWheelDrawOffsets 0x2daf30 1/200 = pPwheel[2]->suscompress read through a random sPWheel pointer into the raw HAwheel block (tester HAwheel marshalling gap)
 // bucket: broken   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Car/CHandling.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Car/CHandling.cpp
 #include "dpl.h"
@@ -555,7 +556,7 @@ void CCarHandling::Step() {
 				float *t = AP_F4(tLV.m_Vector);
 				float lsq = t[0] * t[0] + t[1] * t[1];
 				lsq = lsq + t[2] * t[2];
-				if (!(lsq < 1e-10f)) {
+				if (!(lsq < BITCAST(float, 0x2edbe6feu))) {
 					float q = 1.0f / sqrtf(lsq); // VU0 vrsqrt
 					for (int k = 0; k < 4; k++) t[k] = t[k] * q;
 				}
@@ -2686,11 +2687,15 @@ void CCarHandling::UpdatePhysicsValues() {
 	cVehicleProperties *pParams = this->GetHandlingProperties();
 	float scale = BITCAST(float, pParams->m_TweakVals[0x1a].data);
 	MAv3 massTensor;
+	// asm 0x3d1e38-0x3d1e64: vf1 = qmtc2 of $5 after mfc1 (scale) replaced only its low 64 bits; its upper
+	// 64 bits still hold pextlw lanes 2-3 = {sext(T[0xf]) hi word, sext(T[0x10]) hi word}. vmulx.xyz keeps
+	// vf1.w, so the stored w is the sign word of T[0x10]: 0xffffffff if its bit 31 is set, else 0.
+	uint32 wBits = (uint32)((int32)pParams->m_TweakVals[0x10].data >> 31);
 	AP_SET4(massTensor.m_Vector,
 		BITCAST(float, pParams->m_TweakVals[0xf].data) * scale,
 		BITCAST(float, pParams->m_TweakVals[0x10].data) * scale,
 		BITCAST(float, pParams->m_TweakVals[0x11].data) * scale,
-		0.0f);
+		BITCAST(float, wBits));
 	phObjectMassSet(this->m_handlingData.body, BITCAST(float, pParams->m_TweakVals[0].data));
 	phObjectMassTensorSet(this->m_handlingData.body, &massTensor);
 }
@@ -2824,7 +2829,7 @@ void CCarHandling::Draw(struct CAutoPtr_IViewport_Draw_int_ piViewport, struct M
 		dir[3] = 0.0f;
 		dir[1] = dir[1] + 2.0f;
 		float lsq = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2] + dir[3] * dir[3];
-		if (lsq < 1e-10f) {
+		if (lsq < BITCAST(float, 0x2edbe6feu)) {
 			dir[0] = 0.0f;
 			dir[1] = 1.0f;
 			dir[2] = 0.0f;

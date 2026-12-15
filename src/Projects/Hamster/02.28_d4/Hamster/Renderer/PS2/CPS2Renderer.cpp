@@ -18,7 +18,7 @@ CPS2Renderer::CPS2Renderer() {
   this->drawifreadyEnabled_m = true;
   this->rendererMode_m = RM_NUM;
 
-  pPVar1 = (PS2Renderer *)(operator_new(0x270,(char *)"z:/Projects/Hamster/02.28_d4/Hamster/Renderer/PS2/CPS2Renderer.cpp",0x19));
+  pPVar1 = (PS2Renderer *)(operator_new(sizeof(PS2Renderer),(char *)"z:/Projects/Hamster/02.28_d4/Hamster/Renderer/PS2/CPS2Renderer.cpp",0x19));
   pPVar1 = new ((void *)(pPVar1)) PS2Renderer();
   this->actualRenderer_m = pPVar1;
   (this->movieDecoder_m).movieBuffer_m = 0;

@@ -3,6 +3,7 @@
 // bucket: broken   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicleSpecification.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicleSpecification.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -524,7 +525,7 @@ MAreal CVehicleSpecification::GetCameraIgnoreRadius() {
 	// uint128_t t2;
   PHprimitive *primitives2;
 
-  primitives2 = this->m_pCollisionModel->primitives;
+  primitives2 = dpl_ptr32<struct PHprimitive>(this->m_pCollisionModel->primitives);
   const float *box = (primitives2->as).primitivebox.boxSize;
   float x = box[0], y = box[1], z = box[2];
   const float *c0 = AP_F4((primitives2->transform).m_Matrix.col[0]);

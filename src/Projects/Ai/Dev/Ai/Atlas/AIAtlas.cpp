@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x312460(PS2 crashes on null) 0x312488(PS2 crashes on null); 0x3124c0 import FAILs rarely: relocation adds the PS2 base offset to pointers (tester gap); dpl.h type losses worked around with reinterpret_casts (predicate fn ptr bool(*)(), import param types, lane-ptr return types)
+// STATUS: PORTED untested: 0x312460(PS2 crashes on null) 0x312488(PS2 crashes on null); 0x3124c0 import FAILs rarely: relocation adds the PS2 base offset to pointers (tester gap); dpl.h type losses worked around with reinterpret_casts (predicate fn ptr bool(*)(), import param types, lane-ptr return types) | untested asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Ai/Dev/Ai/Atlas/AIAtlas.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Ai/Dev/Ai/Atlas/AIAtlas.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -53,7 +54,7 @@ struct AI__Road__Class *AI__Atlas__Class::closestRoadPtr(struct MAv4 &position, 
 			if (s < minimumSpatialUnitS || t < minimumSpatialUnitT || maximumSpatialUnitS < s || maximumSpatialUnitS < t)
 				continue;
 			struct AI__Atlas__SpatialUnit__Class *spatialUnit =
-				this->m_spatialUnitArray + ((t - minimumSpatialUnitT) * spatialUnitRangeS + (s - minimumSpatialUnitS));
+				dpl_ptr32<struct AI__Atlas__SpatialUnit__Class>(this->m_spatialUnitArray) + ((t - minimumSpatialUnitT) * spatialUnitRangeS + (s - minimumSpatialUnitS));
 			unsigned int roadCount = spatialUnit->m_roadIndexArraySize;
 			for (unsigned int index = 0; index < roadCount; index++) {
 				struct AI__Road__Class *road = _Q32AI5Atlas11SpatialUnit_theRoadArray +
@@ -205,10 +206,10 @@ void AI__Atlas__Class::import(unsigned int base, struct AI__Spline__Class *splin
 	// unsigned int index;
 	// unsigned int spatialUnitIndex;
 	// Hand-written from the asm (0x3124c0). Offsets in the file become pointers: base is added.
-	this->m_roadArray = reinterpret_cast<struct AI__Road__Class *>(reinterpret_cast<char *>(this->m_roadArray) + base);
+	this->m_roadArray = this->m_roadArray + base;   // PS2 in-place 32-bit pointer
 	for (unsigned int index = 0; index < this->m_roadArraySize; index++) {
 		// dpl.h lost these parameter types (same-named "Class" types): the casts restore the original ones.
-		this->m_roadArray[index].import(base, roadArray,
+		dpl_ptr32<struct AI__Road__Class>(this->m_roadArray)[index].import(base, roadArray,
 			reinterpret_cast<struct AI__Spline__Class *>(splineArray), splineLineArray, roadConnectorArray,
 			roadJunctionExitArray, trafficLightArray,
 			reinterpret_cast<struct AI__TrafficLight__Junction__Class *>(trafficLightJunctionArray),
@@ -220,7 +221,7 @@ void AI__Atlas__Class::import(unsigned int base, struct AI__Spline__Class *splin
 			reinterpret_cast<struct AI__Road__PavementLane__Junction__Exit__Class *>(roadPavementLaneJunctionExitArray),
 			reinterpret_cast<struct AI__Road__ParkingLane__Class *>(roadParkingLaneArray));
 	}
-	this->m_spatialUnitArray = reinterpret_cast<struct AI__Atlas__SpatialUnit__Class *>(reinterpret_cast<char *>(this->m_spatialUnitArray) + base);
+	this->m_spatialUnitArray = this->m_spatialUnitArray + base;
 	if (this->m_spatialUnitArraySize != 0) {
 		// the per-spatial-unit loop body is empty in the original (only the statics are set)
 		_Q32AI5Atlas11SpatialUnit_theRoadIndexArray = roadIndexArray;

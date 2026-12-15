@@ -15,7 +15,7 @@ CSfxExhaustSmoke::CSfxExhaustSmoke(struct CAutoPtr_IModelContainer_int_ pModelCo
   float fVar2;
   
   this->m_fAlphaRatio = 60.0f;
-  pSmoke = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxExhaustSmoke.cpp",0x29));
+  pSmoke = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxExhaustSmoke.cpp",0x29));
   pSmoke = new ((void *)(pSmoke)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x1e);
   pSmoke->m_fParticlesStartSpeed = 0.04f;
   pSmoke->m_fParticlesStartSizeVariationY = 0.01f;

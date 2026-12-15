@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x11fee0(PS2 crashes on every random input) 0x11fff8(tester: mock returning non-trivial class by value) 0x120558(every trial hits a PS2 FPU special value)
+// STATUS: PORTED untested: 0x11fee0(PS2 crashes on every random input) 0x11fff8(FAILs only on m_theTargetTrackingMacroPathFinder.m_HamsterRandom.m_state: the real callee 0x126728 seeds from the COP0 Count timer, see AISearchMacroPathFinder.cpp) 0x120558(every trial hits a PS2 FPU special value) | asm-reviewed line by line 2026-12-12: 0x11fee0 0x11fff8 0x120558(vadd -0 fix)
 // bucket: manual   PS2 file: Projects/Driver4/Ai/NewCopCarAI/AICopCarCoordinator/AICopCarCoordinator.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/NewCopCarAI/AICopCarCoordinator/AICopCarCoordinator.cpp
 #include "dpl.h"
@@ -180,7 +180,8 @@ AICopCarCoordinatorClass::AICopCarCoordinatorClass() {
        (fixed_list_node_pointers *)&this->reactionTimeLocomotiveDataPacketList;
   (this->m_ActiveBehaviourCopList).m_allocator.m_next_free =
        (fixed_list_node_pointers *)&this->m_ActiveBehaviourCopList;
-  new ((void *)(&this->m_theTargetTrackingMacroPathFinder)) AISearchMacroPathFinderClass();
+  // PS2: the AISearchMacroPathFinderClass ctor (0x124328) of m_theTargetTrackingMacroPathFinder is called here;
+  // C++ constructs that member before this body, so a placement new here ran it twice (double seed/asInt32).
   ((HamsterRandomClass *)(&this->m_HamsterRandom))->seed(0x1e22b);
 }
 
@@ -791,7 +792,8 @@ void AICopCarCoordinatorClass::Update() {
 			} else {
 				// inlined GetChasePursuerPtr
 				MAv4 pp = AsPursuit(n)->value.m_pPointer->m_piPursuer.m_pPointer->GetPursuerPosition();
-				float cx = Lane(pp, 0), cy = Lane(pp, 1), cz = Lane(pp, 2);
+				// vadd.xyz vf1, vf0, vf2: 0 + p (turns -0.0 into +0.0)
+				float cx = vu0_add(0.0f, Lane(pp, 0)), cy = vu0_add(0.0f, Lane(pp, 1)), cz = vu0_add(0.0f, Lane(pp, 2));
 				MAreal pspeed = AsPursuit(n)->value.m_pPointer->m_piPursuer.m_pPointer->GetPursuerSpeed();
 				float a = __builtin_fabsf(pspeed);
 				float dx = currentTargetPosition.m_x - cx;
@@ -830,7 +832,8 @@ void AICopCarCoordinatorClass::Update() {
 		}
 
 		MAv4 pp = AsPursuit(n)->value.m_pPointer->m_piPursuer.m_pPointer->GetPursuerPosition();
-		float chase[4] = {Lane(pp, 0), Lane(pp, 1), Lane(pp, 2), 0.0f};
+		// vadd.xyz vf1, vf0, vf2: 0 + p (turns -0.0 into +0.0)
+		float chase[4] = {vu0_add(0.0f, Lane(pp, 0)), vu0_add(0.0f, Lane(pp, 1)), vu0_add(0.0f, Lane(pp, 2)), 0.0f};
 		MAreal pursuerHeading = AsPursuit(n)->value.m_pPointer->m_piPursuer.m_pPointer->GetPursuerHeading();
 		float diffHeading = rTargetHeading - pursuerHeading;
 		float v[4];
@@ -878,9 +881,9 @@ void AICopCarCoordinatorClass::Update() {
 		}
 		if (convoyIntact) {
 			MAv4 p2 = AsPursuit(n)->value.m_pPointer->m_piPursuer.m_pPointer->GetPursuerPosition();
-			currentTargetPosition.m_x = Lane(p2, 0);
-			currentTargetPosition.m_y = Lane(p2, 1);
-			currentTargetPosition.m_z = Lane(p2, 2);
+			currentTargetPosition.m_x = vu0_add(0.0f, Lane(p2, 0));   // vadd vf0 + p
+			currentTargetPosition.m_y = vu0_add(0.0f, Lane(p2, 1));
+			currentTargetPosition.m_z = vu0_add(0.0f, Lane(p2, 2));
 			n = n->next;
 		} else if (AsPursuit(n)->value.m_pPointer->GetStatus() != COP_STATUS_AT_TARGET) {
 			n = n->next;

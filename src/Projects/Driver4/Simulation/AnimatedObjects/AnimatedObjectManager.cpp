@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x282bf8(PS2 crashed) 0x282d20(PS2 crashed) 0x282fc8(PS2 crashed) 0x283220(PS2 crashed) 0x2832d8(PS2 crashed) 0x283460(PS2 crashed) 0x2834a0(PS2 crashed)
+// STATUS: PORTED untested: 0x282bf8(PS2 crashed) 0x282d20(PS2 crashed) 0x282fc8(PS2 crashed) 0x283220(PS2 crashed) 0x2832d8(PS2 crashed) 0x283460(PS2 crashed) 0x2834a0(PS2 crashed) | all untested asm-reviewed line by line 2026-12-12
 // bucket: vecmath   PS2 file: Projects/Driver4/Simulation/AnimatedObjects/AnimatedObjectManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/AnimatedObjects/AnimatedObjectManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -47,7 +48,7 @@ bool AnimatedObjectManager::FindAnimatedObjectData(PI_MODEL_HANDLE model_handle,
 // 0x282d20 AnimatedObjectManager::CreateAnimatedProp
 struct Handle__183_10039 AnimatedObjectManager::CreateAnimatedProp(struct RuntimeInstRef instance_ref, uint32_t creation_flags) {
 	// instance (inlined static_inst::RuntimeInstRef accessors)
-	struct static_inst__Instance *inst = &instance_ref.m_region->m_config.m_instance_data->m_instances[instance_ref.m_index];
+	struct static_inst__Instance *inst = &dpl_ptr32<static_inst__Instance>(instance_ref.m_region->m_config.m_instance_data->m_instances)[instance_ref.m_index];
 	link_anim_obj__AnimProp_ri__chain__impl__DefaultGroupId_ *freeHead = &this->m_free_anim_objects;
 	if (freeHead->m_next == freeHead && freeHead->m_prev == freeHead) {
 		anim_obj__AnimProp *recycled = static_cast<anim_obj__AnimProp *>(this->m_used_anim_objects.m_prev);

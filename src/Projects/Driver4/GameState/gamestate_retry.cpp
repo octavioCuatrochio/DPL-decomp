@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x170428(PS2 crashes on every random input; reviewed twice against the asm)
+// STATUS: PORTED untested: 0x170428(PS2 crashes on every random input; compared line by line with the asm 2026-12-12)
 // bucket: vecmath   PS2 file: Projects/Driver4/GameState/gamestate_retry.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/GameState/gamestate_retry.cpp
 #include "dpl.h"

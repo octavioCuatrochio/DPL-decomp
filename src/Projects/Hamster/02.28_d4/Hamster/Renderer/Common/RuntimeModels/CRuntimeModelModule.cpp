@@ -14,7 +14,7 @@ CRuntimeModelModule::~CRuntimeModelModule() {
 	noDraw.m_pPointer = nullptr;
 	m_modelContainer.m_pPointer->SetDrawInterface(noDraw);
 	IModelContainer *container = m_modelContainer.m_pPointer;
-	CDeleteRuntimeModelContainer *task = (CDeleteRuntimeModelContainer *)operator_new(8, const_cast<char *>("z:/Projects/Hamster/02.28_d4/Hamster/Renderer/Common/RuntimeModels/DeleteRuntimeModelContainer.h"), 0x25);
+	CDeleteRuntimeModelContainer *task = (CDeleteRuntimeModelContainer *)operator_new(sizeof(CDeleteRuntimeModelContainer), const_cast<char *>("z:/Projects/Hamster/02.28_d4/Hamster/Renderer/Common/RuntimeModels/DeleteRuntimeModelContainer.h"), 0x25);
 	new (task) CDeleteRuntimeModelContainer();   // PS2: vtable store only
 	task->m_piContainer.m_pPointer = container;
 	container->UnRegisterData();
@@ -149,7 +149,7 @@ void CRuntimeModelModule::SetDrawInterface(struct CAutoPtr_IDrawToRuntimeModelMo
 // 0x2c5c60 CRuntimeModelModule::Draw
 void CRuntimeModelModule::Draw(struct CAutoPtr_IModelContainer_int_ piModelContainer) {
 	// the PS2 ignores the argument and passes the module itself
-	CAutoPtr_IRuntimeModelModule_int_ self;
+	CAutoPtr_const_IRuntimeModelModule_int_ self;
 	self.m_pPointer = static_cast<IRuntimeModelModule *>(this);
 	m_piDrawToModule.m_pPointer->Draw(self);
 }

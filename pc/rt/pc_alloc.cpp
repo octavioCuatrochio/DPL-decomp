@@ -14,10 +14,13 @@
 #include <cstddef>
 #include <dlfcn.h>
 #include <new>
+#include <unistd.h>
 
 extern "C" void *__real_malloc(size_t);
 extern "C" void __real_free(void *);
 extern "C" void *__real_memalign(size_t, size_t);
+
+namespace pcrt { int g_sysHeapDepth = 0; }
 
 // Game memory comes from the fixed low arena (pc_arena.cpp: below 256 MB, see there for why).
 // Each block: the payload, then a canary (at least 16 bytes of 0xcd), then the requested size and the allocation
@@ -33,6 +36,11 @@ constexpr uint8_t kCanary = 0xcd;
 inline size_t with_slack(size_t n) { return n < 0x10000 ? n * 2 + 64 : n; }
 
 void *game_alloc(size_t n, size_t align, void *site) {
+	if (pcrt::g_sysHeapDepth) {   // pcrt::SysHeapScope (snapshot save / load): PC work that must leave the arena as it is
+		void *p = align > 16 ? __real_memalign(align, n ? n : 1) : __real_malloc(n ? n : 1);
+		if (!p) throw std::bad_alloc();
+		return p;
+	}
 	n = with_slack(n);
 	void *p = pcarena::alloc(n + kTail, align);
 	if (!p) {
@@ -87,6 +95,27 @@ void *game_realloc(void *p, size_t n, void *site) {
 	game_free(p);
 	return q;
 }
+// The game runs on the main thread only (pc/platform creates no threads). Other threads are the GL driver's and
+// SDL's: with -rdynamic, libstdc++ and the driver bind operator new to the definitions below, so their allocations
+// come here too and must stay on the system heap (the arena is neither thread-safe nor meant for them). Frees route
+// by address (game_free), so blocks can cross threads and libstdc++'s out-of-line string code mixes safely.
+bool game_thread() {
+	static thread_local int t = 0;
+	if (!t) t = gettid() == getpid() ? 1 : 2;
+	return t == 1;
+}
+// Only code linked into dpl_pc (the game, its STL instances, the PC glue) allocates from the arena. The GL driver
+// also runs C++ on the main thread (radeonsi's ACO compiles a shader there on a shader-cache miss), and whether it
+// does depends on the host: its blocks would shift every later game address, and the game hashes / orders by
+// address (BPCache % 97), so runs stopped replaying. Callers outside the executable keep the system heap.
+extern "C" char __executable_start[], etext[];
+bool game_caller(const void *site) { return site >= (const void *)__executable_start && site < (const void *)etext; }
+void *any_alloc(size_t n, size_t align, void *site) {
+	if (game_thread() && game_caller(site) && !pcrt::g_sysHeapDepth) return game_alloc(n, align, site);
+	void *p = align > 16 ? __real_memalign(align, n ? n : 1) : __real_malloc(n ? n : 1);
+	if (!p) throw std::bad_alloc();
+	return p;
+}
 }  // namespace
 #define SITE __builtin_return_address(0)
 
@@ -123,10 +152,10 @@ extern "C" void *__wrap_calloc(size_t c, size_t n) {
 	return p;
 }
 
-void *operator new(size_t n) { return game_alloc(n, 16, SITE); }
-void *operator new[](size_t n) { return game_alloc(n, 16, SITE); }
-void *operator new(size_t n, const std::nothrow_t &) noexcept { return game_alloc(n, 16, SITE); }
-void *operator new[](size_t n, const std::nothrow_t &) noexcept { return game_alloc(n, 16, SITE); }
+void *operator new(size_t n) { return any_alloc(n, 16, SITE); }
+void *operator new[](size_t n) { return any_alloc(n, 16, SITE); }
+void *operator new(size_t n, const std::nothrow_t &) noexcept { return game_thread() && game_caller(SITE) ? game_alloc(n, 16, SITE) : __real_malloc(n ? n : 1); }
+void *operator new[](size_t n, const std::nothrow_t &) noexcept { return game_thread() && game_caller(SITE) ? game_alloc(n, 16, SITE) : __real_malloc(n ? n : 1); }
 void operator delete(void *p) noexcept { game_free(p); }
 void operator delete[](void *p) noexcept { game_free(p); }
 void operator delete(void *p, size_t) noexcept { game_free(p); }

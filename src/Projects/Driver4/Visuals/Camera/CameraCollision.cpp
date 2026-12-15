@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Visuals/Camera/CameraCollision.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/CameraCollision.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -208,7 +209,7 @@ bool CCameraCollision::Step(struct MAm4 &rmatCamera, float fInterestDistance, PH
 		if (bHit) {
 			if (p_result != nullptr) {
 				if (p_result->model != nullptr) {
-					PHprimitive *prim = p_result->model->primitives + p_result->imodelPrimitive;
+					PHprimitive *prim = dpl_ptr32<struct PHprimitive>(p_result->model->primitives) + p_result->imodelPrimitive;
 					unsigned char flag = (unsigned char)prim->flag;
 					if (flag == 1) {
 						if (prim->as.primitivebox.boxSize[0] < 0.0f) {

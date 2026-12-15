@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2ba7b0 0x2ba870 (PS2 crashes on random input); ~CTextManager fixed (array loop)
+// STATUS: PORTED untested: 0x2ba7b0 0x2ba870 (PS2 crashes on random input); ~CTextManager fixed (array loop) | untested asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Hamster/02.28_d4/Hamster/Font/CTextManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Font/CTextManager.cpp
 #include "dpl.h"
@@ -8,75 +8,46 @@
 
 // 0x2ba7b0 CTextManager::LoadText
 RI_HTEXT CTextManager::LoadText(char *szFilename) {
-	// locals in the PS2 build (incl. inlined callees):
-	// uint32 i;
-	// creator_function_return_type p;
-	// struct void_hamster__SHamsterDelete d;
-  CTextManager *this_l = this;
-  bool bVar1;
-  ITextStrings *pIVar2;
-  CTextManager *pCVar3;
-  uint i;
-  void_hamster__SHamsterDelete d;
-  
-  i = 0;
-  pCVar3 = this_l;
-                    /* end of inlined section */
-  do {
-    pCVar3 = (CTextManager *)pCVar3->m_piTextArray;
-    if (((CAutoPtr_ITextStrings_int_ *)pCVar3)->m_pPointer == (ITextStrings *)0x0) {
-      pIVar2 = (ITextStrings *)(hamster__CreateObject(EFactoryType_TextStrings));
-      hamster__GetFactoryName(EFactoryType_TextStrings);
-      ((CAutoPtr_ITextStrings_int_ *)pCVar3)->m_pPointer = pIVar2;
-      bVar1 = (pIVar2)->LoadTextFile(szFilename);
-      if (bVar1) {
-        return i;
-      }
-      d = void_hamster__SHamsterDelete();
-      (&d)->operator()(this_l->m_piTextArray[0].m_pPointer);
-      ((CAutoPtr_ITextStrings_int_ *)pCVar3)->m_pPointer = (ITextStrings *)0x0;
-      return -1;
-    }
-    i = i + 1;
-    this_l = (CTextManager *)this_l->m_piTextArray;
-  } while (i < 10);
-  return -1;
+	// asm: one pointer walks &m_piTextArray[i] (4 bytes a slot on the PS2); the failure path deletes that slot
+	for (uint i = 0; i < 10; i++) {
+		CAutoPtr_ITextStrings_int_ &slot = this->m_piTextArray[i];
+		if (slot.m_pPointer != nullptr) {
+			continue;
+		}
+		ITextStrings *strings = (ITextStrings *)(hamster__CreateObject(EFactoryType_TextStrings));
+		hamster__GetFactoryName(EFactoryType_TextStrings);
+		slot.m_pPointer = strings;
+		if (strings->LoadTextFile(szFilename)) {
+			return i;
+		}
+		void_hamster__SHamsterDelete d = void_hamster__SHamsterDelete();
+		d(slot.m_pPointer);
+		slot.m_pPointer = nullptr;
+		return -1;
+	}
+	return -1;
 }
 
 // 0x2ba870 CTextManager::LoadTextFromMemory
 RI_HTEXT CTextManager::LoadTextFromMemory(UTF16 *pData) {
-	// locals in the PS2 build (incl. inlined callees):
-	// uint32 i;
-	// creator_function_return_type p;
-	// struct void_hamster__SHamsterDelete d;
-  CTextManager *this_l = this;
-  bool bVar1;
-  ITextStrings *pIVar2;
-  CTextManager *pCVar3;
-  uint i;
-  void_hamster__SHamsterDelete d;
-  
-  i = 0;
-  pCVar3 = this_l;
-  do {
-    pCVar3 = (CTextManager *)pCVar3->m_piTextArray;
-    if (((CAutoPtr_ITextStrings_int_ *)pCVar3)->m_pPointer == (ITextStrings *)0x0) {
-      pIVar2 = (ITextStrings *)(hamster__CreateObject(EFactoryType_TextStrings));
-      hamster__GetFactoryName(EFactoryType_TextStrings);
-      ((CAutoPtr_ITextStrings_int_ *)pCVar3)->m_pPointer = pIVar2;
-      bVar1 = (pIVar2)->LoadTextFromMemory(pData);
-      if (bVar1) {
-        return i;
-      }
-      d = void_hamster__SHamsterDelete();
-      (&d)->operator()(this_l->m_piTextArray[0].m_pPointer);
-      ((CAutoPtr_ITextStrings_int_ *)pCVar3)->m_pPointer = (ITextStrings *)0x0;
-      return -1;
-    }
-    i = i + 1;
-    this_l = (CTextManager *)this_l->m_piTextArray;
-  } while (i < 10);
-  return -1;
+	// asm: one pointer walks &m_piTextArray[i] (4 bytes a slot on the PS2); the failure path deletes that slot
+	for (uint i = 0; i < 10; i++) {
+		CAutoPtr_ITextStrings_int_ &slot = this->m_piTextArray[i];
+		if (slot.m_pPointer != nullptr) {
+			continue;
+		}
+		ITextStrings *strings = (ITextStrings *)(hamster__CreateObject(EFactoryType_TextStrings));
+		hamster__GetFactoryName(EFactoryType_TextStrings);
+		slot.m_pPointer = strings;
+		if (strings->LoadTextFromMemory(pData)) {
+			return i;
+		}
+		void_hamster__SHamsterDelete d = void_hamster__SHamsterDelete();
+		d(slot.m_pPointer);
+		slot.m_pPointer = nullptr;
+		return -1;
+	}
+	return -1;
 }
 
 // 0x2bb9f0 CTextManager::~CTextManager

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x393a68(PS2 crashed) 0x393f08(PS2 crashed) 0x394250 0x3944c8 0x394528 0x394620 0x3946d0 0x3947d0(PS2 crashed on random inputs)
+// STATUS: PORTED untested: 0x393a68(PS2 crashed) 0x393f08(PS2 crashed) 0x394250 0x3944c8 0x394528 0x394620 0x3946d0 0x3947d0(PS2 crashed on random inputs) | all untested asm-reviewed line by line 2026-12-12 (offsets verified)
 // bucket: auto   PS2 file: Projects/Driver4/Ai/FelonySystem/AIFelonySystemFelonyManager/AIFelonySystemFelonyManager.h
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/FelonySystem/AIFelonySystemFelonyManager/AIFelonySystemFelonyManager.h
 #include "dpl.h"

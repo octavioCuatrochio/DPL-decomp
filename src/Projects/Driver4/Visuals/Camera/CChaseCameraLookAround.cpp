@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x29a3a8 0x29a428 0x29a5f0(PS2 crashed on every input; hand-reviewed twice against asm) 0x29b290(PS2 FPU specials)
+// STATUS: PORTED untested: 0x29a3a8 0x29a428 0x29a5f0(PS2 crashed on every input; compared line by line with the asm 2026-12-12) 0x29b290(PS2 FPU specials)
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/CChaseCameraLookAround.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/CChaseCameraLookAround.cpp
 #include "dpl.h"

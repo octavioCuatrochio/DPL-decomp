@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Life/TextFileParser.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/TextFileParser.cpp
 #include "dpl.h"
+#include "ps2_softfp.h"   // atof / sscanf %f: the PS2 rounds them to nearest
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -214,8 +215,11 @@ LAB_00190438:
       count = count + -1;
     }
     text[count] = '\0';
-    dVar3 = BITCAST(double,atof(text));
-    *pTarget = (float)dVar3;
+    {
+      ps2_round_nearest rn;   // PS2 newlib atof + __truncdfsf2 (soft-fp): round to nearest
+      dVar3 = atof(text);
+      *pTarget = ps2_double_to_float(dVar3);
+    }
     this->SkipWhiteSpace(*(file__p));
   }
   return 0 < count;
@@ -261,8 +265,11 @@ bool CTextFileParser::ScanMAv4(struct MAv4 *pTarget, char *&file) {
         iVar5 = iVar5 + -1;
       }
       text[iVar5] = '\0';
-      dVar3 = BITCAST(double,atof(text));
-      value = (float)dVar3;
+      {
+        ps2_round_nearest rn;   // PS2 newlib atof + __truncdfsf2 (soft-fp): round to nearest
+        dVar3 = atof(text);
+        value = ps2_double_to_float(dVar3);
+      }
       this->SkipWhiteSpace(*(file__p));
     }
     if (0 < iVar5) {

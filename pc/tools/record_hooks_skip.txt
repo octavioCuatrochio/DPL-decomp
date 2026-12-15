@@ -1,0 +1,2 @@
+# PS2 functions whose layout signature does not compile against dpl.h (gen_record_hooks.py leaves them out)
+30f6c0  # AI::Road::ConnectorClass::ptr__c: dpl.h returns NormalLane*, layout PavementLane*

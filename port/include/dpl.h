@@ -6109,12 +6109,12 @@ struct BPRegion { // BPRegion (layout from the code: forward-declared only in ST
 	/* 0x8 */ struct InstanceState *m_instanceState;
 	/* 0xc */ int m_quadOrder[4];
 	/* 0x1c */ int field_0x1c;
-	/* 0x20 */ float m_lineMin[12][4];
-	/* 0xe0 */ float m_lineMax[12][4];
+	/* 0x20 */ alignas(16) float m_lineMin[12][4];
+	/* 0xe0 */ alignas(16) float m_lineMax[12][4];
 	/* 0x1a0 */ struct PHbaseObj *m_object;
 	/* 0x1a4 */ int field_0x1a4[3];
-	/* 0x1b0 */ float m_objMin[4];
-	/* 0x1c0 */ float m_objMax[4];
+	/* 0x1b0 */ alignas(16) float m_objMin[4];
+	/* 0x1c0 */ alignas(16) float m_objMax[4];
 	/* 0x1d0 */ unsigned int m_typeMask;
 	/* 0x1d4 */ struct PHLineCollisionParameters *m_lineParams;
 	/* 0x1d8 */ struct PHLineCollisionResult *m_lineResult;
@@ -6128,10 +6128,10 @@ struct BPRegion { // BPRegion (layout from the code: forward-declared only in ST
 	void InitialiseAs(struct BPstatics *p1, struct InstanceState *p2, BPBroadphase *p3);
 };
 struct BoxInfo { // BoxInfo (layout from the code: forward-declared only in STABS), 0x80
-	/* 0x0 */ float m_axis[3][4];
-	/* 0x30 */ float m_centre[4];
-	/* 0x40 */ float m_halfAxis[3][4];
-	/* 0x70 */ float m_extent[4];
+	/* 0x0 */ alignas(16) float m_axis[3][4];
+	/* 0x30 */ alignas(16) float m_centre[4];
+	/* 0x40 */ alignas(16) float m_halfAxis[3][4];
+	/* 0x70 */ alignas(16) float m_extent[4];
 };
 struct BoxPenetration { // BoxPenetration (layout from the code: forward-declared only in STABS), 0x80
 	/* 0x0 */ float field_0x0;
@@ -6271,7 +6271,7 @@ struct PHbaseObj { // PHbaseObj (layout from the code: forward-declared only in 
 	/* 0x4 */ unsigned int field_0x4;
 	/* 0x8 */ struct BPDynamicObject *field_0x8;
 	/* 0xc */ struct PHcollisionModel *field_0xc;
-	/* 0x10 */ float field_0x10;
+	/* 0x10 */ alignas(16) float field_0x10;
 	/* 0x14 */ float field_0x14;
 	/* 0x18 */ float field_0x18;
 	/* 0x1c */ uint32_t field_0x1c;
@@ -6287,8 +6287,8 @@ struct PHbaseObj { // PHbaseObj (layout from the code: forward-declared only in 
 	/* 0x44 */ uint32_t field_0x44;
 	/* 0x48 */ uint32_t field_0x48;
 	/* 0x4c */ float field_0x4c;
-	/* 0x50 */ float m_boundsMin[4];
-	/* 0x60 */ float m_boundsMax[4];
+	/* 0x50 */ alignas(16) float m_boundsMin[4];
+	/* 0x60 */ alignas(16) float m_boundsMax[4];
 	/* 0x70 */ unsigned int field_0x70;
 	/* 0x74 */ void *field_0x74;
 	/* 0x78 */ void *field_0x78;
@@ -6306,10 +6306,7 @@ struct PHbaseObj { // PHbaseObj (layout from the code: forward-declared only in 
 	/* 0x1d1 */ uint8_t field288_0x1d1;
 	/* 0x1d2 */ uint8_t field289_0x1d2;
 	/* 0x1d3 */ uint8_t field290_0x1d3;
-	/* 0x1d4 */ uint8_t field291_0x1d4;
-	/* 0x1d5 */ uint8_t field292_0x1d5;
-	/* 0x1d6 */ uint8_t field293_0x1d6;
-	/* 0x1d7 */ uint8_t field294_0x1d7;
+	/* 0x1d4 */ struct OBlist *field_0x1d4;
 	/* 0x1d8 */ struct OBlink *field_0x1d8;
 };
 struct flags { // flags (layout from the code: forward-declared only in STABS), 0x8
@@ -6332,9 +6329,9 @@ struct CObjectCache { // CObjectCache (layout from the code: forward-declared on
 	PHbaseObj *GetObject(struct PHstaticObject *p1, BPRegion *p2, BPBroadphase *p3, unsigned int p4);
 };
 struct CylinderInfo { // CylinderInfo (layout from the code: forward-declared only in STABS), 0x40
-	/* 0x0 */ float m_axis[4];
-	/* 0x10 */ float m_centre[4];
-	/* 0x20 */ float m_halfAxis[4];
+	/* 0x0 */ alignas(16) float m_axis[4];
+	/* 0x10 */ alignas(16) float m_centre[4];
+	/* 0x20 */ alignas(16) float m_halfAxis[4];
 	/* 0x30 */ float m_radius;
 	/* 0x34 */ float m_height;
 	/* 0x38 */ float m_pad[2];
@@ -6350,8 +6347,8 @@ struct DYcollisionInput { // DYcollisionInput (layout from the code: forward-dec
 	/* 0x1c */ int field_0x1c;
 };
 struct MAvs { // MAvs (layout from the code: forward-declared only in STABS), 0x20
-	/* 0x0 */ float field_0x0[4];
-	/* 0x10 */ float field_0x10[4];
+	/* 0x0 */ alignas(16) float field_0x0[4];
+	/* 0x10 */ alignas(16) float field_0x10[4];
 };
 struct MAms { // MAms (layout from the code: forward-declared only in STABS), 0xc0
 	/* 0x0 */ struct MAvs field_0x0[6];
@@ -6365,56 +6362,56 @@ struct MMmodelList { // MMmodelList (layout from the code: forward-declared only
 	/* 0x8 */ int field_0x8;
 };
 struct OBlink { // OBlink (layout from the code: forward-declared only in STABS), 0x3b0
-	/* 0x0 */ float field_0x0[4];
-	/* 0x10 */ float field_0x10[4];
-	/* 0x20 */ float field_0x20[4];
-	/* 0x30 */ float field_0x30[4];
-	/* 0x40 */ float field_0x40[4];
-	/* 0x50 */ float field_0x50[4];
-	/* 0x60 */ float field_0x60[4];
-	/* 0x70 */ float field_0x70[4];
-	/* 0x80 */ float field_0x80[4];
-	/* 0x90 */ float field_0x90[4];
-	/* 0xa0 */ float field_0xa0[4];
-	/* 0xb0 */ float field_0xb0[4];
-	/* 0xc0 */ float field_0xc0[4];
-	/* 0xd0 */ float field_0xd0[4];
-	/* 0xe0 */ float field_0xe0[4];
-	/* 0xf0 */ float field_0xf0[4];
-	/* 0x100 */ float field_0x100[4];
-	/* 0x110 */ float field_0x110[4];
-	/* 0x120 */ float field_0x120[4];
-	/* 0x130 */ float field_0x130[4];
-	/* 0x140 */ float field_0x140[4];
-	/* 0x150 */ float field_0x150[4];
-	/* 0x160 */ float field_0x160[4];
-	/* 0x170 */ float field_0x170[4];
-	/* 0x180 */ float field_0x180[4];
-	/* 0x190 */ float field_0x190[4];
-	/* 0x1a0 */ float field_0x1a0[4];
-	/* 0x1b0 */ float field_0x1b0[4];
-	/* 0x1c0 */ float field_0x1c0[4];
-	/* 0x1d0 */ float field_0x1d0[4];
-	/* 0x1e0 */ float field_0x1e0[4];
-	/* 0x1f0 */ float field_0x1f0[4];
-	/* 0x200 */ float field_0x200[4];
-	/* 0x210 */ float field_0x210[4];
-	/* 0x220 */ float field_0x220[4];
-	/* 0x230 */ float field_0x230[4];
-	/* 0x240 */ float field_0x240[4];
-	/* 0x250 */ float field_0x250[4];
-	/* 0x260 */ float field_0x260[4];
-	/* 0x270 */ float field_0x270[4];
-	/* 0x280 */ float field_0x280[4];
-	/* 0x290 */ float field_0x290[4];
-	/* 0x2a0 */ float field_0x2a0[4];
-	/* 0x2b0 */ float field_0x2b0[4];
-	/* 0x2c0 */ float field_0x2c0[4];
-	/* 0x2d0 */ float field_0x2d0[4];
-	/* 0x2e0 */ float field_0x2e0[4];
-	/* 0x2f0 */ float field_0x2f0[4];
-	/* 0x300 */ float field_0x300[4];
-	/* 0x310 */ float field_0x310[4];
+	/* 0x0 */ alignas(16) float field_0x0[4];
+	/* 0x10 */ alignas(16) float field_0x10[4];
+	/* 0x20 */ alignas(16) float field_0x20[4];
+	/* 0x30 */ alignas(16) float field_0x30[4];
+	/* 0x40 */ alignas(16) float field_0x40[4];
+	/* 0x50 */ alignas(16) float field_0x50[4];
+	/* 0x60 */ alignas(16) float field_0x60[4];
+	/* 0x70 */ alignas(16) float field_0x70[4];
+	/* 0x80 */ alignas(16) float field_0x80[4];
+	/* 0x90 */ alignas(16) float field_0x90[4];
+	/* 0xa0 */ alignas(16) float field_0xa0[4];
+	/* 0xb0 */ alignas(16) float field_0xb0[4];
+	/* 0xc0 */ alignas(16) float field_0xc0[4];
+	/* 0xd0 */ alignas(16) float field_0xd0[4];
+	/* 0xe0 */ alignas(16) float field_0xe0[4];
+	/* 0xf0 */ alignas(16) float field_0xf0[4];
+	/* 0x100 */ alignas(16) float field_0x100[4];
+	/* 0x110 */ alignas(16) float field_0x110[4];
+	/* 0x120 */ alignas(16) float field_0x120[4];
+	/* 0x130 */ alignas(16) float field_0x130[4];
+	/* 0x140 */ alignas(16) float field_0x140[4];
+	/* 0x150 */ alignas(16) float field_0x150[4];
+	/* 0x160 */ alignas(16) float field_0x160[4];
+	/* 0x170 */ alignas(16) float field_0x170[4];
+	/* 0x180 */ alignas(16) float field_0x180[4];
+	/* 0x190 */ alignas(16) float field_0x190[4];
+	/* 0x1a0 */ alignas(16) float field_0x1a0[4];
+	/* 0x1b0 */ alignas(16) float field_0x1b0[4];
+	/* 0x1c0 */ alignas(16) float field_0x1c0[4];
+	/* 0x1d0 */ alignas(16) float field_0x1d0[4];
+	/* 0x1e0 */ alignas(16) float field_0x1e0[4];
+	/* 0x1f0 */ alignas(16) float field_0x1f0[4];
+	/* 0x200 */ alignas(16) float field_0x200[4];
+	/* 0x210 */ alignas(16) float field_0x210[4];
+	/* 0x220 */ alignas(16) float field_0x220[4];
+	/* 0x230 */ alignas(16) float field_0x230[4];
+	/* 0x240 */ alignas(16) float field_0x240[4];
+	/* 0x250 */ alignas(16) float field_0x250[4];
+	/* 0x260 */ alignas(16) float field_0x260[4];
+	/* 0x270 */ alignas(16) float field_0x270[4];
+	/* 0x280 */ alignas(16) float field_0x280[4];
+	/* 0x290 */ alignas(16) float field_0x290[4];
+	/* 0x2a0 */ alignas(16) float field_0x2a0[4];
+	/* 0x2b0 */ alignas(16) float field_0x2b0[4];
+	/* 0x2c0 */ alignas(16) float field_0x2c0[4];
+	/* 0x2d0 */ alignas(16) float field_0x2d0[4];
+	/* 0x2e0 */ alignas(16) float field_0x2e0[4];
+	/* 0x2f0 */ alignas(16) float field_0x2f0[4];
+	/* 0x300 */ alignas(16) float field_0x300[4];
+	/* 0x310 */ alignas(16) float field_0x310[4];
 	/* 0x320 */ struct OBmultilist *field_0x320;
 	/* 0x324 */ struct OBmulti *field_0x324;
 	/* 0x328 */ int field_0x328;
@@ -6469,7 +6466,7 @@ struct OBmulti { // OBmulti (layout from the code: forward-declared only in STAB
 	/* 0x4 */ struct OBmultilist *field_0x4;
 	/* 0x8 */ int field_0x8;
 	/* 0xc */ int field_0xc;
-	/* 0x10 */ float field_0x10[4];
+	/* 0x10 */ alignas(16) float field_0x10[4];
 	/* 0x20 */ float *field_0x20;
 	/* 0x24 */ float *field_0x24;
 	/* 0x28 */ struct OBobject **field_0x28;
@@ -6490,7 +6487,7 @@ struct OBobject { // OBobject (layout from the code: forward-declared only in ST
 	/* 0x4 */ unsigned int field_0x4;
 	/* 0x8 */ struct BPDynamicObject *field_0x8;
 	/* 0xc */ struct PHcollisionModel *field_0xc;
-	/* 0x10 */ float field_0x10;
+	/* 0x10 */ alignas(16) float field_0x10;
 	/* 0x14 */ float field_0x14;
 	/* 0x18 */ float field_0x18;
 	/* 0x1c */ float field_0x1c;
@@ -6506,8 +6503,8 @@ struct OBobject { // OBobject (layout from the code: forward-declared only in ST
 	/* 0x44 */ float field_0x44;
 	/* 0x48 */ float field_0x48;
 	/* 0x4c */ float field_0x4c;
-	/* 0x50 */ float m_boundsMin[4];
-	/* 0x60 */ float m_boundsMax[4];
+	/* 0x50 */ alignas(16) float m_boundsMin[4];
+	/* 0x60 */ alignas(16) float m_boundsMax[4];
 	/* 0x70 */ int field_0x70;
 	/* 0x74 */ void *field_0x74;
 	/* 0x78 */ void *field_0x78;
@@ -6559,64 +6556,13 @@ struct PHclosestPoints { // PHclosestPoints (layout from the code: forward-decla
 	/* 0x58 */ int field_0x58;
 	/* 0x5c */ uint32_t field_0x5c;
 };
-struct PHengine { // PHengine (layout from the code: forward-declared only in STABS), 0x710
-	/* 0x0 */ float field_0x0[4];
-	/* 0x10 */ struct OBobject field_0x10;
-	/* 0x1ec */ uint8_t field492_0x1ec;
-	/* 0x1ed */ uint8_t field493_0x1ed;
-	/* 0x1ee */ uint8_t field494_0x1ee;
-	/* 0x1ef */ uint8_t field495_0x1ef;
-	/* 0x1f0 */ float field_0x1f0;
-	/* 0x1f4 */ float field_0x1f4;
-	/* 0x1f8 */ struct UTmemoryBlock *field_0x1f8;
-	/* 0x1fc */ struct OBlist *field_0x1fc;
-	/* 0x200 */ struct OBmultilist *field_0x200;
-	/* 0x204 */ struct _func_int_PHbaseObj_ptr_PHbaseObj_ptr_sPHcollisionFrameInfo_ptr *field_0x204;
-	/* 0x208 */ struct _func_void_PHbaseObj_ptr_PHbaseObj_ptr_sPHcollisionFrameInfo_ptr_MAv3_ptr *field_0x208;
-	/* 0x20c */ struct BPBroadphase *field_0x20c;
-	/* 0x210 */ struct _func_void_MAv3_ptr_PHterrainData_ptr *field_0x210;
-	/* 0x214 */ void *field_0x214;
-	/* 0x218 */ int field_0x218;
-	/* 0x21c */ unsigned int field_0x21c[256];
-	/* 0x61c */ struct PHmatrixCache *field_0x61c;
-	/* 0x620 */ int field_0x620;
-	/* 0x624 */ uint8_t field1539_0x624;
-	/* 0x625 */ uint8_t field1540_0x625;
-	/* 0x626 */ uint8_t field1541_0x626;
-	/* 0x627 */ uint8_t field1542_0x627;
-	/* 0x628 */ uint8_t field1543_0x628;
-	/* 0x629 */ uint8_t field1544_0x629;
-	/* 0x62a */ uint8_t field1545_0x62a;
-	/* 0x62b */ uint8_t field1546_0x62b;
-	/* 0x62c */ struct PHcollisionModel *field_0x62c;
-	/* 0x630 */ float field_0x630[16];
-	/* 0x670 */ float field_0x670;
-	/* 0x674 */ float field_0x674;
-	/* 0x678 */ float field_0x678;
-	/* 0x67c */ float field_0x67c;
-	/* 0x680 */ float field_0x680;
-	/* 0x684 */ float field_0x684;
-	/* 0x688 */ float field_0x688;
-	/* 0x68c */ float field_0x68c;
-	/* 0x690 */ int field_0x690;
-	/* 0x6a0 */ float field_0x6a0[4];
-	/* 0x6b0 */ float field_0x6b0[16];
-	/* 0x6f0 */ unsigned int field_0x6f0;
-	/* 0x6f4 */ float field_0x6f4;
-	/* 0x6f8 */ float field_0x6f8;
-	/* 0x6fc */ float field_0x6fc;
-	/* 0x700 */ int field_0x700;
-	/* 0x704 */ struct PHprimitive *field_0x704;
-	/* 0x708 */ float field_0x708;
-	/* 0x70c */ unsigned int field_0x70c;
-};
 struct PHflags { // PHflags (layout from the code: forward-declared only in STABS), 0x8
 	/* 0x0 */ unsigned int *field_0x0;
 	/* 0x4 */ unsigned int field_0x4;
 };
 struct PHmatrixCache { // PHmatrixCache (layout from the code: forward-declared only in STABS), 0x34c4
-	/* 0x0 */ float field_0x0[197][16];
-	/* 0x3140 */ float field_0x3140[16];
+	/* 0x0 */ alignas(16) float field_0x0[197][16];
+	/* 0x3140 */ alignas(16) float field_0x3140[16];
 	/* 0x3180 */ struct static_inst__Instance *field_0x3180[197];
 	/* 0x3494 */ struct PHflags *field_0x3494;
 	/* 0x34a0 */ struct PHflags field_0x34a0;
@@ -7073,13 +7019,13 @@ struct dpl_anon_3;
 // ---- enums, structs (dependency order) ----
 struct AI__Atlas__Class { // AI::Atlas::Class, 0x20
 	/* 0x0 */ unsigned int m_roadArraySize;
-	/* 0x4 */ struct AI__Road__Class *m_roadArray;
+	/* 0x4 */ uint32_t m_roadArray /* PS2 in-place struct AI__Road__Class * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x8 */ int m_minimumSpatialUnitS;
 	/* 0xc */ int m_minimumSpatialUnitT;
 	/* 0x10 */ int m_spatialUnitRangeS;
 	/* 0x14 */ int m_spatialUnitRangeT;
 	/* 0x18 */ unsigned int m_spatialUnitArraySize;
-	/* 0x1c */ struct AI__Atlas__SpatialUnit__Class *m_spatialUnitArray;
+	/* 0x1c */ uint32_t m_spatialUnitArray /* PS2 in-place struct AI__Atlas__SpatialUnit__Class * (32 bits): ps2_data.h dpl_ptr32 */;
 	struct AI__Road__Class *closestRoadPtr(struct MAv4 &position, int testMinimumSpatialUnitS, int testMinimumSpatialUnitT, unsigned int testSpatialUnitRangeS, unsigned int testSpatialUnitRangeT, bool (*predicateFunctionPtr)(struct AI__Road__Class &), float &returnClosestRoadParameter, float &returnClosestRoadDistanceSquared, struct MAv4 &returnClosestRoadPosition);
 	struct AI__Road__Class *closestRoadPtr(struct MAv4 &position, bool (*predicateFunctionPtr)(struct AI__Road__Class &), float &returnClosestRoadParameter, float &returnClosestRoadDistanceSquared, struct MAv4 &returnClosestRoadPosition);
 	void import(unsigned int base, struct AI__Spline__Class *splineArray, struct AI__Spline__LineClass *splineLineArray, struct AI__Road__ConnectorClass *roadConnectorArray, struct AI__Road__Junction__Exit__Class *roadJunctionExitArray, struct Class__8_15720 *trafficLightArray, struct AI__TrafficLight__Junction__Class *trafficLightJunctionArray, struct OffsetClass *roadLaneOffsetArray, struct AI__Road__Class *roadArray, struct AI__Road__NormalLane__Junction__Exit__Class *roadNormalLaneJunctionExitArray, unsigned short *roadNormalLaneJunctionExitIndexArray, struct AI__Road__NormalLane__Class *roadNormalLaneArray, struct AI__Road__ConnectorClass *roadNormalLaneConnectorArray, struct AI__Road__PavementLane__Class *roadPavementLaneArray, struct AI__Road__ConnectorClass *roadPavementLaneConnectorArray, struct AI__Road__PavementLane__Junction__Exit__Class *roadPavementLaneJunctionExitArray, struct AI__Road__ParkingLane__Class *roadParkingLaneArray, unsigned short *roadIndexArray);
@@ -7902,7 +7848,7 @@ struct AI__TrafficLight__AITrafficLightManager { // AI::TrafficLight::AITrafficL
 };
 struct AI__TrafficLight__Junction__Class { // AI::TrafficLight::Junction::Class, 0x10
 	/* 0x0 */ unsigned int m_trafficLightArraySize;
-	/* 0x4 */ struct Class__8_15720 *m_trafficLightArray;
+	/* 0x4 */ uint32_t m_trafficLightArray /* PS2 in-place struct Class__8_15720 * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x8 */ unsigned int m_index;
 	/* 0xc */ unsigned int m_time;
 	void import(unsigned int base);
@@ -11047,7 +10993,7 @@ struct Allocator_32_32_4_ { // Allocator<32,32,4>, 0x400
 	/* 0x0 */ struct MemoryBlocks_32_32_4_ blocks_;
 };
 struct type__129_2382 { // type__129_2382, 0x10
-	/* 0x0 */ alignas(16) char a;
+	/* 0x0 */ alignas(16) char a[17];
 };
 struct buffer_ri_detail__type_traits__type_with_alignment__impl_16___type_256_ { // buffer<ri_detail::type_traits::type_with_alignment::impl<16>::type,256>, 0x100
 	/* 0x0 */ struct type__129_2382 x[16];
@@ -11128,7 +11074,7 @@ struct AnimLib__CAnimClip { // AnimLib::CAnimClip, 0x1c
 };
 struct AnimLib__CAnimClipIndex { // AnimLib::CAnimClipIndex, 0xc
 	/* 0x0 */ struct AnimLib__Id m_clipId;
-	/* 0x4 */ struct AnimLib__CAnimClip *m_p_Clip;
+	/* 0x4 */ uint32_t m_p_Clip /* PS2 in-place struct AnimLib__CAnimClip * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x8 */ uint16 m_sReferenceCount;
 	/* 0xa */ uint16 m_usRootJointOffset;
 	void SetClip(struct AnimLib__CAnimClip *clip);
@@ -11720,12 +11666,12 @@ struct BPSubList__136_19412 { // BPSubList__136_19412, 0x2
 };
 struct BPstatics { // BPstatics, 0x28
 	/* 0x0 */ union {
-	/* 0x0 */ struct BPNode *m_pStaticsQuadTree;
+	/* 0x0 */ uint32_t m_pStaticsQuadTree /* PS2 in-place struct BPNode * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ PHint m_iStaticsQuadTreeOffset;
 } _anon0;
 	/* 0x4 */ PHint m_iNumNodes;
 	/* 0x8 */ union {
-	/* 0x0 */ struct PHstaticObject *m_pStaticInstance;
+	/* 0x0 */ uint32_t m_pStaticInstance /* PS2 in-place struct PHstaticObject * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ PHint m_iStaticInstanceOffset;
 } _anon8;
 	/* 0xc */ PHint m_iNumStatics;
@@ -11738,24 +11684,24 @@ struct BPstatics { // BPstatics, 0x28
 };
 struct BPstaticsHeader { // BPstaticsHeader, 0x10
 	/* 0x0 */ union {
-	/* 0x0 */ struct BPstatics *m_PhysicsBPstatics;
+	/* 0x0 */ uint32_t m_PhysicsBPstatics /* PS2 in-place struct BPstatics * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ PHuint m_PhysicsBPstaticsOffset;
 } _anon0;
 	/* 0x4 */ PHuint m_PhysicsBPstaticsSize;
 	/* 0x8 */ union {
-	/* 0x0 */ struct BPstatics *m_NonPhysicsBPstatics;
+	/* 0x0 */ uint32_t m_NonPhysicsBPstatics /* PS2 in-place struct BPstatics * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ PHuint m_NonPhysicsBPstaticsOffset;
 } _anon8;
 	/* 0xc */ PHuint m_NonPhysicsBPstaticsSize;
 };
 struct BPstatics__136_19396 { // BPstatics__136_19396, 0x28
 	/* 0x0 */ union {
-	/* 0x0 */ struct BPNode *m_pStaticsQuadTree;
+	/* 0x0 */ uint32_t m_pStaticsQuadTree /* PS2 in-place struct BPNode * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ MAint m_iStaticsQuadTreeOffset;
 } _anon0;
 	/* 0x4 */ MAint m_iNumNodes;
 	/* 0x8 */ union {
-	/* 0x0 */ struct PHstaticObject *m_pStaticInstance;
+	/* 0x0 */ uint32_t m_pStaticInstance /* PS2 in-place struct PHstaticObject * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ MAint m_iStaticInstanceOffset;
 } _anon8;
 	/* 0xc */ MAint m_iNumStatics;
@@ -12158,7 +12104,7 @@ struct IVehicle : public ISendVehicleManipulationPacket, public IMovingObject, p
 	IVehicle();
 	virtual struct cNetworkVehicleTransmitterWrapper *GetNetworkWrapper();
 	virtual void SendManipulationPacketInternal(struct SVehicleManipulationPacket &unused0);
-	virtual bool VehicleIsInsideTrailer(struct CAutoPtr_IVehicle_int_ unused0);
+	virtual bool VehicleIsInsideTrailer(struct CAutoPtr_const_IVehicle_int_ unused0);
 	virtual MAreal GetCargoBayDoorsOpenFraction();
 	virtual MAreal GetSlidingDoorsOpenFraction();
 	virtual void GetCargoCrateWorldMatrix(struct MAm4 &unused0);
@@ -12707,7 +12653,7 @@ struct CAmbientCharacterSoundPositionWrapper : public IMovingObject { // CAmbien
 	/* 0x20 */ struct MAv4 m_mPosition;
 	/* 0x30 */ MAreal m_rExclusionZone;
 	virtual ~CAmbientCharacterSoundPositionWrapper() {};
-	virtual struct MAv4 GetPosition();
+	virtual struct MAv4 GetPosition(EGetPositionFeature unused0);
 	virtual MAreal GetSpeed();
 	virtual struct MAv4 GetVelocity();
 	virtual float movingObjectWidth();
@@ -20713,8 +20659,8 @@ struct CFixedCamera : public ICamera { // CFixedCamera, 0x60
 	virtual void Draw(struct SCameraDrawData &rDrawData);
 };
 struct IDrawToModelContainer : public IInterface { // IDrawToModelContainer, 0x4
+	virtual void Draw(struct CAutoPtr_IModelContainer_int_ piMC);
 	virtual ~IDrawToModelContainer() {};
-	virtual void Draw(struct CAutoPtr_IViewport_Draw_int_ piViewport);
 };
 struct CIFlareManager : public IDrawToModelContainer { // CIFlareManager, 0x8
 	/* 0x4 */ struct CFlareManager *m_pI;
@@ -20930,7 +20876,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___673_9642 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9632;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___673_9642() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -21963,7 +21909,7 @@ struct CGlobalTextures : public ITask { // CGlobalTextures, 0x1ddc
 	virtual bool AreYouDoneYet();
 };
 struct CGrandioseFileWrapper { // CGrandioseFileWrapper, 0xa4
-	/* 0x0 */ static struct CGrandioseFileWrapper *pThis;
+	/* 0x0 */ static struct CGrandioseFileWrapper *(&pThis);
 	/* 0x0 */ struct CAutoPtr_IFile_int_ pFile[32];
 	/* 0x80 */ bool bInUse[32];
 	/* 0xa0 */ int nFilesInUse;
@@ -28356,7 +28302,7 @@ struct CLoadingScreen : public IDrawToViewport, public ITask { // CLoadingScreen
 	/* 0x2174 */ int m_iTextID;
 	/* 0x2178 */ bool m_bLoaded;
 	/* 0x2179 */ bool m_bActive;
-	/* 0x0 */ static short m_ballPositions[16][2];
+	/* 0x0 */ static short (&m_ballPositions)[16][2];
 	CLoadingScreen();
 	virtual ~CLoadingScreen();
 	void Initialise(char *szFilename);
@@ -29295,7 +29241,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___127_14310 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb14300;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___127_14310() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -30549,7 +30495,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule_ : public IChunkDataManager, 
 	/* 0xc */ struct CChunkDataReceiver *_vb17649;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule_() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -31050,7 +30996,7 @@ struct CProfileSettings : public IUserCommand { // CProfileSettings, 0x13ae0
 	void SetMoney(int32 money);
 };
 struct IDrawToRuntimeModelModule : public IInterface { // IDrawToRuntimeModelModule, 0x4
-	virtual void Draw(struct CAutoPtr_IRuntimeModelModule_int_ piModule);
+	virtual void Draw(struct CAutoPtr_const_IRuntimeModelModule_int_ piModule);
 	virtual ~IDrawToRuntimeModelModule() {};
 };
 struct SRealWorldTimeInfo { // SRealWorldTimeInfo, 0x10
@@ -32190,7 +32136,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___82_9821 : public IChunkData
 	/* 0xc */ struct CChunkDataReceiver *_vb9811;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___82_9821() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -34374,7 +34320,7 @@ struct CVehicleBehaviour_InputMap : public IVehicleBehaviour_InputMap { // CVehi
 };
 struct IVehicleObserver : public IInterface { // IVehicleObserver, 0x4
 	virtual ~IVehicleObserver() {};
-	virtual void Notify(struct CAutoPtr_IVehicle_int_ unused0);
+	virtual void Notify(struct CAutoPtr_const_IVehicle_int_ unused0);
 };
 struct Temporary_CChaseCameraSettings { // Temporary_CChaseCameraSettings, 0x14
 	/* 0x0 */ struct CAutoPtr_IVehicle_int_ m_piVehicle;
@@ -34403,7 +34349,7 @@ struct CVehicleChaseCamera : public IVehicleObserver { // CVehicleChaseCamera, 0
 	MAreal GetFOVAdjust();
 	void SetHeading(MAv4ref heading);
 	struct MAm4 &GetMatrix();
-	virtual void Notify(struct CAutoPtr_IVehicle_int_ unused0);
+	virtual void Notify(struct CAutoPtr_const_IVehicle_int_ unused0);
 };
 struct CVehicleHierarchyWalker { // CVehicleHierarchyWalker, 0xc
 	/* 0x0 */ struct SOldVehicleHierarchyPart *m_pBasePart;
@@ -35328,7 +35274,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___111_9606 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9596;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___111_9606() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -36328,24 +36274,24 @@ struct Driver4__Class { // Driver4::Class, 0x8c
 	/* 0x0 */ struct AI__Atlas__Class m_AIAtlas;
 	/* 0x20 */ struct AI__Atlas__Class m_trainAIAtlas;
 	/* 0x40 */ unsigned int m_AITrafficLightJunctionArraySize;
-	/* 0x44 */ struct AI__TrafficLight__Junction__Class *m_AITrafficLightJunctionArray;
-	/* 0x48 */ struct AI__Road__Class *m_AIRoadArray;
-	/* 0x4c */ struct AI__Spline__Class *m_AISplineArray;
-	/* 0x50 */ struct AI__Spline__LineClass *m_AISplineLineArray;
-	/* 0x54 */ struct OffsetClass *m_AIRoadLaneOffsetArray;
-	/* 0x58 */ struct AI__Road__NormalLane__Class *m_AIRoadNormalLaneArray;
-	/* 0x5c */ struct AI__Road__ConnectorClass *m_AIRoadNormalLaneConnectorArray;
-	/* 0x60 */ struct AI__Road__NormalLane__Junction__Exit__Class *m_AIRoadNormalLaneJunctionExitArray;
-	/* 0x64 */ unsigned short *m_AIRoadNormalLaneJunctionExitIndexArray;
-	/* 0x68 */ struct AI__Road__PavementLane__Class *m_AIRoadPavementLaneArray;
-	/* 0x6c */ struct AI__Road__ConnectorClass *m_AIRoadPavementLaneConnectorArray;
-	/* 0x70 */ struct AI__Road__PavementLane__Junction__Exit__Class *m_AIRoadPavementLaneJunctionExitArray;
-	/* 0x74 */ struct AI__Road__ParkingLane__Class *m_AIRoadParkingLaneArray;
-	/* 0x78 */ struct AI__Road__ConnectorClass *m_AIRoadConnectorArray;
-	/* 0x7c */ struct AI__Road__Junction__Exit__Class *m_AIRoadJunctionExitArray;
-	/* 0x80 */ struct AI__Atlas__SpatialUnit__Class *m_AIAtlasSpatialUnitArray;
-	/* 0x84 */ unsigned short *m_AIRoadIndexArray;
-	/* 0x88 */ struct Class__8_15720 *m_AITrafficLightArray;
+	/* 0x44 */ uint32_t m_AITrafficLightJunctionArray /* PS2 in-place struct AI__TrafficLight__Junction__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x48 */ uint32_t m_AIRoadArray /* PS2 in-place struct AI__Road__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x4c */ uint32_t m_AISplineArray /* PS2 in-place struct AI__Spline__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x50 */ uint32_t m_AISplineLineArray /* PS2 in-place struct AI__Spline__LineClass * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x54 */ uint32_t m_AIRoadLaneOffsetArray /* PS2 in-place struct OffsetClass * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x58 */ uint32_t m_AIRoadNormalLaneArray /* PS2 in-place struct AI__Road__NormalLane__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x5c */ uint32_t m_AIRoadNormalLaneConnectorArray /* PS2 in-place struct AI__Road__ConnectorClass * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x60 */ uint32_t m_AIRoadNormalLaneJunctionExitArray /* PS2 in-place struct AI__Road__NormalLane__Junction__Exit__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x64 */ uint32_t m_AIRoadNormalLaneJunctionExitIndexArray /* PS2 in-place unsigned short * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x68 */ uint32_t m_AIRoadPavementLaneArray /* PS2 in-place struct AI__Road__PavementLane__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x6c */ uint32_t m_AIRoadPavementLaneConnectorArray /* PS2 in-place struct AI__Road__ConnectorClass * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x70 */ uint32_t m_AIRoadPavementLaneJunctionExitArray /* PS2 in-place struct AI__Road__PavementLane__Junction__Exit__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x74 */ uint32_t m_AIRoadParkingLaneArray /* PS2 in-place struct AI__Road__ParkingLane__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x78 */ uint32_t m_AIRoadConnectorArray /* PS2 in-place struct AI__Road__ConnectorClass * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x7c */ uint32_t m_AIRoadJunctionExitArray /* PS2 in-place struct AI__Road__Junction__Exit__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x80 */ uint32_t m_AIAtlasSpatialUnitArray /* PS2 in-place struct AI__Atlas__SpatialUnit__Class * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x84 */ uint32_t m_AIRoadIndexArray /* PS2 in-place unsigned short * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x88 */ uint32_t m_AITrafficLightArray /* PS2 in-place struct Class__8_15720 * (32 bits): ps2_data.h dpl_ptr32 */;
 	void import(unsigned int base);
 };
 struct DynamicLightSettings { // DynamicLightSettings, 0x30
@@ -38113,7 +38059,7 @@ struct HeadLightModel : public ShadowModel { // HeadLightModel, 0x60
 struct Header { // Header, 0xc
 	/* 0x0 */ uint32_t m_container_id;
 	/* 0x4 */ uint32_t m_num_anim_data;
-	/* 0x8 */ struct AnimData *m_anim_data;
+	/* 0x8 */ uint32_t m_anim_data /* PS2 in-place struct AnimData * (32 bits): ps2_data.h dpl_ptr32 */;
 };
 struct Header__221_10439 { // Header__221_10439, 0x4
 	/* 0x0 */ uint32 count;
@@ -38171,7 +38117,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___12_13010 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb13000;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___12_13010() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38179,7 +38125,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___130_15024 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb15014;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___130_15024() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38187,7 +38133,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___134_9689 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9679;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___134_9689() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38195,7 +38141,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___136_12706 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb12696;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___136_12706() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38203,7 +38149,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___137_11986 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11976;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___137_11986() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38211,7 +38157,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___138_15144 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb15134;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___138_15144() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38219,7 +38165,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___14_19466 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb19456;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___14_19466() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38227,7 +38173,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___156_10668 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10658;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___156_10668() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38236,14 +38182,14 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___158_9590 : public IChunkDat
 	virtual bool AreYouDoneYet();
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___158_9590();
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual uint32 GetChunkID();
 };
 struct IChunkDataReceiverTemplate_IChunkDataModule___15_10994 : public IChunkDataManager, public IChunkDataModule, public CChunkDataReceiver { // IChunkDataReceiverTemplate<IChunkDataModule>__15_10994, 0x14
 	/* 0xc */ struct CChunkDataReceiver *_vb10984;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___15_10994() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38251,7 +38197,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___163_12714 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb12704;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___163_12714() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38259,7 +38205,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___167_9614 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9604;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___167_9614() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38267,7 +38213,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___171_10097 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10087;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___171_10097() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38275,7 +38221,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___175_10134 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10124;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___175_10134() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38283,7 +38229,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___177_9626 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9616;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___177_9626() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38291,7 +38237,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___178_10752 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10742;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___178_10752() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38299,7 +38245,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___182_10132 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10122;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___182_10132() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38307,7 +38253,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___183_10202 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10192;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___183_10202() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38315,7 +38261,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___184_13332 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb13322;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___184_13332() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38323,7 +38269,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___185_10324 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10314;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___185_10324() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38331,7 +38277,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___186_10072 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10062;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___186_10072() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38339,7 +38285,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___187_10408 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10398;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___187_10408() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38347,7 +38293,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___188_10009 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb9999;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___188_10009() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38355,7 +38301,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___189_11727 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11717;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___189_11727() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38363,7 +38309,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___191_10910 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10900;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___191_10910() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38371,7 +38317,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___192_10509 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10499;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___192_10509() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38379,7 +38325,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___197_21871 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb21861;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___197_21871() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38387,7 +38333,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___19_10871 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb10861;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___19_10871() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38395,7 +38341,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___218_10143 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10133;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___218_10143() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38403,7 +38349,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___225_10103 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10093;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___225_10103() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38411,7 +38357,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___229_10135 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10125;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___229_10135() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38419,7 +38365,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___230_10180 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10170;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___230_10180() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38427,7 +38373,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___245_9980 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9970;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___245_9980() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38435,7 +38381,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___247_9985 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9975;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___247_9985() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38443,7 +38389,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___255_9871 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9861;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___255_9871() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38451,7 +38397,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___257_9904 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9894;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___257_9904() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38459,7 +38405,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___258_13029 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb13019;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___258_13029() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38467,7 +38413,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___277_10217 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10207;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___277_10217() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38475,7 +38421,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___281_10708 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10698;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___281_10708() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38483,7 +38429,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___288_10673 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10663;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___288_10673() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38491,7 +38437,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___313_10018 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10008;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___313_10018() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38499,7 +38445,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___316_10611 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10601;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___316_10611() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38507,7 +38453,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___318_11045 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11035;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___318_11045() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38515,7 +38461,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___320_10990 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10980;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___320_10990() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38523,7 +38469,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___321_10102 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10092;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___321_10102() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38531,7 +38477,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___322_10187 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10177;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___322_10187() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38539,7 +38485,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___328_11147 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11137;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___328_11147() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38547,7 +38493,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___329_10962 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10952;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___329_10962() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38555,7 +38501,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___331_11122 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11112;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___331_11122() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38563,7 +38509,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___332_14771 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb14761;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___332_14771() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38571,7 +38517,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___333_10144 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10134;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___333_10144() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38579,7 +38525,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___337_10879 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10869;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___337_10879() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38587,7 +38533,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___347_10617 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10607;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___347_10617() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38595,7 +38541,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___348_9713 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9703;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___348_9713() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38603,7 +38549,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___353_10251 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10241;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___353_10251() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38611,7 +38557,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___361_12787 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb12777;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___361_12787() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38619,7 +38565,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___370_10767 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10757;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___370_10767() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38627,7 +38573,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___371_11071 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11061;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___371_11071() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38635,7 +38581,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___374_11215 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11205;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___374_11215() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38643,7 +38589,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___421_10225 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10215;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___421_10225() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38651,7 +38597,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___422_9786 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9776;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___422_9786() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38659,7 +38605,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___427_9747 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9737;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___427_9747() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38667,7 +38613,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___428_10276 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10266;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___428_10276() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38675,7 +38621,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___42_10639 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb10629;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___42_10639() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38683,7 +38629,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___434_10801 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10791;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___434_10801() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38691,7 +38637,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___455_12277 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb12267;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___455_12277() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38699,7 +38645,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___45_19511 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb19501;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___45_19511() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38707,7 +38653,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___47_11030 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb11020;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___47_11030() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38715,7 +38661,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___512_13272 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb13262;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___512_13272() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38723,7 +38669,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___514_9703 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9693;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___514_9703() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38731,7 +38677,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___532_12473 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb12463;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___532_12473() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38739,7 +38685,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___53_19418 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb19408;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___53_19418() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38747,7 +38693,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___542_9803 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9793;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___542_9803() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38755,7 +38701,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___547_19021 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb19011;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___547_19021() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38763,7 +38709,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___54_11373 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb11363;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___54_11373() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38771,7 +38717,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___552_13037 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb13027;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___552_13037() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38779,7 +38725,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___553_19281 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb19271;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___553_19281() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38787,7 +38733,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___584_10055 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10045;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___584_10055() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38795,7 +38741,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___591_9592 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9582;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___591_9592() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38803,7 +38749,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___594_13259 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb13249;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___594_13259() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38811,7 +38757,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___615_10681 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10671;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___615_10681() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38819,7 +38765,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___623_9624 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9614;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___623_9624() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38827,7 +38773,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___624_19038 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb19028;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___624_19038() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38835,7 +38781,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___626_9756 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9746;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___626_9756() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38843,7 +38789,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___628_11482 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11472;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___628_11482() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38851,7 +38797,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___630_9950 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9940;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___630_9950() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38859,7 +38805,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___63_19745 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb19735;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___63_19745() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38867,7 +38813,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___64_14878 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb14868;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___64_14878() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38875,7 +38821,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___668_11815 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb11805;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___668_11815() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38883,7 +38829,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___675_10484 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb10474;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___675_10484() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38891,7 +38837,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___67_19422 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb19412;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___67_19422() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38899,7 +38845,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___68_10002 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb9992;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___68_10002() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38907,7 +38853,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___702_14347 : public IChunkDa
 	/* 0xc */ struct CChunkDataReceiver *_vb14337;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___702_14347() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -38915,7 +38861,7 @@ struct IChunkDataReceiverTemplate_IChunkDataModule___70_14761 : public IChunkDat
 	/* 0xc */ struct CChunkDataReceiver *_vb14751;
 	virtual ~IChunkDataReceiverTemplate_IChunkDataModule___70_14761() {};
 	virtual struct CAutoPtr_IChunkDataModule_int_ CreateModule();
-	virtual void DeleteModule();
+	virtual void DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule);
 	virtual bool AreYouDoneYet();
 	virtual uint32 GetChunkID();
 };
@@ -39080,7 +39026,7 @@ struct InstRef { // InstRef, 0x8
 	/* 0x4 */ uint32_t m_index;
 };
 struct InstanceDataHeader { // InstanceDataHeader, 0x18
-	/* 0x0 */ struct static_inst__Instance *m_instances;
+	/* 0x0 */ uint32_t m_instances /* PS2 in-place struct static_inst__Instance * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x4 */ union RegionId m_region_id;
 	/* 0x8 */ uint16_t m_num_instances;
 	/* 0xa */ uint16_t m_physics_only;
@@ -40272,7 +40218,7 @@ struct Model { // Model, 0x40
 	unsigned int whichShadow(ELodType lod, bool modelVisible, ELodType thresholdLod);
 };
 struct ModelAttractor { // ModelAttractor, 0x8
-	/* 0x0 */ struct attractor__Base *m_attractor;
+	/* 0x0 */ uint32_t m_attractor /* PS2 in-place struct attractor__Base * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x4 */ uint16_t m_num_attractors;
 	/* 0x6 */ struct PI_HANDLE m_model_handle;
 };
@@ -40702,7 +40648,7 @@ struct PHcollisionFrameObject { // PHcollisionFrameObject, 0x40
 };
 struct PHcollisionModel { // PHcollisionModel, 0x10
 	/* 0x0 */ PHint count;
-	/* 0x4 */ struct PHprimitive *primitives;
+	/* 0x4 */ uint32_t primitives /* PS2 in-place struct PHprimitive * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x8 */ PHreal boundingRadius;
 	/* 0xc */ PHuint flag;
 };
@@ -41685,11 +41631,11 @@ struct QuadTree { // QuadTree, 0x28
 	/* 0x0 */ static uint32 MAX_INSTANCES;
 	/* 0x0 */ static uint32 MAX_INSTANCES_PER_NODE;
 	/* 0x0 */ union {
-	/* 0x0 */ struct Node__15_11003 *m_quad_tree;
+	/* 0x0 */ uint32_t m_quad_tree /* PS2 in-place struct Node__15_11003 * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ uint32 m_quad_tree_offset;
 } _anon0;
 	/* 0x4 */ union {
-	/* 0x0 */ uint8 *m_instance;
+	/* 0x0 */ uint32_t m_instance /* PS2 in-place uint8 * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x0 */ uint32 m_instance_offset;
 } _anon4;
 	/* 0x8 */ uint32 m_num_nodes;
@@ -41717,8 +41663,8 @@ struct RGBA { // RGBA, 0x4
 struct RI_tolower { // RI_tolower, 0x1
 };
 struct RPCMemCopyInfo { // RPCMemCopyInfo, 0x40
-	/* 0x0 */ void *pSrc;
-	/* 0x4 */ void *pDest;
+	/* 0x0 */ uint32_t pSrc /* PS2 in-place void * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x4 */ uint32_t pDest /* PS2 in-place void * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x8 */ unsigned char pad[56];
 };
 struct RaceLamps { // RaceLamps, 0x18
@@ -42396,7 +42342,7 @@ struct SGadgetEntry { // SGadgetEntry, 0x4
 };
 struct SGadgetLookup { // SGadgetLookup, 0x8
 	/* 0x0 */ uint32_t m_nGadgetEntryMax;
-	/* 0x4 */ struct SGadgetEntry *m_paGadgetLookupData;
+	/* 0x4 */ uint32_t m_paGadgetLookupData /* PS2 in-place struct SGadgetEntry * (32 bits): ps2_data.h dpl_ptr32 */;
 };
 struct SGameOverlayGraphic { // SGameOverlayGraphic, 0x40
 	/* 0x0 */ struct MAv4 vColour;
@@ -42415,7 +42361,7 @@ struct SGameOverlayGraphic { // SGameOverlayGraphic, 0x40
 	/* 0x3b */ uint8 centreY;
 	/* 0x3c */ float rotation;
 };
-struct SGameOverlaySpec { // SGameOverlaySpec, 0x70
+struct alignas(16) SGameOverlaySpec { // SGameOverlaySpec, 0x70
 	/* 0x0 */ unsigned char buffer[96];
 	/* 0x60 */ uint8 enabled;
 	/* 0x61 */ uint8 type;
@@ -42426,7 +42372,7 @@ struct SGameOverlaySpec { // SGameOverlaySpec, 0x70
 struct SGameOverlayText { // SGameOverlayText, 0x60
 	/* 0x0 */ struct FontSpecs specs;
 	/* 0x40 */ uint32 stringID;
-	/* 0x44 */ char *pString;
+	/* 0x44 */ uint32_t pString /* PS2 in-place char * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x48 */ int args[4];
 };
 struct SGameSoundHeader { // SGameSoundHeader, 0x6c
@@ -43049,13 +42995,13 @@ struct SSpoolDataHeader { // SSpoolDataHeader, 0x24
 	/* 0x8 */ float fRegionSize;
 	/* 0xc */ union {
 	/* 0x0 */ uint32 nDataOffset;
-	/* 0x0 */ uint8 *pRegionData;
+	/* 0x0 */ uint32_t pRegionData /* PS2 in-place uint8 * (32 bits): ps2_data.h dpl_ptr32 */;
 } _anon12;
 	/* 0x10 */ uint32 nHeaderVersion;
 	/* 0x14 */ uint32 nInteriors;
 	/* 0x18 */ union {
 	/* 0x0 */ uint32 nInteriorsMapOffset;
-	/* 0x0 */ float *pInteriorsMap;
+	/* 0x0 */ uint32_t pInteriorsMap /* PS2 in-place float * (32 bits): ps2_data.h dpl_ptr32 */;
 } _anon24;
 	/* 0x1c */ uint32 nCityBudgetInBytes;
 	/* 0x20 */ uint8 nSuperRegionSlots;
@@ -43583,9 +43529,9 @@ struct SlidingOverlay : public NumberArray { // SlidingOverlay, 0x10
 	/* 0x8 */ ESlideDirection m_eSlide;
 	/* 0xc */ float m_fValue;
 	virtual ~SlidingOverlay() {};
-	virtual void Initialise();
-	virtual void AddValue();
-	virtual void SetValue();
+	virtual void Initialise(float unused0);
+	virtual void AddValue(float unused0);
+	virtual void SetValue(float unused0);
 	virtual float GetValue();
 	virtual void Update();
 };
@@ -44462,7 +44408,7 @@ struct SubstanceReference { // SubstanceReference, 0x4
 	void initDummySubstanceReference(struct Substance *substance);
 };
 struct SuperRegionDataHeader { // SuperRegionDataHeader, 0xc
-	/* 0x0 */ struct ModelAttractor *m_model_attractor;
+	/* 0x0 */ uint32_t m_model_attractor /* PS2 in-place struct ModelAttractor * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x4 */ uint16_t m_num_model_attractors;
 	/* 0x6 */ uint16_t m_container_id;
 	/* 0x8 */ uint32_t m_combined_version;
@@ -44522,20 +44468,20 @@ struct THeader { // THeader, 0x4c
 	/* 0x24 */ float m_cell_depth;
 	/* 0x28 */ float m_inv_scaleX;
 	/* 0x2c */ float m_inv_scaleZ;
-	/* 0x30 */ struct TCellInfo *m_cell_info_base;
-	/* 0x34 */ struct TCell *m_cell_base;
-	/* 0x38 */ struct TCellSplit *m_cell_split_base;
-	/* 0x3c */ struct TTree *m_tree_base;
-	/* 0x40 */ struct TBranch *m_branch_base;
-	/* 0x44 */ struct TLeaf *m_leaf_base;
-	/* 0x48 */ struct terrain__TPlane *m_plane_base;
+	/* 0x30 */ uint32_t m_cell_info_base /* PS2 in-place struct TCellInfo * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x34 */ uint32_t m_cell_base /* PS2 in-place struct TCell * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x38 */ uint32_t m_cell_split_base /* PS2 in-place struct TCellSplit * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x3c */ uint32_t m_tree_base /* PS2 in-place struct TTree * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x40 */ uint32_t m_branch_base /* PS2 in-place struct TBranch * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x44 */ uint32_t m_leaf_base /* PS2 in-place struct TLeaf * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x48 */ uint32_t m_plane_base /* PS2 in-place struct terrain__TPlane * (32 bits): ps2_data.h dpl_ptr32 */;
 };
 struct TLeaf { // TLeaf, 0x2
 	/* 0x0 */ unsigned short m_plane;
 };
 struct TTree { // TTree, 0x8
-	/* 0x0 */ struct TBranch *m_branch_base;
-	/* 0x4 */ struct TLeaf *m_leaf_base;
+	/* 0x0 */ uint32_t m_branch_base /* PS2 in-place struct TBranch * (32 bits): ps2_data.h dpl_ptr32 */;
+	/* 0x4 */ uint32_t m_leaf_base /* PS2 in-place struct TLeaf * (32 bits): ps2_data.h dpl_ptr32 */;
 };
 struct TerrainDataManager : public DataManagerBase_TerrainDataModule__9__48_, public DataObservee_1_ { // TerrainDataManager, 0x38
 	virtual ~TerrainDataManager();
@@ -44932,7 +44878,7 @@ struct XAHeader { // XAHeader, 0x800
 };
 struct XAStatus { // XAStatus, 0x10
 	/* 0x0 */ uint32 status;
-	/* 0x4 */ uint8 *pIOPBuffer;
+	/* 0x4 */ uint32_t pIOPBuffer /* PS2 in-place uint8 * (32 bits): ps2_data.h dpl_ptr32 */;
 	/* 0x8 */ uint32 bufferSize;
 	/* 0xc */ unsigned char unused[4];
 };
@@ -51257,6 +51203,49 @@ struct BPNodeStore { // BPNodeStore (layout from the code: forward-declared only
 	int increment(int p1);
 	int decrement(int p1);
 };
+struct PHengine { // PHengine (layout from the code: forward-declared only in STABS), 0x710
+	/* 0x0 */ alignas(16) float field_0x0[4];
+	/* 0x10 */ struct OBobject field_0x10;
+	/* 0x1ec */ uint8_t field492_0x1ec;
+	/* 0x1ed */ uint8_t field493_0x1ed;
+	/* 0x1ee */ uint8_t field494_0x1ee;
+	/* 0x1ef */ uint8_t field495_0x1ef;
+	/* 0x1f0 */ float field_0x1f0;
+	/* 0x1f4 */ float field_0x1f4;
+	/* 0x1f8 */ struct UTmemoryBlock *field_0x1f8;
+	/* 0x1fc */ struct OBlist *field_0x1fc;
+	/* 0x200 */ struct OBmultilist *field_0x200;
+	/* 0x204 */ struct _func_int_PHbaseObj_ptr_PHbaseObj_ptr_sPHcollisionFrameInfo_ptr *field_0x204;
+	/* 0x208 */ struct _func_void_PHbaseObj_ptr_PHbaseObj_ptr_sPHcollisionFrameInfo_ptr_MAv3_ptr *field_0x208;
+	/* 0x20c */ struct BPBroadphase *field_0x20c;
+	/* 0x210 */ struct _func_void_MAv3_ptr_PHterrainData_ptr *field_0x210;
+	/* 0x214 */ void *field_0x214;
+	/* 0x218 */ int field_0x218;
+	/* 0x21c */ unsigned int field_0x21c[256];
+	/* 0x61c */ struct PHmatrixCache *field_0x61c;
+	/* 0x620 */ int field_0x620;
+	/* 0x624 */ uint8_t field1539_0x624;
+	/* 0x625 */ uint8_t field1540_0x625;
+	/* 0x626 */ uint8_t field1541_0x626;
+	/* 0x627 */ uint8_t field1542_0x627;
+	/* 0x628 */ uint8_t field1543_0x628;
+	/* 0x629 */ uint8_t field1544_0x629;
+	/* 0x62a */ uint8_t field1545_0x62a;
+	/* 0x62b */ uint8_t field1546_0x62b;
+	/* 0x62c */ struct PHcollisionModel *field_0x62c;
+	/* 0x630 */ alignas(16) float field_0x630[16];
+	/* 0x670 */ float field_0x670;
+	/* 0x674 */ float field_0x674;
+	/* 0x678 */ float field_0x678;
+	/* 0x67c */ float field_0x67c;
+	/* 0x680 */ float field_0x680;
+	/* 0x684 */ float field_0x684;
+	/* 0x688 */ float field_0x688;
+	/* 0x68c */ float field_0x68c;
+	/* 0x690 */ int field_0x690;
+	/* 0x6a0 */ struct PHprimitive field_0x6a0;
+	/* 0x700 */ struct PHcollisionModel field_0x700;
+};
 
 // ---- anonymous type definitions ----
 struct dpl_anon_0 {
@@ -54340,6 +54329,7 @@ inline float (&CRumble::m_copaware)[14] = _7CRumble_m_copaware;
 inline float (&CRumble::m_shot)[6] = _7CRumble_m_shot;
 inline float (&CRumble::m_shoot)[4] = _7CRumble_m_shoot;
 inline struct fuz_detail__event__list_entry_SReleaseStateEvent_ (&fuz_detail__event__list_entry_SReleaseStateEvent_::end) = _Q310fuz_detail5eventt10list_entry1Z18SReleaseStateEvent_end;
+inline short (&CLoadingScreen::m_ballPositions)[16][2] = _14CLoadingScreen_m_ballPositions;
 inline struct CNetworkPlayer *(&CNetworkPlayer::m_Head) = _14CNetworkPlayer_m_Head;
 inline struct SEntry (&CMemoryUnitBase::m_fileList)[100] = _15CMemoryUnitBase_m_fileList;
 inline char (&CMemoryCardIconPS2::m_profileIcon)[98412] = _18CMemoryCardIconPS2_m_profileIcon;
@@ -54358,6 +54348,7 @@ inline MAreal (&SDrawHelper::m_min_large_object_size) = _11SDrawHelper_m_min_lar
 inline float (&SDrawHelper::m_draw_distance)[3] = _11SDrawHelper_m_draw_distance;
 inline float (&SDrawHelper::m_lod_boundary)[2] = _11SDrawHelper_m_lod_boundary;
 inline unsigned int (&CCharacterManager::m_maxCharacterType)[3] = _17CCharacterManager_m_maxCharacterType;
+inline struct CGrandioseFileWrapper *(&CGrandioseFileWrapper::pThis) = _21CGrandioseFileWrapper_pThis;
 inline struct sceCdRMode (&CFilePS2::rMode) = _8CFilePS2_rMode;
 inline struct SStripVertexPNTC (&CRuntimeModelModule::m_Buffer)[506] = _19CRuntimeModelModule_m_Buffer;
 inline float (&cCameraSpaceInstanceTrail::TRAIL_MIN_INTERVAL) = _25cCameraSpaceInstanceTrail_TRAIL_MIN_INTERVAL;
@@ -55514,7 +55505,7 @@ bool ValidPositionToTeleportTo(struct MAv4 &startPos, struct MAv4 &attemptPos); 
 bool FindSafeTeleportPosition(struct MAv4 &startPos); // FindSafeTeleportPosition 0x269c98
 struct MAv4 getDoorAnimStartWorldSpacePosition(struct CAutoPtr_const_IVehicle_int_ vehiclePtr, EVehicleDoor vehicleDoor, struct MAm4 *vehicleMatrixPtr, bool bDoor); // getDoorAnimStartWorldSpacePosition 0x269df0
 struct MAv4 getSideStandVehicleSpacePosition(struct CAutoPtr_const_IVehicle_int_ vehiclePtr, EVehicleDoor vehicleDoor); // getSideStandVehicleSpacePosition 0x269ee0
-float getDoorAnimStartVehicleSpaceHeading(struct CAutoPtr_IVehicleSpecification_int_ unused0, EVehicleDoor unused1); // getDoorAnimStartVehicleSpaceHeading 0x269f50
+float getDoorAnimStartVehicleSpaceHeading(struct CAutoPtr_const_IVehicleSpecification_int_ unused0, EVehicleDoor unused1); // getDoorAnimStartVehicleSpaceHeading 0x269f50
 float getDoorAnimStartWorldSpaceHeading(struct CAutoPtr_const_IVehicle_int_ vehiclePtr, EVehicleDoor vehicleDoor); // getDoorAnimStartWorldSpaceHeading 0x269f60
 void GetSeatedOffset(struct CAutoPtr_const_IVehicle_int_ vehicle, EVehicleDoor door, struct MAv4 &offset); // GetSeatedOffset 0x269fd0
 void GetSeatedOffset(struct CAutoPtr_const_IVehicleSpecification_int_ vehiclePtr, MAm4ref vehicleMatrix, EVehicleDoor door, struct MAv4 &offset); // GetSeatedOffset 0x26a050

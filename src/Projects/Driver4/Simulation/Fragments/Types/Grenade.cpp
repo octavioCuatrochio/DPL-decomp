@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Simulation/Fragments/Types/Grenade.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Fragments/Types/Grenade.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
@@ -51,7 +52,7 @@ bool fragment__Grenade::Create(struct SCreateGrenade &create_parameters) {
 	float lenSq = vu0_add(vu0_add(vu0_add(vu0_mul(vel[0], vel[0]), vu0_mul(vel[1], vel[1])), vu0_mul(vel[2], vel[2])), vu0_mul(vel[3], vel[3]));
 	if (!(lenSq < vu0_from_bits(0x2edbe6fe))) {
 		// vrsqrt: 1 / sqrt(|lenSq|) (PS2 has no NaN/Inf)
-		float q = vu0_t(1.0 / sqrt(fabs((double)lenSq)));
+		float q = vu0_rsqrt(1.0f, lenSq);
 		for (int i = 0; i < 4; i++) dir[i] = vu0_mul(vel[i], q);
 	}
 	SCreatePhysical2 create;

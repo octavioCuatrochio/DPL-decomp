@@ -2,6 +2,7 @@
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/headlight.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/headlight.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
@@ -139,7 +140,7 @@ void initHeadLightGeometry() {
 			n[1] = vu0_sub(vu0_mul(e1[2], e2[0]), vu0_mul(e2[2], e1[0]));
 			n[2] = vu0_sub(vu0_mul(e1[0], e2[1]), vu0_mul(e2[0], e1[1]));
 			float lengthSq = vu0_add(vu0_add(vu0_mul(n[0], n[0]), vu0_mul(n[1], n[1])), vu0_mul(n[2], n[2]));
-			float q = vu0_t(1.0 / sqrt((double)lengthSq));
+			float q = vu0_rsqrt(1.0f, lengthSq);
 			for (int k = 0; k < 3; k++) n[k] = vu0_mul(n[k], q);
 			g.normals[t][0] = (short)hlCvtW(n[0] * BITCAST(float, 0x46fffe00u));
 			g.normals[t][1] = (short)hlCvtW(n[1] * BITCAST(float, 0x46fffe00u));

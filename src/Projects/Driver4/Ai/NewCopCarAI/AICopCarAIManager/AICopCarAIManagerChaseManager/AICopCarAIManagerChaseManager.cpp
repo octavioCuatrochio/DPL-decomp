@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x11eb60(PS2 crashed) 0x11eca0(PS2 crashed) 0x11ed10(PS2 crashed) 0x11ed80(PS2 crashed) 0x11efe8(PS2 crashed) 0x11f550(PS2 crashed) 0x11f6b8(PS2 crashed) 0x11f720(PS2 crashed)
+// STATUS: PORTED untested: 0x11eb60(PS2 crashed) 0x11eca0(PS2 crashed) 0x11ed10(PS2 crashed) 0x11ed80(PS2 crashed) 0x11efe8(PS2 crashed) 0x11f550(PS2 crashed) 0x11f6b8(PS2 crashed) 0x11f720(PS2 crashed) | all asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Ai/NewCopCarAI/AICopCarAIManager/AICopCarAIManagerChaseManager/AICopCarAIManagerChaseManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/NewCopCarAI/AICopCarAIManager/AICopCarAIManagerChaseManager/AICopCarAIManagerChaseManager.cpp
 #include "dpl.h"

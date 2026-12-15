@@ -2,6 +2,8 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/StaticInstances/InteriorFrustum.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/StaticInstances/InteriorFrustum.cpp
 #include "dpl.h"
+#include "ee_fpu.h"   // ee_div: div.s rounds to nearest
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -138,7 +140,7 @@ InteriorFrustum::InteriorFrustum(struct InteriorFrustum &frustum, struct MAm4 &p
   float sq[4];
   for (int k = 0; k < 4; k++) sq[k] = vu0_mul(n[k], n[k]);
   float len_sq = if_sum4(sq);
-  float q = vu0_t(1.0 / __builtin_sqrt((double)(len_sq < 0.0f ? -len_sq : len_sq)));
+  float q = vu0_rsqrt(1.0f, (len_sq < 0.0f ? -len_sq : len_sq));
   for (int k = 0; k < 4; k++) n[k] = vu0_mul(n[k], q);
   if_store(m_near_plane, n);
   float dp[4];
@@ -176,8 +178,8 @@ InteriorFrustum::InteriorFrustum(struct InteriorFrustum &frustum, struct MAm4 &p
   for (uint32 i = 0; i < num_out_points; i++) {
     float v[4];
     if_load(v, points[i]);
-    float x = vu0_t((double)v[0] / (double)v[2]);
-    float y = vu0_t((double)v[1] / (double)v[2]);
+    float x = ee_div(v[0], v[2]);   // div.s (asm 0x26d644)
+    float y = ee_div(v[1], v[2]);   // div.s (asm 0x26d654)
     if (x_max < x) x_max = x;
     if (x < x_min) x_min = x;
     if (y_max < y) y_max = y;
@@ -235,7 +237,7 @@ void InteriorFrustum::ClipPolyToPlane(struct MAv4 &plane, struct MAv4 *in_points
       keep_current = true;
     }
     if (cross_point) {
-      float t = vu0_t(1.0 / (double)vu0_sub(d_prev, d_cur));
+      float t = ee_div(1.0f, vu0_sub(d_prev, d_cur));   // div.s (asm 0x26d7f0 / 0x26d874)
       float a[4], b[4], r[4];
       if_load(a, in_points[i]);
       if_load(b, in_points[prev]);

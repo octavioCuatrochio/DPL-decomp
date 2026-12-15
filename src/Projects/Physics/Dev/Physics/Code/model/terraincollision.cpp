@@ -2,6 +2,8 @@
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/model/terraincollision.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/model/terraincollision.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -19,7 +21,7 @@ static void v3cross(float *d, const float *a, const float *b) {
 }
 static void v4normalize(float *v) {
 	float sum = vu0_add(vu0_add(vu0_mul(v[0], v[0]), vu0_mul(v[1], v[1])), vu0_mul(v[2], v[2]));
-	float q = vu0_t(1.0 / __builtin_sqrt((double)sum)); // vrsqrt Q, vf0w
+	float q = vu0_rsqrt(1.0f, sum); // vrsqrt Q, vf0w
 	for (int i = 0; i < 4; i++) v[i] = vu0_mul(v[i], q);
 }
 static void v4store(struct MAv3 *out, const float *v) { for (int i = 0; i < 4; i++) AP_F4(out->m_Vector)[i] = v[i]; }
@@ -409,15 +411,15 @@ long mmObjectToTerrainCollisionDetection(PHbaseObj *p1, void (*p2)(struct MAv3 *
 	memcpy(&objMatrix, &p1->field_0x10, sizeof(objMatrix));
 	long result;
 	if (model->count == 1) {
-		result = _mmTerrainToPrimitiveCD(model->primitives, p2, &objMatrix, &slotA, &slotB);
+		result = _mmTerrainToPrimitiveCD(dpl_ptr32<struct PHprimitive>(model->primitives), p2, &objMatrix, &slotA, &slotB);
 	} else {
-		result = (long)_mmTerrainToPrimitiveCD(model->primitives, p2, &objMatrix);
+		result = (long)_mmTerrainToPrimitiveCD(dpl_ptr32<struct PHprimitive>(model->primitives), p2, &objMatrix);
 		if (result != 5) {
 			return result;
 		}
 		result = 6;
 		for (int i = 1; i < model->count; i++) {   // the PS2 loop starts at primitive 1
-			result = _mmTerrainToPrimitiveCD(&model->primitives[i], p2, &objMatrix, &slotA, &slotB);
+			result = _mmTerrainToPrimitiveCD(&dpl_ptr32<struct PHprimitive>(model->primitives)[i], p2, &objMatrix, &slotA, &slotB);
 		}
 	}
 	if (result != 5) {
@@ -437,6 +439,6 @@ long mmObjectToTerrainCollisionDetection(PHbaseObj *p1, void (*p2)(struct MAv3 *
 	p3->field_0x40 = ((unsigned char *)&best->primitive->flag)[1];   // lbu 0x51
 	p3->field_0x44 = (unsigned int)best->terrain.materialIndex;
 	p3->field_0x5c = 0xffffffffu;
-	p3->field_0x58 = (int)(best->primitive - model->primitives);   // (diff * 0xaaaaaaab) >> 5 = index of the 0x60-byte primitive
+	p3->field_0x58 = (int)(best->primitive - dpl_ptr32<struct PHprimitive>(model->primitives));   // (diff * 0xaaaaaaab) >> 5 = index of the 0x60-byte primitive
 	return result;
 }

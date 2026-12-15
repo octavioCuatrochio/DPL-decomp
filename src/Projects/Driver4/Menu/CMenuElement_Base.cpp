@@ -13,7 +13,7 @@ void CMenuElement_Base::AllocateEffectsMemoryAndInit() {
   if (this->m_pCEffects == (CMenuEffects *)0x0) {
     if (((-1 < (short)(this->m_BaseExpData).nOnActivate) || (-1 < (short)(this->m_BaseExpData).nOnStepping)) || (-1 < (short)(this->m_BaseExpData).nOnDeactivate)) {
       if ((_7hamster_g_aSingletons[0x4b] == 0) || (bVar1 = ((SpoolManager *)(_7hamster_g_aSingletons[0x4b]))->SpoolManager::SuperRegionBufferIsLocked(), !bVar1)) {
-        pCVar2 = (CMenuEffects *)(operator_new(0x70,(char *)"z:/Projects/Driver4/Menu/CMenuElement_Base.cpp",0x75));
+        pCVar2 = (CMenuEffects *)(operator_new(sizeof(CMenuEffects),(char *)"z:/Projects/Driver4/Menu/CMenuElement_Base.cpp",0x75));
         pCVar2 = new ((void *)(pCVar2)) CMenuEffects();
         this->m_pCEffects = pCVar2;
       }
@@ -146,7 +146,7 @@ struct CMenuEffects *CMenuEffects___PlacementConstructObjects_CMenuEffects_(size
   size_t i;
   
   i = 0;
-  base = (CMenuEffects *)(((SpoolManager *)(_7hamster_g_aSingletons[0x4b]))->SpoolManager::SuperRegionBufferAlloc(num * 0x70));
+  base = (CMenuEffects *)(((SpoolManager *)(_7hamster_g_aSingletons[0x4b]))->SpoolManager::SuperRegionBufferAlloc(num * sizeof(CMenuEffects)));   // PS2 0x70 each
   if (num != 0) {
     this_ = base;
     do {

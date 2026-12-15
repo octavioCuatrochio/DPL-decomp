@@ -120,7 +120,7 @@ void cMutableCollisionShape::InitialiseBaseShape(struct PHcollisionModel *pCol) 
 		// PS2 copies the 16-byte header (count, primitives word, boundingRadius, flag) into m_CopySpace
 		int32_t cnt = pCol->count;
 		memcpy(m_CopySpace, &cnt, 4);
-		dpl_store32(m_CopySpace + 4, pCol->primitives);
+		dpl_store32(m_CopySpace + 4, dpl_ptr32<struct PHprimitive>(pCol->primitives));
 		memcpy(m_CopySpace + 8, &pCol->boundingRadius, 4);
 		memcpy(m_CopySpace + 12, &pCol->flag, 4);
 		uint32_t count32;
@@ -129,7 +129,7 @@ void cMutableCollisionShape::InitialiseBaseShape(struct PHcollisionModel *pCol) 
 		if (count32 > 0x10) {
 			m_OriginalCount = 0x10;
 		}
-		memcpy(m_CopySpace + 0x10, pCol->primitives, (size_t)(uint32_t)(m_OriginalCount * 0x60));
+		memcpy(m_CopySpace + 0x10, dpl_ptr32<struct PHprimitive>(pCol->primitives), (size_t)(uint32_t)(m_OriginalCount * 0x60));
 		uint32_t origCount = m_OriginalCount;
 		float b0, b1, b2;
 		memcpy(&b0, m_CopySpace + 0x10, 4);

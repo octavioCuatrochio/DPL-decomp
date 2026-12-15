@@ -168,7 +168,7 @@ void CActorSetCollection::Enable() {
 	// uint index;
 	// struct CAutoPtr_ILifeActor_int_ pActor;
   CollectionHeader *pSetList;
-  CAutoPtr_ILifeActor_int_ actor;
+  CAutoPtr_ILifeActor_int_ actor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   uint32 index;
   CollectionHeader *pCVar3;
   uint uVar4;
@@ -207,7 +207,7 @@ struct CAutoPtr_ILifeActor_int_ CActorSetCollection::operator[](unsigned int i) 
 	// locals in the PS2 build (incl. inlined callees):
 	// struct ActorInfo *pActors;
   CollectionHeader *pCVar1;
-  CAutoPtr_ILifeActor_int_ CVar2;
+  CAutoPtr_ILifeActor_int_ CVar2 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   pCVar1 = this->m_pSetList;
   CVar2.m_pPointer = (ILifeActor *)0x0;

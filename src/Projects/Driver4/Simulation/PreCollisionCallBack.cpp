@@ -3,6 +3,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/PreCollisionCallBack.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/PreCollisionCallBack.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -33,7 +34,7 @@ struct CollisionInstance GetPhysicsObjectInstanceType(void *callback_data) {
 	for (fixed_list_node_pointers *it = staticMgr->m_region.m_end.next; it != &staticMgr->m_region.m_end; it = it->next) {
 		static_inst__Region &region = fuz_inline::value<Node>(it);
 		InstanceDataHeader *header = region.m_config.m_instance_data;
-		uint32_t index = (uint32_t)((int32_t)(uint32_t)(data - (uintptr_t)header->m_instances) >> 4);
+		uint32_t index = (uint32_t)((int32_t)(uint32_t)(data - (uintptr_t)dpl_ptr32<static_inst__Instance>(header->m_instances)) >> 4);
 		if (index < (uint32_t)header->m_num_instances) {
 			inst._anon4.m_static_inst.m_region = &region;
 			inst._anon4.m_static_inst.m_index = index;

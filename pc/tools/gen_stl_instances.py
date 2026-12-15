@@ -88,13 +88,13 @@ BODIES = {
 	# anim_obj::AnimData by model handle: PI_HANDLE -> material handle ((h >> 10) << 16 | h & 0x3ff), unsigned
 	0x39a9f8: "\treturn sgi::lower_bound(__first, (int)(__last - __first), " + PTR_ADV + ", [&](auto m) {\n\t\tuint32 h = (uint16_t)m->m_model_handle.handle_m;\n\t\treturn (((h >> 10) << 16) | (h & 0x3ff)) < (uint32)__val.handle_m;\n\t});",
 	0x39b680: FIND_PTR,
-	0x39dfa8: "\tsgi::introsort_loop(__first, __last, __depth_limit, [&](auto &a, auto &b) { return __comp(a, b); });",
+	0x39dfa8: "\tsgi::introsort_loop(unused0, __first, __depth_limit, [&](auto &a, auto &b) { return __comp(a, b); });",   # (first, last, tag, depth): see 0x3c5e80
 	0x39e1b0: "\tsgi::final_insertion_sort(__first, __last, [&](auto &a, auto &b) { return __comp(a, b); });",
 	0x39e430: NEAREST_LB,
 	0x39f6e8: "\tfor (; __first.debug.ptr != __last.debug.ptr; __first.debug.ptr = __first.debug.ptr->next)\n\t\t__first.debug.data->value.piCreation->CoreCreate();   // vtable entry 5\n\treturn __f;",
 	0x3a0568: "\treturn sgi::find_if(__first, __last, [&](auto &e) { return (uint16_t)e == (uint16_t)__val; });",
 	0x3a20d8: "\tauto v = (const void *)__val.m_observer.m_pPointer;\n\treturn sgi::find_if(__first, __last, [&](auto &e) { return (const void *)e.m_observer.m_pPointer == v; });",
-	0x3b0bb8: "\tsgi::introsort_loop(__first, __last, __depth_limit, [&](auto &a, auto &b) { return __comp(a, b); });",
+	0x3b0bb8: "\tsgi::introsort_loop(unused0, __first, __depth_limit, [&](auto &a, auto &b) { return __comp(a, b); });",   # (first, last, tag, depth): see 0x3c5e80
 	0x3b0dc0: "\tsgi::final_insertion_sort(__first, __last, [&](auto &a, auto &b) { return __comp(a, b); });",
 	0x3b1040: NEAREST_LB,
 	0x3b4580: FIND_PTR,
@@ -172,7 +172,9 @@ BODIES = {
 	return __f;""",
 	0x3c50f0: "\treturn cage_equal_range(__first, __last, __val, cage_cage_less);",
 	0x3c5350: "\treturn cage_equal_range(__first, __last, __val, cage_refcount_less);",
-	0x3c5e80: "\tsgi::introsort_loop(__first, __last, __depth_limit, " + CLIP_LESS + ");",
+	# dpl.h names this one (unused0, __first, __last, depth) but the PS2 passes (first $4, last $5, tag $6,
+	# depth $7) (asm 0x3c5e80), as CAnimClipsModule::LoadAnimationFileFromMemory calls it
+	0x3c5e80: "\tsgi::introsort_loop(unused0, __first, __depth_limit, " + CLIP_LESS + ");",
 	0x3c6188: "\tsgi::final_insertion_sort(__first, __last, " + CLIP_LESS + ");",
 	0x3c7250: "\treturn sgi::find_if(__first, __last, [&](registration &r) { return __pred.t_.pManagerAndModule == r.pManagerAndModule; });",
 	0x3c78a8: "\treturn sgi::remove_if(__first, __last, [](CAutoPtr_IChunkDataModule_int_ &m) { return m.m_pPointer->AreYouDoneYet(); });",

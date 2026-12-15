@@ -1,4 +1,4 @@
-// STATUS: PORTED (retest 2026-12-11: RESULT OK) untested: 0x1dc5d0 0x1dc778 0x1dd808 (PS2 crashes on random input; reviewed vs asm)
+// STATUS: PORTED (retest 2026-12-11: RESULT OK) untested: 0x1dc5d0 0x1dc778 0x1dd808 (PS2 crashes on random input; reviewed vs asm) | 0x1dc778 asm-reviewed 2026-12-12 ("PS2D" built by sb stores)
 // bucket: platform   PS2 file: Projects/Driver4/MemoryCard/Ps2/MCBasePS2.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/MemoryCard/Ps2/MCBasePS2.cpp
 #include <cstring>

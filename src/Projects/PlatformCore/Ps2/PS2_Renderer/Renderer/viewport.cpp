@@ -1,7 +1,9 @@
-// STATUS: PORTED untested: 0x31fee8(tester gives a single MAv4 for the 8-corner box; PC reads past it)
+// STATUS: PORTED untested: 0x31fee8(tester gives a single MAv4 for the 8-corner box; PC reads past it) | 0x31fee8 asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/viewport.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/viewport.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
+#include "ps2_vu0_regs.h"
 #include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
@@ -453,6 +455,12 @@ bool PS2Viewport::shadowVolumeVisible(struct Model *model, struct MAm4 &instance
 	return !occluderFrusta->IsBoxOccluded(box);
 }
 
+// lqc2 vf16..vf19 <- the instance-to-world matrix (columns 0..3), kept in VU0 for the sub-model instance builders
+// (StaticSubModel::add*Instance read it: ps2_vu0_regs.h)
+static void vpLoadInstanceToWorld(const struct MAm4 &m) {
+	for (int c = 0; c < 4; c++) memcpy(g_vu0_vf[16 + c], AP_F4(m.m_Matrix.col[c]), 16);
+}
+
 // 0x320360 PS2Viewport::addStaticInstance
 void PS2Viewport::addStaticInstance(struct SStaticInstance *instance, bool localLights) {
 	// locals in the PS2 build (incl. inlined callees):
@@ -467,7 +475,10 @@ void PS2Viewport::addStaticInstance(struct SStaticInstance *instance, bool local
 	struct Model *model = getModel(instance->hModel);
 	if (model == nullptr) return;
 	bool visible = modelIsVisible(this, model, instance->mtxWorldTransform, occluders_m, instance->eLOD, instance->roomMask);
-	if (visible) model->addModel(displayList_m, instance, index_m, localLights, instance->eLOD);
+	if (visible) {
+		vpLoadInstanceToWorld(instance->mtxWorldTransform);
+		model->addModel(displayList_m, instance, index_m, localLights, instance->eLOD);
+	}
 	unsigned int which = model->whichShadow(instance->eLOD, visible, (ELodType)4);
 	struct MAv4 instancePosition;
 	memcpy(&instancePosition, &instance->mtxWorldTransform.m_Matrix.col[3], sizeof instancePosition);
@@ -522,6 +533,7 @@ unsigned int PS2Viewport::addStaticInstances(struct SStaticInstance *instances, 
 	}
 	for (int i = 0; i < n; i++) {
 		if (models[i] == nullptr || !visible[i]) continue;
+		vpLoadInstanceToWorld(instances[i].mtxWorldTransform);
 		if (renderer_m->dmaIsFull(5)) return result;
 		result = result + 1;
 		models[i]->addModel(displayList_m, &instances[i], index_m, false, instances[i].eLOD);
@@ -567,8 +579,10 @@ bool PS2Viewport::addCarInstance(struct SLinearMorphInstance *instance, bool loc
 	}
 	struct Model *model = getModel(instance->hModel);
 	if (model == nullptr) return true;
-	if (modelIsVisible(this, model, instance->mtxWorldTransform, occluders_m, instance->eLOD, instance->roomMask))
+	if (modelIsVisible(this, model, instance->mtxWorldTransform, occluders_m, instance->eLOD, instance->roomMask)) {
+		vpLoadInstanceToWorld(instance->mtxWorldTransform);
 		model->addModel(displayList_m, instance, index_m, localLights, instance->eLOD);
+	}
 	struct MAv4 instancePosition;
 	memcpy(&instancePosition, &instance->mtxWorldTransform.m_Matrix.col[3], sizeof instancePosition);
 	float extrusionLength = model->getShadowExtrusionLength(shadowDirection_m, instancePosition);
@@ -595,7 +609,10 @@ void PS2Viewport::addPedInstance(struct SPS2SimpleBonedInstance *instance, bool 
 	struct Model *model = getModel(instance->hModel);
 	if (model == nullptr) return;
 	bool visible = modelIsVisible(this, model, instance->mtxWorldTransform, occluders_m, instance->eLOD, instance->roomMask);
-	if (visible) model->addModel(displayList_m, instance, index_m, localLights, instance->eLOD);
+	if (visible) {
+		vpLoadInstanceToWorld(instance->mtxWorldTransform);
+		model->addModel(displayList_m, instance, index_m, localLights, instance->eLOD);
+	}
 	unsigned int which = model->whichShadow(instance->eLOD, visible, (ELodType)0x10);
 	struct MAv4 instancePosition;
 	memcpy(&instancePosition, &instance->mtxWorldTransform.m_Matrix.col[3], sizeof instancePosition);
@@ -616,151 +633,29 @@ void PS2Viewport::addRuntimeModelInstance(struct SRunTimeModelInstance *instance
 	// uint128_t t2;
 	// uint128_t t1;
 	// struct SStaticInstance instance;
-  SStaticInstance SStack_d0;
-  float fStack_60;
-  float fStack_5c;
-  float fStack_58;
-  float fStack_54;
-  float fStack_50;
-  float fStack_4c;
-  float fStack_48;
-  float fStack_44;
-  float fStack_40;
-  float fStack_3c;
-  float fStack_38;
-  float fStack_34;
-  float fStack_30;
-  
-  if (localLights) {
-                    /* inlined from z:/projects/maths/maConstructors.h */
-                    /* inlined from z:/projects/shared-all/include/rihandle.h */
-                    /* inlined from z:/projects/maths/maConstructors.h */
-                    /* inlined from z:/projects/shared-all/include/rihandle.h */
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* inlined from z:/projects/hamster/02.28_D4/Hamster/Renderer/InstanceStructs.h
-                        */
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* end of inlined section */
-    SStack_d0.whichSubstance = instance->whichSubstance;
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* end of inlined section */
-    SStack_d0.hModel.handle_m = (instance->hModel).handle_m;
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* end of inlined section */
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[3];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[3];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[3];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[3];
-    fStack_30 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[3])[0];
-    fStack_60 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[0])[0];
-    fStack_5c = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[0])[1];
-    fStack_58 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[0])[2];
-    fStack_54 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[0])[3];
-    fStack_50 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[1])[0];
-    fStack_4c = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[1])[1];
-    fStack_48 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[1])[2];
-    fStack_44 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[1])[3];
-    fStack_40 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[2])[0];
-    fStack_3c = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[2])[1];
-    fStack_38 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[2])[2];
-    fStack_34 = AP_F4(instance[1].mtxWorldTransform.m_Matrix.col[2])[3];
-                    /* inlined from z:/projects/shared-all/include/rihandle.h */
-                    /* inlined from z:/projects/hamster/02.28_D4/Hamster/Renderer/InstanceStructs.h
-                        */
-                    /* end of inlined section */
-                    /* end of inlined section */
-  }
-  else {
-                    /* inlined from z:/projects/maths/maConstructors.h */
-                    /* inlined from z:/projects/shared-all/include/rihandle.h */
-                    /* inlined from z:/projects/maths/maConstructors.h */
-                    /* inlined from z:/projects/shared-all/include/rihandle.h */
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* inlined from z:/projects/hamster/02.28_D4/Hamster/Renderer/InstanceStructs.h
-                        */
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* end of inlined section */
-    SStack_d0.whichSubstance = instance->whichSubstance;
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* end of inlined section */
-    SStack_d0.hModel.handle_m = (instance->hModel).handle_m;
-                    /* inlined from z:/projects/maths/PS2/ma4vectors.h */
-                    /* end of inlined section */
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[0])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[0])[3];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[1])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[1])[3];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[2])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[2])[3];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[0] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[0];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[1] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[1];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[2] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[2];
-    AP_F4(SStack_d0.mtxWorldTransform.m_Matrix.col[3])[3] =
-         AP_F4((instance->mtxWorldTransform).m_Matrix.col[3])[3];
-                    /* inlined from z:/projects/shared-all/include/rihandle.h */
-                    /* inlined from z:/projects/hamster/02.28_D4/Hamster/Renderer/InstanceStructs.h
-                        */
-                    /* end of inlined section */
-  }
-  SStack_d0.fAlpha = 0.0f;
-  SStack_d0.eLOD = LT_HIGH;
-  SStack_d0.roomMask = 1;
-  AP_SET4(SStack_d0.colour.m_Vector, 1.0f, 1.0f, 1.0f, 0.0f);
-                    /* inlined from z:/projects/hamster/02.28_D4/Hamster/Renderer/InstanceStructs.h
-                        */
-  SStack_d0.distanceFromCamera = 0.0f;
-                    /* end of inlined section */
-  this->addStaticInstance(&SStack_d0, localLights);
-  return;
+	// The runtime model becomes a static instance on the stack (an SLitStaticInstance when localLights: the caller
+	// then passes an SLitRunTimeModelInstance, whose lighting fields sit at the same offsets) and goes through
+	// addStaticInstance.
+	struct SLitStaticInstance staticInstance{};
+	staticInstance.mtxWorldTransform = instance->mtxWorldTransform;
+	float *colour = AP_F4(staticInstance.colour.m_Vector);
+	colour[0] = 1.0f;
+	colour[1] = 1.0f;
+	colour[2] = 1.0f;
+	colour[3] = 0.0f;
+	staticInstance.whichSubstance = instance->whichSubstance;
+	staticInstance.hModel.handle_m = instance->hModel.handle_m;
+	staticInstance.roomMask = 1;
+	staticInstance.distanceFromCamera = 0.0f;
+	staticInstance.eLOD = (ELodType)2;
+	staticInstance.fAlpha = 0.0f;
+	if (localLights) {
+		struct SLitRunTimeModelInstance *lit = (struct SLitRunTimeModelInstance *)instance;
+		staticInstance.ambColour = lit->ambColour;
+		staticInstance.light = lit->light;
+		staticInstance.eConfig = lit->eConfig;
+	}
+	addStaticInstance(&staticInstance, localLights);
 }
 
 // 0x320dc0 PS2Viewport::addAntiShadowConeInstance
@@ -1110,10 +1005,10 @@ void PS2Viewport::buildClipPlanes() {
   fVar19 = 800.0f / fVar18;
   fVar16 = 800.0f / ((((float)uVar9 * fVar20 * this->aspectRatio_m) / ((float)uVar11 * fVar12)) * fVar18);
                     /* inlined from z:/projects/maths/mascalar.h */
-  fVar12 = 1.0f / SQRT(fVar19 * fVar19 + 1.0f);
+  fVar12 = vu0_rsqrt(1.0f, fVar19 * fVar19 + 1.0f);
                     /* end of inlined section */
                     /* inlined from z:/projects/maths/mascalar.h */
-  fVar18 = 1.0f / SQRT(fVar16 * fVar16 + 1.0f);
+  fVar18 = vu0_rsqrt(1.0f, fVar16 * fVar16 + 1.0f);
                     /* end of inlined section */
   fVar19 = fVar19 * fVar12;
   fVar16 = fVar16 * fVar18;
@@ -1170,10 +1065,10 @@ void PS2Viewport::Render() {
 	float tanRef = maSin(thirtyDegrees) / maCos(thirtyDegrees);
 	distanceMultiplier_m = tanHalfFov / tanRef;
 	// function-local static of the PS2 source (log2_s, initialised once)
-	static int log2Initialised = 0;
-	static float log2_s;
-	if (log2Initialised == 0) {
-		log2Initialised = 1;
+	// (in the game's globals: log2_s 0x4a0010, guard 0x4a0014)
+	float &log2_s = PS2Viewport__Render__log2_s;
+	if (PS2Viewport__Render__log2_s__guard == 0) {
+		PS2Viewport__Render__log2_s__guard = 1;
 		log2_s = logf(2.0f);
 	}
 	k_bias_g = vpCvtW((logf(distanceMultiplier_m) * 16.0f) / log2_s);

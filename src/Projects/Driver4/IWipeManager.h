@@ -129,10 +129,13 @@ CWipeManager::CWipeManager() {
   pAVar2 = &this->m_wipes;
 
   this->m_prev = (link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *)&this->m_next;
+  // asm 0x3c4f98..0x3c4fac: free list word i+1 at block i, 0x40-byte stride (same block addressing as
+  // addWipeImpl / releaseWipe; the cells of memory_ are not 16 bytes on the PC)
+  char *block = (char *)&pAVar2->blocks_.memory_;
   do {
-    *(uint *)(pAVar2->blocks_).memory_.x = uVar3;
+    memcpy(block, &uVar3, sizeof uVar3);
     bVar1 = uVar3 < 4;
-    pAVar2 = (Allocator_64_4_16_ *)((pAVar2->blocks_).memory_.x + 4);
+    block = block + 0x40;
     uVar3 = uVar3 + 1;
   } while (bVar1);
   pfVar4 = &(this->m_wipe_ptrs).m_end;

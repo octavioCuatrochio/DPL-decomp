@@ -31,10 +31,9 @@ static bool ShowModuleSubtitle(SpooledSoundManager &manager, SpooledSoundModule 
 // 0x164838 SpooledSoundManager::SpooledSoundManager
 SpooledSoundManager::SpooledSoundManager(int unused0) {
 	// unused0 is the compiler's "in charge" flag: it sets up the virtual CChunkDataReceiver base.
-	if (unused0 != 0) {
-		_vb9619 = static_cast<CChunkDataReceiver *>(this);
-		_vb9619->m_nChunkID = 0x42534753;
-	}
+	// asm: the virtual base is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	_vb9619 = static_cast<CChunkDataReceiver *>(this);
+	_vb9619->m_nChunkID = 0x42534753;
 	m_position.m_Vector.v[1] = 0.0f;
 	m_position.m_Vector.v[0] = 0.0f;
 	// PS2: operator new(0x1c, __FILE__, line) then the constructor (PC: sizeof of the PC class)

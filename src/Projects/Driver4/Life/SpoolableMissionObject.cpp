@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x18dee0(PS2 crashes on random input) 0x18e070(hang) 0x18e238(crash) 0x18e260(crash)
+// STATUS: PORTED untested: 0x18dee0(PS2 crashes on random input) 0x18e070(hang) 0x18e238(crash) 0x18e260(crash) | all untested asm-reviewed line by line 2026-12-12
 // bucket: vecmath   PS2 file: Projects/Driver4/Life/SpoolableMissionObject.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/SpoolableMissionObject.cpp
 #include "dpl.h"

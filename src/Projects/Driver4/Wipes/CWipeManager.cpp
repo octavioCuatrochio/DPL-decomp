@@ -36,7 +36,7 @@ CWipeManager::~CWipeManager() {
 	static_cast<CUserCommandProxy *>(_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->UnregisterCommand(CAutoPtr_IUserCommand_int_{static_cast<IUserCommand *>(this)});
 	ResetWipes();
 	// the PS2 then walks m_wipe_ptrs with the (empty) element destructor and unlinks the ITimeFrame chain link (inlined ~ITimeFrame)
-	void_ri__chain__unlink_ITimeFrame__ri__chain__impl__DefaultGroupId_(*static_cast<link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *>(static_cast<ITimeFrame *>(this)));
+	// inlined ~ITimeFrame (chain unlink) at the end of the PS2 body: the ported base destructor does it after this body
 }
 
 // 0x2a4758 CWipeManager::SpeedDependentStep
@@ -169,7 +169,8 @@ void WipeDrawHelper::DrawColouredBlock(float x, float y, float width, float heig
 }
 
 // 0x2a4c68 CWipeManager::ProcessCommand
-void CWipeManager::ProcessCommand(char *unused0, char *szCommand) {
+void CWipeManager::ProcessCommand(char *szCommand, char *unused1) {
+	// the PS2 compares the FIRST string ($5; $6 unused): dpl.h's parameter names are swapped
 	int tally;
 	if (strcmp(szCommand, "igcs_enter") == 0 || strcmp(szCommand, "ingamemenu_enter") == 0) {
 		tally = m_draw_behind_tally + 1;

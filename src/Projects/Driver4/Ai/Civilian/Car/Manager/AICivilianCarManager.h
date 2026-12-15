@@ -13,7 +13,7 @@ AICivilianCarManagerClass::~AICivilianCarManagerClass() {
 	struct fixed_list_node_pointers *node = m_AICivilianCarList.m_end.next;
 	while (node != &m_AICivilianCarList.m_end) {
 		struct fixed_list_node_pointers *nextNode = node->next;
-		AICivilianCarClass *car = (AICivilianCarClass *)((char *)node + 0x10);
+		AICivilianCarClass *car = &((struct fixed_node_AICivilianCarClass_fuz__fixed_list_node_pointers_ *)node)->value;
 		car->m_journey.~AI__Civilian__Journey__Class();
 		node = nextNode;
 	}

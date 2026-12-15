@@ -178,7 +178,8 @@ void CLifeSystem::Step() {
 	AIManagerVehicleSpecificationAutoPtrVectorDriving.m_size = 0;
 	AIManagerVehicleSpecificationAutoPtrVectorParked.m_size = 0;
 	this->generateAIManagerVehicleSpecificationAutoPtrVector(AIManagerVehicleSpecificationAutoPtrVectorDriving, AIManagerVehicleSpecificationAutoPtrVectorParked);
-	((CSimulation *)_7hamster_g_aSingletons[0x54])->AIManagerMaximisePopulationOfVehicles(AIManagerVehicleSpecificationAutoPtrVectorDriving, AIManagerVehicleSpecificationAutoPtrVectorParked);
+	// ISimulation vtable slot 0x1c = vtable[3] Step (Initialise calls slot 0x2c, AIManagerMaximisePopulationOfVehicles)
+	((CSimulation *)_7hamster_g_aSingletons[0x54])->Step(AIManagerVehicleSpecificationAutoPtrVectorDriving, AIManagerVehicleSpecificationAutoPtrVectorParked);
 	GameCamera::GetInstance()->Step();
 	getLifeInstanceManager().Step();
 	this->m_characterManagerStepCounter = this->m_characterManagerStepCounter + 1;

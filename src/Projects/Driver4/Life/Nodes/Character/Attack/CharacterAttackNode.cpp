@@ -55,8 +55,8 @@ void Life__Node__Character__Attack__Class::OnInitialise(struct CAutoPtr_CLifePro
 	// struct ILifeActor *p;
 	// float result;
 	// int128_t vec1;
-	CAutoPtr_ILifeActor_int_ attackerCharacterActorPtr;
-	CAutoPtr_ILifeActor_int_ attackeeCharacterActorPtr;
+	CAutoPtr_ILifeActor_int_ attackerCharacterActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
+	CAutoPtr_ILifeActor_int_ attackeeCharacterActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	// inlined HamsterRandomClass reseed from the EE COP0 Count register (time-based, not reproducible)
 	uint32 t = AP_COP0_COUNT();
 	int32 constructionTime = ((ISimulation *)_7hamster_g_aSingletons[0x54])->constructionTime().time_;

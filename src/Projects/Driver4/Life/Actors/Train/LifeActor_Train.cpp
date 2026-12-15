@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Life/Actors/Train/LifeActor_Train.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Actors/Train/LifeActor_Train.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -13,7 +14,7 @@
 static inline float train_vu_rsqrt(float x) {
 	float ax = __builtin_fabsf(x);
 	if (ax == 0.0f) return vu0_from_bits(0x7f7fffffu);
-	return vu0_t(1.0 / __builtin_sqrt((double)ax));
+	return vu0_rsqrt(1.0f, ax);
 }
 // PS2 cvt.w.s: truncate toward zero, saturating.
 static inline int train_f2i(float f) {
@@ -314,7 +315,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_Train::Initialise(struct CAutoPtr_CLi
 	uint32 h = gadget.handle_m;
 	this->m_track = ((unsigned int)this->m_track < 1u) ? 1 : 0;
 	this->m_propModelHandle.handle_m = ((h & 0xffffu) >> 10) << 16 | (h & 0x3ffu);
-	CAutoPtr_ILifeActor_int_ result;
+	CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = static_cast<ILifeActor *>(this);
 	return result;
 }

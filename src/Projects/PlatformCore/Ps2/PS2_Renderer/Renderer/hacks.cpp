@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x335740(PureVirtualHandler: break trap) 0x3356c8 0x335718 (patch PS2 code via ps2_code.h, no-op on PC; PS2 code outside the test world)
+// STATUS: PORTED untested: 0x335740(PureVirtualHandler: break trap) 0x3356c8 0x335718 (patch PS2 code via ps2_code.h, no-op on PC; PS2 code outside the test world) | all untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/hacks.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/hacks.cpp
 #include "dpl.h"

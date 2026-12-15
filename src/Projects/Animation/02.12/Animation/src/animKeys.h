@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Animation/02.12/Animation/src/animKeys.h
 // Bodies: python3 -I tools/agent.py body Projects/Animation/02.12/Animation/src/animKeys.h
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -47,7 +48,7 @@ struct MAq AnimLib__nLerp(struct MAq &lhs, struct MAq &rhs, MAreal by) {
     fVar5 = (fVar5 * by - fVar8 * by) + fVar8 * 1.0f;
     fVar6 = (fVar6 * by - fVar9 * by) + fVar9 * 1.0f;
   }
-  fVar2 = 1.0f / SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
+  fVar2 = vu0_rsqrt(1.0f, fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
   AP_F4(MVar1.m_Quaternion)[0] = fVar3 * fVar2;
   AP_F4(MVar1.m_Quaternion)[1] = fVar4 * fVar2;
   AP_F4(MVar1.m_Quaternion)[2] = fVar5 * fVar2;

@@ -3,6 +3,7 @@
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/objects/dynamics/forward.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/objects/dynamics/forward.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -220,7 +221,7 @@ void dyInitialise(DYdynamics *p1, struct MAv3 *p2, struct MAq *p3, struct MAv3 *
   p1->field_0x54 = 0.0f;
   p1->field_0x58 = 0.0f;
   p1->field_0x5c = 0.0f;
-  fVar1 = 1.0f / SQRT(fVar2 * fVar2 + fVar3 * fVar3 + p3_z * p3_z + p3_w * p3_w);
+  fVar1 = vu0_rsqrt(1.0f, fVar2 * fVar2 + fVar3 * fVar3 + p3_z * p3_z + p3_w * p3_w);
   p1->field_0x20 = fVar2 * fVar1;
   p1->field_0x24 = fVar3 * fVar1;
   p1->field_0x28 = p3_z * fVar1;

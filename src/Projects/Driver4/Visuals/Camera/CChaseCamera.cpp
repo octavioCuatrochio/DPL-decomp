@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/CChaseCamera.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/CChaseCamera.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -224,7 +225,7 @@ void CChaseCamera::ApplyPitchLimit(struct MAv4 &heading) {
   heading_y2 = AP_F4(heading.m_Vector)[1];
   heading_z = AP_F4(heading.m_Vector)[2];
   heading_w = AP_F4(heading.m_Vector)[3];
-  fVar6 = 1.0f / SQRT(heading_x * heading_x + heading_y2 * heading_y2 + heading_z * heading_z + heading_w * heading_w);
+  fVar6 = vu0_rsqrt(1.0f, heading_x * heading_x + heading_y2 * heading_y2 + heading_z * heading_z + heading_w * heading_w);
   AP_SET4(heading.m_Vector, heading_x * fVar6 * 0.9848f, heading_y2 * fVar6 * 0.9848f, heading_z * fVar6 * 0.9848f, heading_w * fVar6 * 0.9848f);
   if (heading_y <= 0.17364f) {
     AP_F4(heading.m_Vector)[1] = -0.17364f;

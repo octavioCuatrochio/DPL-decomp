@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2aa8a0(ctor: PS2 crashes on every random input)
+// STATUS: PORTED untested: 0x2aa8a0(ctor: PS2 crashes on every random input) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/AudioVideo/Music/PS2/CMusicPS2.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/AudioVideo/Music/PS2/CMusicPS2.cpp
 #include "dpl.h"
@@ -70,7 +70,7 @@ CMusic::~CMusic() {
     }
   }
 
-  void_ri__chain__unlink_ITimeFrame__ri__chain__impl__DefaultGroupId_(*((link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *)&this->m_next));
+  // inlined ~ITimeFrame (chain unlink) at the end of the PS2 body: the ported base destructor does it after this body
 
   return;
 }
@@ -119,10 +119,10 @@ void CMusic::Step() {
 	uint32 status = info->status & 7;
 	if (status == 1) {
 		// the IOP wants more data
-		if (info->pIOPBuffer != nullptr && info->bufferSize != 0 && this->m_fileRequests._M_c.m_allocator.m_size == 0) {
+		if (info->pIOPBuffer != 0 && info->bufferSize != 0 && this->m_fileRequests._M_c.m_allocator.m_size == 0) {
 			if (this->m_currentOffset < this->m_dataSize) {
 				this->QueueRequest(REQ_SEEK, this->m_dataOffset + this->m_currentOffset, 0);
-				this->QueueRequest(REQ_READIOP, (uint32)(uintptr_t)this->m_pInfo->pIOPBuffer, this->m_pInfo->bufferSize);
+				this->QueueRequest(REQ_READIOP, this->m_pInfo->pIOPBuffer, this->m_pInfo->bufferSize);   // an IOP address (PS2 layout reply)
 				this->QueueRequest(REQ_SENDIOP, 1, 0x2000000);
 				this->QueueRequest(REQ_INCPTR, (uint32)(uintptr_t)&this->m_currentOffset, this->m_pInfo->bufferSize);
 				this->QueueRequest(REQ_FUNC, 1, 0);

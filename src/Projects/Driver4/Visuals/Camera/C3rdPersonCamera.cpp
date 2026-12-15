@@ -1,8 +1,9 @@
-// STATUS: PARTIAL dpl.h: Initialise has an extra unused0 param (PS2 is Initialise(CAutoPtr<const ICharacter>, bool): character in $5, bReset in $6); Initialise port crashes inside the real CCameraCollision ctor (same as CDeadPlayerCamera); untested: 0x297c00(every trial hit a PS2 FPU special value; reviewed twice vs asm)
+// STATUS: PARTIAL dpl.h: Initialise has an extra unused0 param (PS2 is Initialise(CAutoPtr<const ICharacter>, bool): character in $5, bReset in $6); Initialise port crashes inside the real CCameraCollision ctor (same as CDeadPlayerCamera); 0x297c00 reviewed line by line vs asm 2026-12-12 (fixed farPoint.w); its only test diff is 1 ULP in m_cCollision (opaque byte buffer holding floats, compared exactly)
 // note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: tester: Initialise FAIL m_cCollision.m_buffer.x[1,2,5,6].a PS2 61/16 port 62/18 (trial 0): float matrix bytes compared exactly, differences are PS2 truncating FPU rounding inside the natively-run ported CCameraCollision ctor; Initialise asm matches; Step UNTESTED (PS2 null crashes)
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/C3rdPersonCamera.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/C3rdPersonCamera.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -11,11 +12,7 @@
 
 // VU0 vrsqrt Q = vf0.w / sqrt(|x|), truncated, clamped to FLT_MAX
 static inline float vu0RsqrtQ(float x) {
-	double r = 1.0 / __builtin_sqrt(__builtin_fabs((double)x));
-	if (r >= 3.4028234663852886e38) return 3.4028234663852886e38f;
-	float f = (float)r;
-	if (__builtin_fabs((double)f) > r) f = __builtin_nextafterf(f, 0.0f);
-	return f;
+	return vu0_rsqrt(1.0f, x);   // the root rounded to a float first, then 1 / root (both toward zero), as PCSX2
 }
 
 // PS2 sqrt.s: sqrt(|x|)
@@ -260,6 +257,7 @@ void C3rdPersonCamera::Step() {
 		float t = (horiz - threshold) / divisor;
 		float farPoint[4];
 		for (int l = 0; l < 4; l++) farPoint[l] = (target[l] - c3[l]) * 1000.0f + c3[l];
+		farPoint[3] = 1.0f;   // asm 0x2984c8 (delay slot, always runs): swc1 1.0f, 0x11c($sp) = farPoint.w
 		t = -t;
 		if (1.0f < t) t = 1.0f;
 		float camY = c3[1];
@@ -268,7 +266,7 @@ void C3rdPersonCamera::Step() {
 		for (int l = 0; l < 4; l++) e[l] = farPoint[l] - c3[l];
 		float dd = ((e[0] * e[0] + e[1] * e[1]) + e[2] * e[2]) + e[3] * e[3];
 		float y = ((AP_F4(position.m_Vector)[1] + height) - camY) * t + c3[1];
-		if (!(dd < 1e-10f)) {
+		if (!(dd < BITCAST(float, 0x2edbe6feu))) {
 			float q = vu0RsqrtQ(dd);
 			float dirY = e[1] * q + 0.3f;
 			if (0.0f < dirY) y = y - dirY * 0.4f;

@@ -1,13 +1,14 @@
-// STATUS: PORTED untested: 0x185648(ctor) 0x185960(RegisterData) 0x185b98(Initialise) 0x185e00(Step): PS2 crashes on every random input
+// STATUS: PORTED untested: 0x185648(ctor) 0x185960(RegisterData) 0x185b98(Initialise) 0x185e00(Step): PS2 crashes on every random input | asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Driver4/Life/LifeEventData.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/LifeEventData.cpp
 #include "dpl.h"
 
 // 0x185648 CLifeEventData::CLifeEventData
 CLifeEventData::CLifeEventData(int unused0) {
-	// unused0 is the PS2 __in_chrg flag (virtual base CChunkDataReceiver); vtable stores have no PC equivalent.
+	// The virtual base CChunkDataReceiver is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built
+	// most-derived only (PC callers and the PS2 ones): always in charge. Vtable stores have no PC equivalent.
 	// m_debug's CLifeDebug() runs before this body, as on the PS2.
-	if (unused0 != 0) this->m_nChunkID = 0x5f5f4d45;
+	this->m_nChunkID = 0x5f5f4d45;
 	this->m_bDataLoaded = false;
 	this->m_bInitialised = false;
 	this->m_dataObjects.m_fingerprint.m_eventID = -1;

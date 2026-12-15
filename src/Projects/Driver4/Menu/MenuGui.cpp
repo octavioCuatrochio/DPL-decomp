@@ -63,9 +63,8 @@ void CMenuGui::ClearVariables() {
 CMenuGui::CMenuGui(int unused0) {
 	// The PS2 constructor also initialises the virtual-base chunk receiver ("RMDL" id) and the vtables;
 	// on PC those are set up by the compiler. In-charge only (asm 0x1e2524): the virtual base's chunk id.
-	if (unused0 != 0) {
-		this->CChunkDataReceiver::m_nChunkID = 0x4c444d52;
-	}
+	// asm: the virtual base is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	this->CChunkDataReceiver::m_nChunkID = 0x4c444d52;
 	m_ScreensList.m_size = 0;
 	m_ScreenIndexStackList.m_allocator.m_num_freed = 0;
 	m_ScreenIndexStackList.m_allocator.m_size = 0;
@@ -1140,7 +1139,7 @@ struct CMenuScreen *CMenuScreen___PlacementConstructObjects_CMenuScreen_(size_t 
   size_t i;
   
   i = 0;
-  base = (CMenuScreen *)(((SpoolManager *)(_7hamster_g_aSingletons[0x4b]))->SpoolManager::SuperRegionBufferAlloc(num * 0x18c));
+  base = (CMenuScreen *)(((SpoolManager *)(_7hamster_g_aSingletons[0x4b]))->SpoolManager::SuperRegionBufferAlloc(num * sizeof(CMenuScreen)));   // PS2 0x18c each
   if (num != 0) {
     this_ = base;
     do {

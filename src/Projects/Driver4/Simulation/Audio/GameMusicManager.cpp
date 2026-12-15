@@ -191,7 +191,7 @@ CGameMusicManager::~CGameMusicManager() {
   ((CMusicSystem *)((this->m_piMusicSystem).m_pPointer))->CMusicSystem::Stop();
   (this->m_piMusicSystem).m_pPointer = (CMusicSystem *)0x0;
 
-  void_ri__chain__unlink_ITimeFrame__ri__chain__impl__DefaultGroupId_(*((link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *)&this->m_next));
+  // inlined ~ITimeFrame (chain unlink) at the end of the PS2 body: the ported base destructor does it after this body
 
   return;
 }

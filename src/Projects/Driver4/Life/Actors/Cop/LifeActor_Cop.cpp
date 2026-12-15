@@ -31,7 +31,7 @@ struct CAutoPtr_ILifeActor_int_ CLifeActor_Cop::Initialise(struct CAutoPtr_CLife
 	if ((flags & 1) != 0) {
 		this->Create();
 	}
-	struct CAutoPtr_ILifeActor_int_ result;
+	struct CAutoPtr_ILifeActor_int_ result = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	result.m_pPointer = (struct ILifeActor *)this;
 	return result;
 }

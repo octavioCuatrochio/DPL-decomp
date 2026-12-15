@@ -392,6 +392,43 @@ class Tables:
             # `void *x[1]` (gen_port_headers), so it is compared as a pointer, not as the raw low byte
             if re.match(r"buffer<ri_detail::type_traits::type_with_alignment::impl<4>::type, ?4>$", key):
                 t["fields"] = [{"n": "x", "o": 0, "t": {"k": "a", "n": 1, "of": {"k": "p", "to": {"k": "o", "s": 0}}}}]
+        # ri::singleton<X> storage (typed_node<X>::type, a raw buffer<impl<4>::type,N>) holds the singleton object:
+        # describe it as X, so the tester and the recorder convert it field by field (the factory/cage handler
+        # tables: raw PC bytes made the PS2 jump through garbage creator pointers). Only when X is known and the
+        # buffer's PS2 size is X's size; tables.cpp static_asserts the native buffer holds a native X.
+        norm = lambda s: re.sub(r"\b\w+::", "", s).replace(" ", "")
+        self.singleton_views = []
+        for key, t in self.types.items():
+            m = re.match(r"typed_node<(.*)>$", key.strip())
+            if not m:
+                continue
+            for f in t["fields"]:
+                if f["n"] != "type" or f["t"].get("k") != "s" or f["t"]["t"] not in self.types:
+                    continue
+                bsize = self.types[f["t"]["t"]].get("size")
+                want = norm(m.group(1))
+                cands = [k for k, x in self.types.items() if not x.get("enum") and not k.startswith("typed_node<")
+                         and not k.endswith("@nv") and norm(k) == want and x.get("size") == bsize]
+                if len(cands) == 1:
+                    f["t"] = {"k": "s", "t": cands[0]}
+                    self.singleton_views.append((t["c"], self.types[cands[0]]["c"], self.types[cands[0]]["union"]))
+        # CContainedNonHamsterObject<X>::m_buffer (raw aligned storage) holds a placement-constructed X: describe it
+        # as X too, or the PS2 bytes land at PS2 offsets inside the PC X (CChaseCamera_LookAround::Draw read its
+        # contained CVehicleChaseCamera's m_FOVAdjust as 0). Same conditions and static_assert as the singletons.
+        for key, t in self.types.items():
+            m = re.match(r"CContainedNonHamsterObject<(.*)>$", key.strip())
+            if not m:
+                continue
+            for f in t["fields"]:
+                if f["n"] != "m_buffer" or f["t"].get("k") != "s" or f["t"]["t"] not in self.types:
+                    continue
+                bsize = self.types[f["t"]["t"]].get("size")
+                want = norm(m.group(1))
+                cands = [k for k, x in self.types.items() if not x.get("enum") and not k.startswith("CContainedNonHamsterObject<")
+                         and not k.endswith("@nv") and norm(k) == want and x.get("size") == bsize]
+                if len(cands) == 1:
+                    f["t"] = {"k": "s", "t": cands[0]}
+                    self.singleton_views.append((t["c"], self.types[cands[0]]["c"], self.types[cands[0]]["union"], "m_buffer"))
         self.place_virtual_bases()
         for key in sorted(g.enum_names):
             t = g.T[g.by_name[key]]
@@ -595,6 +632,9 @@ class Tables:
                 else:
                     ent.append(f"{{__builtin_offsetof({c}, {f['n']}), sizeof((({c} *)0)->{f['n']}), nullptr, nullptr, {tail}}}")
             L.append(f"static const NField F{T['id']}[] = {{{', '.join(ent) or '{}'}}};")
+        for node_c, x_c, x_union, *fld in getattr(self, "singleton_views", []):
+            L.append(f"static_assert(sizeof(((struct {node_c} *)0)->{fld[0] if fld else 'type'}) >= sizeof({'union' if x_union else 'struct'} {x_c}), "
+                     f"\"singleton storage smaller than its object: {x_c}\");")
         L.append("const NType kTypes[] = {")
         for key in order:
             T = self.types[key]

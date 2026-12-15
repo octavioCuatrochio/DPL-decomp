@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/LightingEnvironment/LightingEnvironment.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/LightingEnvironment/LightingEnvironment.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -1312,7 +1313,7 @@ void LightingEnvironment::OnDataEvent(void *event_data, void *user_data) {
 	}
 	RuntimeInstRef &ref = event->m_smash_data.m_static->m_instance_ref;
 	uint32_t index = ref.m_index;
-	static_inst__Instance &instance = ref.m_region->m_config.m_instance_data->m_instances[index];
+	static_inst__Instance &instance = dpl_ptr32<static_inst__Instance>(ref.m_region->m_config.m_instance_data->m_instances)[index];
 	if (((instance.m_position_x >> 20) & 2) == 0) {
 		return;
 	}

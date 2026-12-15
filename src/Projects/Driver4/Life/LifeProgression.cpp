@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x1899a8(PS2 crashes on all inputs) 0x18a400(PS2 crashes) 0x18aab0(PS2 crashes) 0x18ab68(PS2 crashes) 0x18ac48(PS2 crashes) 0x18acb8(PS2 crashes) fails: 0x189628(CreateObject result compared as raw bytes) 0x18b160(m_lifeEvents=null: PS2 sdl/sdr stores to low memory not trapped, port segfaults) 0x18b500(PS2 calls std::find 0x3a0738, not declared in dpl.h; done inline)
+// STATUS: PORTED untested: 0x1899a8(PS2 crashes on all inputs) 0x18a400(PS2 crashes) 0x18aab0(PS2 crashes) 0x18ab68(PS2 crashes) 0x18ac48(PS2 crashes) 0x18acb8(PS2 crashes) fails: 0x189628(CreateObject result compared as raw bytes) 0x18b160(m_lifeEvents=null: PS2 sdl/sdr stores to low memory not trapped, port segfaults) 0x18b500(PS2 calls std::find 0x3a0738, not declared in dpl.h; done inline) | untested functions asm-reviewed line by line 2026-12-12 (0x18a400 too)
 // bucket: manual   PS2 file: Projects/Driver4/Life/LifeProgression.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/LifeProgression.cpp
 #include "dpl.h"
@@ -1056,7 +1056,7 @@ struct CLifeProgression &GetLifeProgression() {
 // 0x18ae98 CLifeProgression::CreateProgressionObject
 struct CLifeProgression *CLifeProgression::CreateProgressionObject() {
   if (g_lifeProgressionPtr == nullptr) {
-    void *mem = operator_new(0x10dc, (char *)"z:/Projects/Driver4/Life/LifeProgression.cpp", 0xc7);
+    void *mem = operator_new(sizeof(CLifeProgression), (char *)"z:/Projects/Driver4/Life/LifeProgression.cpp", 0xc7);
     g_lifeProgressionPtr = new (mem) CLifeProgression();
   }
   return g_lifeProgressionPtr;

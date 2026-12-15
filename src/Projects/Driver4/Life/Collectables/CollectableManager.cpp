@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x1d5ce8(PS2 crash on garbage list node) 0x1d5d78(PS2 crash on garbage list node) 0x1d64f0(PS2 null m_end.next every trial) 0x1d7540(PS2 crash on garbage list node)
+// STATUS: PORTED untested: 0x1d5ce8(PS2 crash on garbage list node) 0x1d5d78(PS2 crash on garbage list node) 0x1d64f0(PS2 null m_end.next every trial) 0x1d7540(PS2 crash on garbage list node) | all untested asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Life/Collectables/CollectableManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Collectables/CollectableManager.cpp
 #include "dpl.h"

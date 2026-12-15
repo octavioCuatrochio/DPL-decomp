@@ -298,8 +298,9 @@ bool CMovie::Step() {
 				this->m_haltReason = (eHaltReason)6;
 				return this->m_bPlaying;
 			}
-			audio.m_pCopyInfo->pSrc = pSrc;
-			audio.m_pCopyInfo->pDest = audio.m_pAddr;
+			// IOP addresses, sent to the IOP in its 32-bit layout
+			audio.m_pCopyInfo->pSrc = (uint32_t)(uintptr_t)pSrc;
+			audio.m_pCopyInfo->pDest = (uint32_t)(uintptr_t)audio.m_pAddr;
 			audio.m_pRPCClient->Send(eRPC_WAIT, (size & 0xffffff) | 0x21000000, audio.m_pCopyInfo, 0x40, nullptr, 0);
 			audio.m_pAddr = audio.m_pAddr + size;
 			audio.m_bytesRemaining = audio.m_bytesRemaining - size;

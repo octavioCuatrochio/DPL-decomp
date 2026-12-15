@@ -1,5 +1,6 @@
 // STATUS: PORTED untested: 0x2cb838 0x2cb8a8(PS2 null crash on every input; reviewed) tester gaps: CreateInPlace (raw buffer compares PS2 vtable words), ~CTowTruck (virtual dtor of tester-typed m_piVehicle runs only on PS2), CoreInitialise (int-typed callback-data arg holds a truncated 64-bit pointer)
 // note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: tester: CreateInPlace_CTowTruck port crash 11 (SIGSEGV) on placement-new into the tester's raw arg0 buffer (PS2-size buffer, 64-bit object larger; 18/20 trials); all other funcs PASS/UNTESTED; port matches asm
+// note (retest 2026-12-14, classified): GetPassengers 0x3cd388 = random passenger stack pointer (PS2 8-byte / PC 16-byte elements); SetCustomCarData 0x3cc590 m_pParams = PC offset
 // bucket: manual   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Specials/CTowTruck.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Specials/CTowTruck.cpp
 #include "dpl.h"

@@ -3,6 +3,7 @@
 // bucket: manual   PS2 file: Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/CHamsterObjectCreator.h
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/CHamsterObjectCreator.h
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -64,13 +65,11 @@ creator_function_return_type hamster__CHamsterObjectCreator_PersonalityClass__Pe
 
 // 0x3975f0 hamster::CHamsterObjectCreator<AITrafficlightSingletonClass, AITrafficlightSingletonClass>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AITrafficlightSingletonClass__AITrafficlightSingletonClass___Create() {
-  AI__TrafficLight__AITrafficLightManager *this_;
-  Driver4__Class *pCVar1;
-  
-  this_ = (AI__TrafficLight__AITrafficLightManager *)(__builtin_new(sizeof(AI__TrafficLight__AITrafficLightManager)));
-  pCVar1 = AI__Game__driver4Ptr();
-  ((AI__TrafficLight__AITrafficLightManager *)(this_))->AI__TrafficLight__AITrafficLightManager::initialise(pCVar1->m_AITrafficLightJunctionArraySize, pCVar1->m_AITrafficLightJunctionArray, pCVar1->m_AITrafficLightArray);
-  return this_;
+  // PS2: __builtin_new(0x10) = sizeof(AITrafficlightSingletonClass)
+  AITrafficlightSingletonClass *singleton = (AITrafficlightSingletonClass *)(__builtin_new(sizeof(AITrafficlightSingletonClass)));
+  Driver4__Class *driver4 = AI__Game__driver4Ptr();
+  singleton->m_AITrafficLightManager.AI__TrafficLight__AITrafficLightManager::initialise(driver4->m_AITrafficLightJunctionArraySize, dpl_ptr32<struct AI__TrafficLight__Junction__Class>(driver4->m_AITrafficLightJunctionArray), dpl_ptr32<struct Class__8_15720>(driver4->m_AITrafficLightArray));
+  return singleton;
 }
 
 // 0x398630 hamster::CHamsterObjectCreator<AttractorManager, AttractorManager>::Create
@@ -78,8 +77,8 @@ creator_function_return_type hamster__CHamsterObjectCreator_AttractorManager__At
   AttractorManager *pvVar1;
   
   pvVar1 = (AttractorManager *)(__builtin_new(sizeof(AttractorManager)));
-  (*(uint32_t *)&pvVar1->m_super_region.m_size) = 0;
-  (*(uint32_t *)&pvVar1->m_region.m_size) = 0;
+  pvVar1->m_super_region.m_size = 0;
+  pvVar1->m_region.m_size = 0;
   ::new ((void *)(((attractor__DynamicMap *)&pvVar1->m_dynamic_map))) attractor__DynamicMap();
   return pvVar1;
 }
@@ -230,8 +229,8 @@ creator_function_return_type hamster__CHamsterObjectCreator_SceneDataManager__Sc
   SceneDataManager *pvVar1;
   
   pvVar1 = (SceneDataManager *)(__builtin_new(sizeof(SceneDataManager)));
-  (*(uint32_t *)&pvVar1->m_observers.m_size) = 0;
-  (*(uint32_t *)&pvVar1->m_scene_data.m_size) = 0;
+  pvVar1->m_observers.m_size = 0;
+  pvVar1->m_scene_data.m_size = 0;
   pvVar1->m_interior_scene_data.m_pPointer = 0;
   return pvVar1;
 }
@@ -580,11 +579,10 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystemCommentLo
 
 // 0x3a1238 hamster::CHamsterObjectCreator<CLifeSystemRandom, CLifeSystemRandom>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystemRandom__CLifeSystemRandom___Create() {
-  HamsterRandomClass *this_;
-  
-  this_ = (HamsterRandomClass *)(__builtin_new(sizeof(HamsterRandomClass)));
-  ((HamsterRandomClass *)(this_))->HamsterRandomClass::seed(0x1e22b);
-  return this_;
+  // PS2: __builtin_new(0x48) = sizeof(CLifeSystemRandom)
+  CLifeSystemRandom *random = (CLifeSystemRandom *)(__builtin_new(sizeof(CLifeSystemRandom)));
+  random->m_rand.HamsterRandomClass::seed(0x1e22b);
+  return random;
 }
 
 // 0x3a1278 hamster::CHamsterObjectCreator<CLifeSystemSpoolCentre, CLifeSystemSpoolCentre>::Create
@@ -616,7 +614,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CActiveNodeCollectio
   creator_function_return_type p;
   
   pvVar1 = (CActiveNodeCollectionManager *)(__builtin_new(sizeof(CActiveNodeCollectionManager)));
-  (*(uint32_t *)&pvVar1->m_ActionList.m_size) = 0;
+  pvVar1->m_ActionList.m_size = 0;
   p = hamster__CreateObject(EFactoryType_ActiveLifeNodeCollection);
   hamster__GetFactoryName(EFactoryType_ActiveLifeNodeCollection);
   (*(creator_function_return_type *)&pvVar1->m_pActiveCollection.m_pPointer) = p;
@@ -648,25 +646,23 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeEntityManager__
 
 // 0x3a46d0 hamster::CHamsterObjectCreator<CLifePropertyStream, CLifePropertyStream>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifePropertyStream__CLifePropertyStream___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  puVar1[2] = 0;
-  puVar1[3] = 0;
-  puVar1[4] = 0;
-  return puVar1;
+  // PS2: __builtin_new(0x2c) = sizeof(CLifePropertyStream); words 0x0..0x10 cleared
+  CLifePropertyStream *o = (CLifePropertyStream *)(__builtin_new(sizeof(CLifePropertyStream)));
+  o->m_nObjects = 0;
+  o->m_iCurrent = 0;
+  o->m_pCurrent = nullptr;
+  o->m_DataLength = 0;
+  o->m_pData = nullptr;
+  return o;
 }
 
 // 0x3a4708 hamster::CHamsterObjectCreator<CNetworkDataCollection, CNetworkDataCollection>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CNetworkDataCollection__CNetworkDataCollection___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  return puVar1;
+  // PS2: __builtin_new(0xc) = sizeof(CNetworkDataCollection); words 0x0, 0x4 cleared
+  CNetworkDataCollection *o = (CNetworkDataCollection *)(__builtin_new(sizeof(CNetworkDataCollection)));
+  o->m_DataLength = 0;
+  o->m_pRawData = nullptr;
+  return o;
 }
 
 // 0x3a4ba8 hamster::CHamsterObjectCreator<CLifeNodeFactory, CLifeNodeFactory>::Create
@@ -684,50 +680,46 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifePermanentSoundB
   CLifePermanentSoundBankTable *pvVar1;
   
   pvVar1 = (CLifePermanentSoundBankTable *)(__builtin_new(sizeof(CLifePermanentSoundBankTable)));
-  (*(uint32_t *)&pvVar1->m_vBanks.m_size) = 0;
+  pvVar1->m_vBanks.m_size = 0;
   return pvVar1;
 }
 
 // 0x3a4bf8 hamster::CHamsterObjectCreator<CScriptCounterCollection, CScriptCounterCollection>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CScriptCounterCollection__CScriptCounterCollection___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  return puVar1;
+  // PS2: __builtin_new(8) = sizeof(CScriptCounterCollection); both words cleared
+  CScriptCounterCollection *o = (CScriptCounterCollection *)(__builtin_new(sizeof(CScriptCounterCollection)));
+  o->m_DataLength = 0;
+  o->m_pRawData = nullptr;
+  return o;
 }
 
 // 0x3a4c20 hamster::CHamsterObjectCreator<CLifeSpooledSoundBankTable, CLifeSpooledSoundBankTable>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeSpooledSoundBankTable__CLifeSpooledSoundBankTable___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  puVar1[1] = 0;
-  puVar1[2] = 0xffffffff;
-  *puVar1 = 0;
-  *(uint8_t *)(puVar1 + 3) = 0;
-  return puVar1;
+  // PS2: __builtin_new(0x10) = sizeof(CLifeSpooledSoundBankTable): position (0, 0), bank -1, not registered
+  CLifeSpooledSoundBankTable *o = (CLifeSpooledSoundBankTable *)(__builtin_new(sizeof(CLifeSpooledSoundBankTable)));
+  AP_F4(o->m_position.m_Vector)[1] = 0.0f;
+  o->m_bank = -1;
+  AP_F4(o->m_position.m_Vector)[0] = 0.0f;
+  o->m_bRegistered = false;
+  return o;
 }
 
 // 0x3a4c58 hamster::CHamsterObjectCreator<CStringCollection, CStringCollection>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CStringCollection__CStringCollection___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  return puVar1;
+  // PS2: __builtin_new(8) = sizeof(CStringCollection); both words cleared
+  CStringCollection *o = (CStringCollection *)(__builtin_new(sizeof(CStringCollection)));
+  o->m_DataLength = 0;
+  o->m_pData = nullptr;
+  return o;
 }
 
 // 0x3a4c80 hamster::CHamsterObjectCreator<CWireCollectionManager, CWireCollectionManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CWireCollectionManager__CWireCollectionManager___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  *puVar1 = 0;
-  puVar1[1] = 0;
-  return puVar1;
+  // PS2: __builtin_new(0xc) = sizeof(CWireCollectionManager); words 0x0, 0x4 cleared
+  CWireCollectionManager *o = (CWireCollectionManager *)(__builtin_new(sizeof(CWireCollectionManager)));
+  o->m_DataLength = 0;
+  o->m_pDataBlock = nullptr;
+  return o;
 }
 
 // 0x3a4ca8 hamster::CHamsterObjectCreator<CActorSets, CActorSets>::Create
@@ -741,13 +733,10 @@ creator_function_return_type hamster__CHamsterObjectCreator_CActorSets__CActorSe
 
 // 0x3a5c30 hamster::CHamsterObjectCreator<CLifeNode_VEditLaunch, ILifeNode>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeNode_VEditLaunch__ILifeNode___Create() {
-  BaseLifeNode *this_;
-  
-  this_ = (BaseLifeNode *)(__builtin_new(sizeof(BaseLifeNode)));
-  new ((void *)(this_)) BaseLifeNode();
-  new ((void *)(this_)) CLifeNode_VEditLaunch;
-  new ((void *)((WireCollection *)(this_ + 1))) WireCollection();
-  return this_;
+  // PS2: __builtin_new(0x30); BaseLifeNode ctor, the CLifeNode_VEditLaunch vtable, the WireCollection member ctor
+  // (the implicit constructor; m_bEnabled is left uninitialised as on the PS2)
+  CLifeNode_VEditLaunch *node = new (__builtin_new(sizeof(CLifeNode_VEditLaunch))) CLifeNode_VEditLaunch;
+  return static_cast<ILifeNode *>(node);
 }
 
 // 0x3a8288 hamster::CHamsterObjectCreator<CLifeSceneData, CLifeSceneData>::Create
@@ -755,7 +744,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeSceneData__CLif
   CLifeSceneData *pvVar1;
   
   pvVar1 = (CLifeSceneData *)(__builtin_new(sizeof(CLifeSceneData)));
-  (*(uint32_t *)&pvVar1->m_vModules.m_size) = 0;
+  pvVar1->m_vModules.m_size = 0;
   return pvVar1;
 }
 
@@ -1148,7 +1137,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CParticleEffectTest_
 // 0x3b2408 hamster::CHamsterObjectCreator<CSimulation, ISimulation>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSimulation__ISimulation___Create() {
 	CSimulation *object = new CSimulation();
-	object->m_constructionTime.time_ = (int32)__builtin_readcyclecounter();
+	object->m_constructionTime.time_ = (int32)AP_COP0_COUNT();   // mfc0 $2, $9 (COP0 Count), not the host TSC
 	return static_cast<ISimulation *>(object);
 }
 
@@ -1174,46 +1163,30 @@ creator_function_return_type hamster__CHamsterObjectCreator_CCharacterSoundManag
 
 // 0x3b2c00 hamster::CHamsterObjectCreator<CCollisionSoundManager, CCollisionSoundManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CCollisionSoundManager__CCollisionSoundManager___Create() {
-  uint8_t *puVar1;
-  COneTimeSound *pCVar2;
-  uint32_t *puVar3;
-  int iVar4;
-  
-  iVar4 = 5;
-  puVar1 = (uint8_t *)(__builtin_new(sizeof(uint8_t)));
-  pCVar2 = (COneTimeSound *)(puVar1 + 0x20);
-  do {
-    iVar4 = iVar4 + -1;
-    new ((void *)(pCVar2)) COneTimeSound();
-    pCVar2 = pCVar2 + 1;
-  } while (iVar4 != -1);
-  pCVar2 = (COneTimeSound *)(puVar1 + 0x140);
-  iVar4 = 2;
-  puVar3 = (uint32_t *)(puVar1 + 0x18c);
-  do {
-    iVar4 = iVar4 + -1;
-    new ((void *)(pCVar2)) COneTimeSound();
-    pCVar2 = pCVar2 + 2;
-    puVar3[-3] = 0;
-    puVar3[-2] = 0;
-    puVar3[-1] = 0;
-    puVar3[1] = 0x3c23d70a;
-    puVar3[2] = 0x3c23d70a;
-    *puVar3 = 0;
-    puVar3 = puVar3 + 0x18;
-  } while (iVar4 != -1);
-  *puVar1 = 0;
-  return puVar1;
+  // PS2: __builtin_new(0x270) = sizeof(CCollisionSoundManager); the 6 channels, then the 3 scrapes (CScrapeSound ctor inlined)
+  CCollisionSoundManager *manager = (CCollisionSoundManager *)(__builtin_new(sizeof(CCollisionSoundManager)));
+  for (int i = 0; i < 6; i++) new ((void *)(&manager->m_channels[i])) COneTimeSound();
+  for (int i = 0; i < 3; i++) {
+    CScrapeSound &scrape = manager->m_cScrapes[i];
+    new ((void *)(&scrape.m_channel)) COneTimeSound();
+    scrape.m_pScrape = nullptr;
+    scrape.m_alive = 0;
+    scrape.m_volume.value = 0.0f;
+    scrape.m_volume.incStep = 0.01f;   // 0x3c23d70a
+    scrape.m_volume.decStep = 0.01f;
+    scrape.m_volume.target = 0.0f;
+  }
+  manager->m_bInitialised = false;
+  return manager;
 }
 
 // 0x3b2dd0 hamster::CHamsterObjectCreator<CCopSoundManager, CCopSoundManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CCopSoundManager__CCopSoundManager___Create() {
-  uint8_t *puVar1;
-  
-  puVar1 = (uint8_t *)(__builtin_new(sizeof(uint8_t)));
-  new ((void *)((COneTimeSound *)(puVar1 + 0x10))) COneTimeSound();
-  *puVar1 = 0;
-  return puVar1;
+  // PS2: __builtin_new(0x70) = sizeof(CCopSoundManager)
+  CCopSoundManager *manager = (CCopSoundManager *)(__builtin_new(sizeof(CCopSoundManager)));
+  new ((void *)(&manager->m_cChannel)) COneTimeSound();
+  manager->m_bInitialised = false;
+  return manager;
 }
 
 // 0x3b2e08 hamster::CHamsterObjectCreator<CGameMusicManager, CGameMusicManager>::Create
@@ -1245,20 +1218,11 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGunSoundManager__CG
 
 // 0x3b3638 hamster::CHamsterObjectCreator<CObjectSoundManager, CObjectSoundManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CObjectSoundManager__CObjectSoundManager___Create() {
-  CObjectSound *pCVar1;
-  CObjectSound *this_;
-  int iVar2;
-  
-  iVar2 = 0xf;
-  pCVar1 = (CObjectSound *)(__builtin_new(sizeof(CObjectSound)));
-  this_ = pCVar1;
-  do {
-    iVar2 = iVar2 + -1;
-    new ((void *)(this_)) CObjectSound();
-    this_ = this_ + 1;
-  } while (iVar2 != -1);
-  new ((void *)((COneTimeSound *)(pCVar1 + 0x10))) COneTimeSound();
-  return pCVar1;
+  // PS2: __builtin_new(0x240) = sizeof(CObjectSoundManager); the 16 channels, then the chopper sound
+  CObjectSoundManager *manager = (CObjectSoundManager *)(__builtin_new(sizeof(CObjectSoundManager)));
+  for (int i = 0; i < 16; i++) new ((void *)(&manager->m_channels[i])) CObjectSound();
+  new ((void *)(&manager->m_chopper)) COneTimeSound();
+  return manager;
 }
 
 // 0x3b36a8 hamster::CHamsterObjectCreator<CReverbSoundManager, CReverbSoundManager>::Create
@@ -1292,11 +1256,10 @@ creator_function_return_type hamster__CHamsterObjectCreator_CVehicleSoundSpecMan
 
 // 0x3b3968 hamster::CHamsterObjectCreator<CWheelSoundManager, CWheelSoundManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CWheelSoundManager__CWheelSoundManager___Create() {
-  uint8_t *puVar1;
-  
-  puVar1 = (uint8_t *)(__builtin_new(sizeof(uint8_t)));
-  *puVar1 = 0;
-  return puVar1;
+  // PS2: __builtin_new(0x14) = sizeof(CWheelSoundManager)
+  CWheelSoundManager *manager = (CWheelSoundManager *)(__builtin_new(sizeof(CWheelSoundManager)));
+  manager->m_bInitialised = false;
+  return manager;
 }
 
 // 0x3b43e8 hamster::CHamsterObjectCreator<CCharacter, ICharacter>::Create
@@ -1324,23 +1287,16 @@ creator_function_return_type hamster__CHamsterObjectCreator_CCharacterManager__C
 
 // 0x3b5188 hamster::CHamsterObjectCreator<CCharacterTargetManager, CCharacterTargetManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CCharacterTargetManager__CCharacterTargetManager___Create() {
-  uint32_t *puVar1;
-  CTarget *this_;
-  int iVar2;
-  
-  iVar2 = 0x1f;
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  this_ = (CTarget *)(puVar1 + 4);
-  do {
-    iVar2 = iVar2 + -1;
-    new ((void *)(this_)) CTarget();
-    this_ = this_ + 1;
-  } while (iVar2 != -1);
-  *puVar1 = 0;
+  // PS2: __builtin_new(0x810) = sizeof(CCharacterTargetManager); the 32 CTargets of m_a_targetArray (+0x10,
+  // stride 0x40) constructed in order, then the head / counts cleared around the cage registration
+  CCharacterTargetManager *mgr = (CCharacterTargetManager *)(__builtin_new(sizeof(CCharacterTargetManager)));
+  for (int i = 0; i < 32; i++)
+    new ((void *)&mgr->m_a_targetArray[i]) CTarget();
+  mgr->m_p_targetHead.m_pPointer = nullptr;
   hamster__CreateCageObject(ECageType_CharacterTarget,0x82);
-  puVar1[1] = 0;
-  puVar1[2] = 0;
-  return puVar1;
+  mgr->m_uiNumTargets = 0;
+  mgr->m_uiTargetArrayCount = 0;
+  return mgr;
 }
 
 // 0x3b57c0 hamster::CHamsterObjectCreator<CWeaponsStore, IWeaponsStore>::Create
@@ -1582,15 +1538,14 @@ creator_function_return_type hamster__CHamsterObjectCreator_CWipeManager__CWipeM
 
 // 0x3c65c0 hamster::CHamsterObjectCreator<CBinaryKeyFrameAnimationLoader, CBinaryKeyFrameAnimationLoader>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CBinaryKeyFrameAnimationLoader__CBinaryKeyFrameAnimationLoader___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  puVar1[1] = 0;
-  *puVar1 = 0xffffffff;
-  puVar1[3] = 0;
-  puVar1[4] = 0;
-  puVar1[5] = 0;
-  return puVar1;
+  // PS2: __builtin_new(0x1c) = sizeof(CBinaryKeyFrameAnimationLoader): no file (-1), no buffer, no clips
+  CBinaryKeyFrameAnimationLoader *o = (CBinaryKeyFrameAnimationLoader *)(__builtin_new(sizeof(CBinaryKeyFrameAnimationLoader)));
+  o->m_animation_data_buffer = nullptr;
+  o->m_fp = (RI_HFILE)-1;
+  o->m_pClipMem = nullptr;
+  o->m_nClipsToLoad = 0;
+  o->m_iNextClip = 0;
+  return o;
 }
 
 // 0x3c6600 hamster::CHamsterObjectCreator<CAnimClipsManager, CAnimClipsManager>::Create
@@ -1826,11 +1781,10 @@ creator_function_return_type hamster__CHamsterObjectCreator_CHamsterInitialisati
 
 // 0x3c99d0 hamster::CHamsterObjectCreator<HAnimSystem, HAnimSystem>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_HAnimSystem__HAnimSystem___Create() {
-  uint32_t *puVar1;
-  
-  puVar1 = (uint32_t *)(__builtin_new(8));
-  *puVar1 = 0;
-  return puVar1;
+  // PS2: __builtin_new(4) = sizeof(HAnimSystem); the skeleton manager pointer cleared
+  HAnimSystem *o = (HAnimSystem *)(__builtin_new(sizeof(HAnimSystem)));
+  o->m_p_SkeletonManager.m_pPointer = nullptr;
+  return o;
 }
 
 // 0x3caa20 hamster::CHamsterObjectCreator<COSControl, IOSControl>::Create
@@ -2053,11 +2007,8 @@ creator_function_return_type hamster__CHamsterObjectCreator_CVehicleManager__IVe
 
 // 0x3d8ab8 hamster::CHamsterObjectCreator<IVehicleSpecificationInternal, IVehicleSpecification>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_IVehicleSpecificationInternal__IVehicleSpecification___Create() {
-  CVehicleSpecification *this_;
-  
-  this_ = (CVehicleSpecification *)(__builtin_new(sizeof(CVehicleSpecification)));
-  new ((void *)(this_)) CVehicleSpecification();
-  new ((void *)(this_)) IVehicleSpecificationInternal;
-  return this_;
+  // PS2: __builtin_new(0x1f60); CVehicleSpecification ctor, then the IVehicleSpecificationInternal vtable (implicit ctors)
+  IVehicleSpecificationInternal *spec = new (__builtin_new(sizeof(IVehicleSpecificationInternal))) IVehicleSpecificationInternal;
+  return static_cast<IVehicleSpecification *>(spec);
 }
 

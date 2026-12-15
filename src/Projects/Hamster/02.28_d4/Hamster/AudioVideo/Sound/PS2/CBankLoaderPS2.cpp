@@ -114,7 +114,7 @@ bool CBankLoader::LoadBank(int bankID) {
         this->m_pBankStatus[bankID].offset = this->m_pFileHeader->bankOffsets[bankID];
         this->m_pBankStatus[bankID].length = iVar4;
         this->m_pBankStatus[bankID].eState = eState_Allocating;
-        ((CTaskManager *)(_7hamster_g_aSingletons[9]))->AddTask(CAutoPtr_ITask_int_{(decltype(CAutoPtr_ITask_int_::m_pPointer))(this)});
+        ((CTaskManager *)(_7hamster_g_aSingletons[9]))->AddTask(CAutoPtr_ITaskParam_int_{static_cast<ITaskParam *>(this)}, bankID);   // vtable 0x18: AddTask(ITaskParam, uParam) ($5 this, $6 bankID)
         return true;
       }
     }

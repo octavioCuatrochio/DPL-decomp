@@ -68,11 +68,11 @@ void ri_detail__singleton__delete_all() {
 
 // 0x39c628 ri::singleton<SLifeEventDebugging>::get
 struct SLifeEventDebugging &ri__singleton_SLifeEventDebugging___get() {
-  static int __tmp_1_6241;
-  if (__tmp_1_6241 == 0) {
+  // PS2: a guard word set together with node (nothing else reads it; the tester keeps guard == (node != 0)):
+  // "no node yet" is the same test, and it holds in a replayed world where node is set
+  if (_Q32rit9singleton1Z19SLifeEventDebugging46get__Q22rit9singleton1Z19SLifeEventDebugging_0_node == nullptr) {
     _Q32rit9singleton1Z19SLifeEventDebugging46get__Q22rit9singleton1Z19SLifeEventDebugging_0_node =
          ri__singleton_SLifeEventDebugging___create_node();
-    __tmp_1_6241 = 1;
   }
   return
   *(_Q32rit9singleton1Z19SLifeEventDebugging46get__Q22rit9singleton1Z19SLifeEventDebugging_0_node);
@@ -86,11 +86,10 @@ struct active *ri__singleton_shutdown_detail__active___create_node() {
 
 // 0x39c770 ri::singleton<shutdown_detail::active>::get
 struct active &ri__singleton_shutdown_detail__active___get() {
-  static int __tmp_1_5701;
-  if (__tmp_1_5701 == 0) {
-    _Q32rit9singleton1ZQ215shutdown_detail6active51get__Q22rit9singleton1ZQ215shutdown_detail6active_0_node
-         = ri__singleton_shutdown_detail__active___create_node();
-    __tmp_1_5701 = 1;
+  // PS2: a guard word set together with node (nothing else reads it; the tester keeps guard == (node != 0)):
+  // "no node yet" is the same test, and it holds in a replayed world where node is set
+  if (_Q32rit9singleton1ZQ215shutdown_detail6active51get__Q22rit9singleton1ZQ215shutdown_detail6active_0_node == nullptr) {
+    _Q32rit9singleton1ZQ215shutdown_detail6active51get__Q22rit9singleton1ZQ215shutdown_detail6active_0_node = ri__singleton_shutdown_detail__active___create_node();
   }
   return
   *(_Q32rit9singleton1ZQ215shutdown_detail6active51get__Q22rit9singleton1ZQ215shutdown_detail6active_0_node)
@@ -120,11 +119,10 @@ void singleton_NHamsterInput__CAllocation_::destroy_node() {
 
 // 0x3c42f8 ri::singleton<NHamsterInput::CAllocation>::get
 struct NHamsterInput__CAllocation &singleton_NHamsterInput__CAllocation_::get() {
-  static int __tmp_1_2566;
-  if (__tmp_1_2566 == 0) {
-    _Q32rit9singleton1ZQ213NHamsterInput11CAllocation55get__Q22rit9singleton1ZQ213NHamsterInput11CAllocation_0_node
-         = create_node();
-    __tmp_1_2566 = 1;
+  // PS2: a guard word set together with node (nothing else reads it; the tester keeps guard == (node != 0)):
+  // "no node yet" is the same test, and it holds in a replayed world where node is set
+  if (_Q32rit9singleton1ZQ213NHamsterInput11CAllocation55get__Q22rit9singleton1ZQ213NHamsterInput11CAllocation_0_node == nullptr) {
+    _Q32rit9singleton1ZQ213NHamsterInput11CAllocation55get__Q22rit9singleton1ZQ213NHamsterInput11CAllocation_0_node = create_node();
   }
   return
   *(_Q32rit9singleton1ZQ213NHamsterInput11CAllocation55get__Q22rit9singleton1ZQ213NHamsterInput11CAllocation_0_node)
@@ -173,11 +171,11 @@ struct CWrappableObjectHandler_hamster__ESingletonType_ESingletonType_Game_199_ 
 
 // 0x3c55d0 ri::singleton<fuz::fixed_vector<hamster::cage_detail::cage_object_registration_refcount, 128, ri::fuz_container_failure_policy> >::get
 cage_registration_container &ri__singleton_fuz__fixed_vector_hamster__cage_detail__cage_object_registration_refcount__128__ri__fuz_container_failure_policy_____get() {
-	static int initialised;   // PS2 guard 0x47a778 (not in dpl.h)
-	if (initialised == 0) {
+	// PS2 guard 0x47a778 (not in dpl.h): node and guard are set together and nothing else reads the guard, so "no node yet" is the same
+	// test; it also holds in a replayed world, where the recorded node is set (a private guard was 0 there)
+	if (_Q32rit9singleton1ZQ23fuzt12fixed_vector3ZQ37hamster11cage_detail33cage_object_registration_refcountUi128ZQ22ri28fuz_container_failure_policy147get__Q22rit9singleton1ZQ23fuzt12fixed_vector3ZQ37hamster11cage_detail33cage_object_registration_refcountUi128ZQ22ri28fuz_container_failure_policy_0_node == nullptr) {
 		_Q32rit9singleton1ZQ23fuzt12fixed_vector3ZQ37hamster11cage_detail33cage_object_registration_refcountUi128ZQ22ri28fuz_container_failure_policy147get__Q22rit9singleton1ZQ23fuzt12fixed_vector3ZQ37hamster11cage_detail33cage_object_registration_refcountUi128ZQ22ri28fuz_container_failure_policy_0_node =
 			ri__singleton_fuz__fixed_vector_hamster__cage_detail__cage_object_registration_refcount__128__ri__fuz_container_failure_policy_____create_node();
-		initialised = 1;
 	}
 	return *_Q32rit9singleton1ZQ23fuzt12fixed_vector3ZQ37hamster11cage_detail33cage_object_registration_refcountUi128ZQ22ri28fuz_container_failure_policy147get__Q22rit9singleton1ZQ23fuzt12fixed_vector3ZQ37hamster11cage_detail33cage_object_registration_refcountUi128ZQ22ri28fuz_container_failure_policy_0_node;
 }
@@ -210,11 +208,10 @@ void ri__singleton_hamster__CWrappableObjectHandler_hamster__ESingletonType__0__
 
 // 0x3c5768 ri::singleton<hamster::cage_detail::cage_handler_data>::get
 struct cage_handler_data &ri__singleton_hamster__cage_detail__cage_handler_data___get() {
-  static int __tmp_1_2518;
-  if (__tmp_1_2518 == 0) {
-    _Q32rit9singleton1ZQ37hamster11cage_detail17cage_handler_data67get__Q22rit9singleton1ZQ37hamster11cage_detail17cage_handler_data_0_node
-         = ri__singleton_hamster__cage_detail__cage_handler_data___create_node();
-    __tmp_1_2518 = 1;
+  // PS2: a guard word set together with node (nothing else reads it; the tester keeps guard == (node != 0)):
+  // "no node yet" is the same test, and it holds in a replayed world where node is set
+  if (_Q32rit9singleton1ZQ37hamster11cage_detail17cage_handler_data67get__Q22rit9singleton1ZQ37hamster11cage_detail17cage_handler_data_0_node == nullptr) {
+    _Q32rit9singleton1ZQ37hamster11cage_detail17cage_handler_data67get__Q22rit9singleton1ZQ37hamster11cage_detail17cage_handler_data_0_node = ri__singleton_hamster__cage_detail__cage_handler_data___create_node();
   }
   return
   *(_Q32rit9singleton1ZQ37hamster11cage_detail17cage_handler_data67get__Q22rit9singleton1ZQ37hamster11cage_detail17cage_handler_data_0_node)
@@ -223,22 +220,22 @@ struct cage_handler_data &ri__singleton_hamster__cage_detail__cage_handler_data_
 
 // 0x3c5930 ri::singleton<hamster::CWrappableObjectHandler<hamster::EFactoryType, 0, 334> >::get
 struct CWrappableObjectHandler_hamster__EFactoryType_EFactoryType_File_334_ &ri__singleton_hamster__CWrappableObjectHandler_hamster__EFactoryType__0__334_____get() {
-	static int initialised;   // PS2 guard 0x47a77c (not in dpl.h)
-	if (initialised == 0) {
+	// PS2 guard 0x47a77c (not in dpl.h): node and guard are set together and nothing else reads the guard, so "no node yet" is the same
+	// test; it also holds in a replayed world, where the recorded node is set (a private guard was 0 there)
+	if (_Q32rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster12EFactoryTypeQ27hamster12EFactoryType0Ui334_117get__Q22rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster12EFactoryTypeQ27hamster12EFactoryType0Ui334_0_node == nullptr) {
 		_Q32rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster12EFactoryTypeQ27hamster12EFactoryType0Ui334_117get__Q22rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster12EFactoryTypeQ27hamster12EFactoryType0Ui334_0_node =
 			ri__singleton_hamster__CWrappableObjectHandler_hamster__EFactoryType__0__334_____create_node();
-		initialised = 1;
 	}
 	return *_Q32rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster12EFactoryTypeQ27hamster12EFactoryType0Ui334_117get__Q22rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster12EFactoryTypeQ27hamster12EFactoryType0Ui334_0_node;
 }
 
 // 0x3c5980 ri::singleton<hamster::CWrappableObjectHandler<hamster::ESingletonType, 0, 199> >::get
 struct CWrappableObjectHandler_hamster__ESingletonType_ESingletonType_Game_199_ &ri__singleton_hamster__CWrappableObjectHandler_hamster__ESingletonType__0__199_____get() {
-	static int initialised;   // PS2 first-use guard (not in dpl.h)
-	if (initialised == 0) {
+	// PS2 first-use guard (not in dpl.h): node and guard are set together and nothing else reads the guard, so "no node yet" is the same
+	// test; it also holds in a replayed world, where the recorded node is set (a private guard was 0 there)
+	if (_Q32rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster14ESingletonTypeQ27hamster14ESingletonType0Ui199_121get__Q22rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster14ESingletonTypeQ27hamster14ESingletonType0Ui199_0_node == nullptr) {
 		_Q32rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster14ESingletonTypeQ27hamster14ESingletonType0Ui199_121get__Q22rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster14ESingletonTypeQ27hamster14ESingletonType0Ui199_0_node =
 			ri__singleton_hamster__CWrappableObjectHandler_hamster__ESingletonType__0__199_____create_node();
-		initialised = 1;
 	}
 	return *_Q32rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster14ESingletonTypeQ27hamster14ESingletonType0Ui199_121get__Q22rit9singleton1ZQ27hamstert23CWrappableObjectHandler3ZQ27hamster14ESingletonTypeQ27hamster14ESingletonType0Ui199_0_node;
 }

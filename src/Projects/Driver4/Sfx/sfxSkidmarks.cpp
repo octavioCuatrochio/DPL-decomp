@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Sfx/sfxSkidmarks.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/sfxSkidmarks.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -58,7 +59,7 @@ void CVSkidmark::Step(struct MAv4 unused0, MAv4ref position, MAv4ref ground_norm
   if (fVar14 * fVar14 + fVar15 * fVar15 + fVar17 * fVar17 + AP_F4(tangent.m_Vector)[3] * AP_F4(tangent.m_Vector)[3] < 9.9999994e-11f) {
     return;
   }
-  fVar22 = 1.0f / SQRT(fVar14 * fVar14 + fVar15 * fVar15 + fVar17 * fVar17);
+  fVar22 = vu0_rsqrt(1.0f, fVar14 * fVar14 + fVar15 * fVar15 + fVar17 * fVar17);
   fVar14 = fVar14 * fVar22;
   fVar15 = fVar15 * fVar22;
   fVar17 = fVar17 * fVar22;
@@ -118,12 +119,12 @@ LAB_00210e68:
   if (uVar12 == 300) {
     degen = this->m_vertices + this->m_next_vert_pair_index;
     if (this->m_next_vert_pair_index == 299) {
-      x = degen[-0xffffffff00000001].m_v1.m_x;
-      y = degen[-0xffffffff00000001].m_v1.m_y;
-      z = degen[-0xffffffff00000001].m_v1.m_z;
-      u = degen[-0xffffffff00000001].m_u;
-      alpha = degen[-0xffffffff00000001].m_alpha;
-      degen->m_v0 = degen[-0xffffffff00000001].m_v0;
+      x = degen[-1].m_v1.m_x;
+      y = degen[-1].m_v1.m_y;
+      z = degen[-1].m_v1.m_z;
+      u = degen[-1].m_u;
+      alpha = degen[-1].m_alpha;
+      degen->m_v0 = degen[-1].m_v0;
       (degen->m_v1).m_x = x;
       (degen->m_v1).m_y = y;
       (degen->m_v1).m_z = z;
@@ -200,7 +201,7 @@ void CVSkidmark::AddInitialQuad(MAv4ref position, MAv4ref ground_normal, MAv4ref
 	float sideY = AP_F4(ground_normal.m_Vector)[2] * tangentX - tangentZ * AP_F4(ground_normal.m_Vector)[0];
 	float sideZ = AP_F4(ground_normal.m_Vector)[0] * tangentY - tangentX * AP_F4(ground_normal.m_Vector)[1];
 	float width = this->m_skid_width;
-	float sideScale = 1.0f / SQRT(sideX * sideX + sideY * sideY + sideZ * sideZ);
+	float sideScale = vu0_rsqrt(1.0f, sideX * sideX + sideY * sideY + sideZ * sideZ);
 	sideX = sideX * sideScale * width;
 	sideY = sideY * sideScale * width;
 	sideZ = sideZ * sideScale * width;
@@ -265,7 +266,7 @@ void CVSkidmark::ModifyLastQuad(MAv4ref position, MAv4ref ground_normal, MAv4ref
   fVar5 = AP_F4(ground_normal.m_Vector)[0] * AP_F4(tangent.m_Vector)[1] -
           AP_F4(tangent.m_Vector)[0] * AP_F4(ground_normal.m_Vector)[1];
   fVar6 = this->m_skid_width;
-  fVar7 = 1.0f / SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar5 * fVar5);
+  fVar7 = vu0_rsqrt(1.0f, fVar2 * fVar2 + fVar3 * fVar3 + fVar5 * fVar5);
   fVar2 = fVar2 * fVar7 * fVar6;
   fVar3 = fVar3 * fVar7 * fVar6;
   fVar6 = fVar5 * fVar7 * fVar6;
@@ -370,7 +371,7 @@ void CVSkidmark::AddNewQuads(MAv4ref position, MAv4ref ground_normal, MAv4ref ta
 				float width = this->m_skid_width;
 				AP_SET4((this->m_current_position).m_Vector, posX, posY, posZ, posW);
 				AP_SET4((this->m_current_direction).m_Vector, tangentX, tangentY, tangentZ, tangentW);
-				float sideScale = 1.0f / SQRT(sideX * sideX + sideY * sideY + sideZ * sideZ);
+				float sideScale = vu0_rsqrt(1.0f, sideX * sideX + sideY * sideY + sideZ * sideZ);
 				quadIndex = this->m_next_vert_pair_index;
 				float offsetX = sideX * sideScale * width;
 				float offsetY = sideY * sideScale * width;
@@ -401,7 +402,7 @@ void CVSkidmark::AddNewQuads(MAv4ref position, MAv4ref ground_normal, MAv4ref ta
 				float width = this->m_skid_width;
 				AP_SET4((this->m_previous_position).m_Vector, oldX, oldY, oldZ, oldW);
 				AP_SET4((this->m_current_direction).m_Vector, tangentX, tangentY, tangentZ, tangentW);
-				float sideScale = 1.0f / SQRT(sideX * sideX + sideY * sideY + sideZ * sideZ);
+				float sideScale = vu0_rsqrt(1.0f, sideX * sideX + sideY * sideY + sideZ * sideZ);
 				quadIndex = this->m_next_vert_pair_index;
 				float splitX = oldX + (posX - oldX) * fraction;
 				float splitY = oldY + (posY - oldY) * fraction;
@@ -594,9 +595,9 @@ void CVSkidmark::FillInDegenerate(struct VertPair *degen) {
   uint16_t uVar1;
   uint16_t uVar2;
   
-  uVar2 = degen[-0xffffffff00000001].m_v1.m_y;
+  uVar2 = degen[-1].m_v1.m_y;
   uVar1 = degen[-1].m_v1.m_z;
-  (degen->m_v0).m_x = degen[-0xffffffff00000001].m_v1.m_x;
+  (degen->m_v0).m_x = degen[-1].m_v1.m_x;
   (degen->m_v0).m_y = uVar2;
   (degen->m_v0).m_z = uVar1;
   uVar2 = degen[1].m_v0.m_y;

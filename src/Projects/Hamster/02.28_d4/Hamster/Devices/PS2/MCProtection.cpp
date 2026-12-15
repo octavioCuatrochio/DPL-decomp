@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2b0cd8(PS2 crashes on every input: CreateObject mock) 0x2b36e0(PS2 spins in the sceSifRebootIop retry loop: SDK returns 0) -- note: dpl.h IMemoryUnitProtectionPS2::SetDirectory should be (char *szProductCode, char *szDirectory) at PS2 vtable[32]; called through CMemoryUnitPS2
+// STATUS: PORTED untested: 0x2b0cd8(PS2 crashes on every input: CreateObject mock) 0x2b36e0(PS2 spins in the sceSifRebootIop retry loop: SDK returns 0) -- note: dpl.h IMemoryUnitProtectionPS2::SetDirectory should be (char *szProductCode, char *szDirectory) at PS2 vtable[32]; called through CMemoryUnitPS2 | asm-reviewed line by line 2026-12-12: 0x2b36e0 0x2b0cd8
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/Devices/PS2/MCProtection.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Devices/PS2/MCProtection.cpp
 #include "dpl.h"
@@ -206,7 +206,7 @@ int TimeCompare(struct sceCdCLOCK current, struct sceCdCLOCK time, uint32 days) 
 
 // 0x2b36e0 GetMachineID
 void GetMachineID(char *szIopImageName) {
-	void *mem = operator_new(0x14, (char *)"z:/Projects/Hamster/02.28_d4/Hamster/Devices/PS2/MCProtection.cpp", 0x55);
+	void *mem = operator_new(sizeof(CRPCClient), (char *)"z:/Projects/Hamster/02.28_d4/Hamster/Devices/PS2/MCProtection.cpp", 0x55);
 	CRPCClient *pClient = new (mem) CRPCClient(0x27f81031);
 	machineID[0] = 0;
 	FlushCache(0);

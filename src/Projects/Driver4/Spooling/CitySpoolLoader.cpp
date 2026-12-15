@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Driver4/Spooling/CitySpoolLoader.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Spooling/CitySpoolLoader.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -77,7 +78,13 @@ bool CitySpoolLoader::AreYouDoneYet() {
 		}
 		result = out;
 	}
-	size_t numRemoved = (size_t)(last - result);
+	// erase(result, end()): end() is re-read here (lw 0x80 at 0x28b7ac). The predicate
+	// (CitySpoolBuffer::AreYouDoneYet) erases each finished buffer from this vector itself, so the size has
+	// already shrunk; the stale `last` would remove them twice (size underflow).
+	CitySpoolBuffer **end = this->m_vBusyBuffers.m_array + this->m_vBusyBuffers.m_size;
+	int numRemoved = (int)(end - result);
+	int toMove = (int)this->m_vBusyBuffers.m_size - (int)(result - first) - numRemoved;
+	for (int k = 0; k < toMove; k++) result[k] = end[k];
 	this->m_vBusyBuffers.m_size = this->m_vBusyBuffers.m_size - numRemoved;
 	return this->m_vBusyBuffers.m_size == 0;
 }
@@ -109,10 +116,10 @@ void CitySpoolLoader::ProcessIndexChunk(struct SSpoolDataHeader **ppSpoolDataHea
 			} else if (context == 0x49534547) {
 				SSpoolDataHeader *header = (SSpoolDataHeader *)filechunker.GetChunkData(iChunk);
 				*ppSpoolDataHeader = header;
-				header->_anon12.pRegionData = (uint8 *)header + header->_anon12.nDataOffset;
+				header->_anon12.pRegionData = dpl_reloc32(header, header->_anon12.nDataOffset);   // PS2 in-place 32-bit pointers
 				header = *ppSpoolDataHeader;
 				if (header->nHeaderVersion == 2) {
-					header->_anon24.pInteriorsMap = (float *)((uint8 *)header + header->_anon24.nInteriorsMapOffset);
+					header->_anon24.pInteriorsMap = dpl_reloc32(header, header->_anon24.nInteriorsMapOffset);
 				}
 			}
 		} else if (context == 0x4c495347) {

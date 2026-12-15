@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x276cf8(PS2 CreateObject loops in emulator)
+// STATUS: PORTED untested: 0x276cf8(PS2 CreateObject loops in emulator) | untested asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/VehicleAcquisition/vehicleAcquisition.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/VehicleAcquisition/vehicleAcquisition.cpp
 #include "dpl.h"

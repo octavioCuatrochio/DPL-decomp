@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Hamster/02.28_d4/Hamster/Renderer/Common/RuntimeModels/cQuadDecalBucket.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Renderer/Common/RuntimeModels/cQuadDecalBucket.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -224,7 +225,7 @@ void cRMMQuadDecalBucket::UpdateQuad(struct SStripVertexPNTC *vb, MAv4ref positi
   fVar14 = AP_F4(normal.m_Vector)[0];
   fVar15 = AP_F4(normal.m_Vector)[1];
   fVar16 = AP_F4(normal.m_Vector)[2];
-  fVar20 = 1.0f / SQRT(fVar14 * fVar14 + fVar15 * fVar15 + fVar16 * fVar16);
+  fVar20 = vu0_rsqrt(1.0f, fVar14 * fVar14 + fVar15 * fVar15 + fVar16 * fVar16);
   fVar14 = fVar14 * fVar20;
   fVar15 = fVar15 * fVar20;
   fVar16 = fVar16 * fVar20;
@@ -233,7 +234,7 @@ void cRMMQuadDecalBucket::UpdateQuad(struct SStripVertexPNTC *vb, MAv4ref positi
     fVar17 = fVar15 * 0.0f - fVar16 * 0.0f;
     fVar18 = fVar16 * 1.0f - fVar14 * 0.0f;
     fVar19 = fVar14 * 0.0f - fVar15 * 1.0f;
-    fVar21 = 1.0f / SQRT(fVar17 * fVar17 + fVar18 * fVar18 + fVar19 * fVar19);
+    fVar21 = vu0_rsqrt(1.0f, fVar17 * fVar17 + fVar18 * fVar18 + fVar19 * fVar19);
     AP_F4(y.m_Vector)[0] = fVar17 * fVar21;
     AP_F4(y.m_Vector)[1] = fVar18 * fVar21;
     AP_F4(y.m_Vector)[2] = fVar19 * fVar21;
@@ -247,7 +248,7 @@ void cRMMQuadDecalBucket::UpdateQuad(struct SStripVertexPNTC *vb, MAv4ref positi
     fVar17 = fVar16 * 1.0f - fVar15 * 0.0f;
     fVar18 = fVar14 * 0.0f - fVar16 * 0.0f;
     fVar19 = fVar15 * 0.0f - fVar14 * 1.0f;
-    fVar21 = 1.0f / SQRT(fVar17 * fVar17 + fVar18 * fVar18 + fVar19 * fVar19);
+    fVar21 = vu0_rsqrt(1.0f, fVar17 * fVar17 + fVar18 * fVar18 + fVar19 * fVar19);
     fVar17 = fVar17 * fVar21;
     fVar18 = fVar18 * fVar21;
     fVar19 = fVar19 * fVar21;

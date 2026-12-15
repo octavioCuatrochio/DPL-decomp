@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2bc840(PS2 crashes) 0x2bc9e0(PS2 crashes) 0x2bcb90(PS2 crashes) 0x2bd6b0(PS2 never returns). Tester gap: m_piHamsterInitialisationData garbage pointer remap on set_up/EnableLoopPause/DisableLoopPause (only that field differs)
+// STATUS: PORTED untested: 0x2bc840(PS2 crashes) 0x2bc9e0(PS2 crashes) 0x2bcb90(PS2 crashes) 0x2bd6b0(PS2 never returns). Tester gap: m_piHamsterInitialisationData garbage pointer remap on set_up/EnableLoopPause/DisableLoopPause (only that field differs) | untested 0x2bc840/0x2bc9e0/0x2bcb90/0x2bd6b0 asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Hamster/02.28_d4/Hamster/Framework/IFramework.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Framework/IFramework.cpp
 #include "dpl.h"

@@ -316,40 +316,21 @@ void CAnimation::Release() {
 	// struct CAutoPtr_SubAnimation_int_ subAnimationList;
 	// struct CAutoPtr_SubAnimation_int_ &subAnimation;
 	// struct CAutoPtr_SubAnimation_int_ nextSubAnimation;
-  CAutoPtr_SubAnimation_int_ CVar1;
-  SubAnimation *this_00;
-  CAnimation *subAnimation;
-  CAnimation *pCVar2;
-  CAutoPtr_SubAnimation_int_ subAnimationList;
-  
-                    /* inlined from Z:/SDK/boost/boost/array.hpp */
-                    /* end of inlined section */
-  if (this != (CAnimation *)&this->m_slot_blend_values) {
-    this_00 = (this->m_subAnimations).elems[0].m_pPointer;
-    subAnimation = this;
-    while( true ) {
-      pCVar2 = (CAnimation *)((subAnimation->m_subAnimations).elems + 1);
-      if (this_00 != (SubAnimation *)0x0) {
-        subAnimationList = ((SubAnimation *)(this_00))->SubAnimation::GetNextSubAnimation();
-        RemoveSubAnimation(*((CAutoPtr_SubAnimation_int_ *)subAnimation));
-        (subAnimation->m_subAnimations).elems[0].m_pPointer = (SubAnimation *)0x0;
-                    /* inlined from
-                       z:/Projects/Hamster/02.28_D4/Hamster/HamsterObjectHandler/CAutoPtr_Hacky_Release_Policy_Remover.h
-                        */
-                    /* end of inlined section */
-        while (subAnimationList.m_pPointer != (SubAnimation *)0x0) {
-          CVar1 = ((SubAnimation *)(subAnimationList.m_pPointer))->SubAnimation::GetNextSubAnimation();
-          RemoveSubAnimation(subAnimationList);
-          (subAnimation->m_subAnimations).elems[0].m_pPointer = (SubAnimation *)0x0;
-          subAnimationList = CVar1;
-        }
-      }
-      if (pCVar2 == (CAnimation *)&this->m_slot_blend_values) break;
-      this_00 = (pCVar2->m_subAnimations).elems[0].m_pPointer;
-      subAnimation = pCVar2;
-    }
-  }
-  return;
+	// for each of the 4 slots (boost::array iteration, inlined): release the slot's sub-animation, then the
+	// chain hanging off it; the slot is cleared after every removal
+	for (int slot = 0; slot < 4; slot++) {
+		CAutoPtr_SubAnimation_int_ &subAnimation = this->m_subAnimations.elems[slot];
+		if (subAnimation.m_pPointer == nullptr) continue;
+		CAutoPtr_SubAnimation_int_ subAnimationList = subAnimation.m_pPointer->SubAnimation::GetNextSubAnimation();
+		RemoveSubAnimation(subAnimation);
+		subAnimation.m_pPointer = nullptr;
+		while (subAnimationList.m_pPointer != nullptr) {
+			CAutoPtr_SubAnimation_int_ nextSubAnimation = subAnimationList.m_pPointer->SubAnimation::GetNextSubAnimation();
+			RemoveSubAnimation(subAnimationList);
+			subAnimation.m_pPointer = nullptr;
+			subAnimationList = nextSubAnimation;
+		}
+	}
 }
 
 // 0x2a73e0 CAnimation::CAnimation

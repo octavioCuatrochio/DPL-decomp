@@ -288,6 +288,8 @@ pub struct Trial {
     /// the PS2 run met a float value the PC FPU treats differently (vu0::FPU_SPECIAL)
     pub fpu_special: bool,
     pub ptr_cells: HashSet<usize>,
+    pub tails: HashMap<usize, Vec<u8>>,
+    pub p32: Vec<(char, usize, u32, u32)>,
 }
 
 pub struct Args {
@@ -297,6 +299,10 @@ pub struct Args {
     pub func: Option<u32>,
     /// -v: list every skip reason of an UNTESTED function, not only the two most common
     pub verbose: bool,
+    /// --replay DIR: trials are the recorded real inputs DIR/<addr>.rec (pc build, DPL_PC_RECORD)
+    pub replay: Option<String>,
+    /// --plan FILE: after the random trials, append "<addr> <global index>..." (globals each function touched)
+    pub plan: Option<String>,
 }
 
 /// collections.Counter with most_common's order (count desc, then first insertion)
@@ -354,6 +360,8 @@ pub struct Tester {
     singleton_slots: BTreeSet<u32>,
     /// the ELF's _gp: $gp at entry (the game reaches .sdata/.sbss globals through it)
     gp: u32,
+    /// type id (layout "id", the native kTypes index) -> index in L.types (replay)
+    tid_key: HashMap<i64, usize>,
 }
 
 /// The CHamsterObject singletons: slot (ESingletonType value, from dpl.h) -> class. Only classes whose
@@ -630,6 +638,7 @@ impl Tester {
         }
         Tester {
             singleton_types: singleton_types(L),
+            tid_key: L.types.iter().enumerate().map(|(k, t)| (t.id, k)).collect(),
             singleton_slots: BTreeSet::new(),
             gp: elf.symbols.iter().find(|s| s.name == "_gp").map_or(0, |s| s.value),
             L,
@@ -652,13 +661,189 @@ impl Tester {
     }
 
     // ---- one PS2 trial -----------------------------------------------------------------------------
+    /// Recorded world (replay): every object of the sample in the heap, its vtable pointers, its pointer fields
+    /// resolved; the sample's globals. Returns the PS2 address of each object id.
+    fn replay_world(&mut self, rec: &crate::replay::Sample) -> Result<HashMap<usize, u32>, TErr> {
+        let L = self.L;
+        let mut at: HashMap<usize, u32> = HashMap::new();
+        let mut oid_of: HashMap<usize, usize> = HashMap::new();
+        for o in &rec.objs {
+            let key = if o.kind == 's' { self.tid_key.get(&o.tid).copied() } else { None };
+            if o.kind == 's' && key.is_none() {
+                return Err(TErr::Unsupported(format!("recorded type id {} not in the layout", o.tid)));
+            }
+            let a = self.ee.alloc((o.psize + o.tail.len() as u32).max(1), 16)?;
+            self.ee.cpu.mem.write(a, &o.bytes)?;
+            if !o.tail.is_empty() {
+                self.ee.cpu.mem.write(a + o.psize, &o.tail)?;
+                self.ee.w.tails.insert(self.ee.w.objs.len(), o.tail.clone());
+            }
+            if let Some(k) = key {
+                self.ee.w.vptr_only = true;
+                let tr = TRef::S { t: Some(k), name: String::new() };
+                let r = self.ee.fill(&tr, a, 0, Some(k), 0, "");
+                self.ee.w.vptr_only = false;
+                r?;
+            }
+            let oid = self.ee.w.objs.len();
+            self.ee.w.objs.push((oid, a, key, o.psize));
+            if o.kind == 'v' && (o.tid == 'p' as i64 || o.tid == 'r' as i64) {
+                self.ee.w.ptr_cells.insert(oid);   // one pointer (a T** argument): the native side converts it
+            }
+            at.insert(o.id, a);
+            oid_of.insert(o.id, oid);
+        }
+        let ptr = |p: &crate::replay::Ptr, at: &HashMap<usize, u32>| -> u32 {
+            match p.k.to_ascii_lowercase() {
+                'o' => at.get(&(p.id as usize)).map_or(0, |a| a.wrapping_add(p.off)),
+                'g' => L.globals.get(p.id as usize).map_or(0, |g| if g.a >= 0 { (g.a as u32).wrapping_add(p.off) } else { 0 }),
+                'a' => p.off,
+                _ => 0,
+            }
+        };
+        for o in &rec.objs {
+            let base = at[&o.id];
+            for (off, p) in &o.rel {
+                let v = ptr(p, &at);
+                self.ee.wr(base + off, v as u128, 4)?;
+                if p.k.is_ascii_uppercase() && v != 0 {
+                    self.ee.w.p32.push(('O', oid_of[&o.id], *off, v));
+                }
+            }
+        }
+        for g in &rec.globals {
+            let Some(G) = L.globals.get(g.gi) else { continue };
+            if G.a < 0 {
+                continue;   // no PS2 storage (a global the PS2 build has no symbol for)
+            }
+            let n = (L.size(&G.t) as usize).min(g.bytes.len());
+            self.ee.cpu.mem.write(G.a as u32, &g.bytes[..n])?;
+            for (off, p) in &g.rel {
+                let v = ptr(p, &at);
+                self.ee.wr(G.a as u32 + off, v as u128, 4)?;
+                if p.k.is_ascii_uppercase() && v != 0 {
+                    self.ee.w.p32.push(('G', g.gi, *off, v));
+                }
+            }
+        }
+        for o in &rec.objs {
+            let oid = oid_of[&o.id];
+            let init = self.ee.cpu.mem.read_vec(at[&o.id], o.psize as usize)?;
+            self.ee.w.inits.insert(oid, init);
+        }
+        Ok(at)
+    }
+
+    fn rec_ptr(&self, p: &crate::replay::Ptr, at: &HashMap<usize, u32>) -> u32 {
+        match p.k.to_ascii_lowercase() {
+            'o' => at.get(&(p.id as usize)).map_or(0, |a| a.wrapping_add(p.off)),
+            'g' => self.L.globals.get(p.id as usize).map_or(0, |g| if g.a >= 0 { (g.a as u32).wrapping_add(p.off) } else { 0 }),
+            'a' => p.off,
+            _ => 0,
+        }
+    }
+
+    /// one argument slot from a recorded sample (the random path's ABI handling, recorded values)
+    fn replay_arg(&mut self, s: &crate::ps2::Slot, tr: &TRef, k: usize, ra: &crate::replay::RArg, at: &HashMap<usize, u32>,
+                  argvals: &mut BTreeMap<usize, AVal>, byref_top: &mut u32) -> Result<(), TErr> {
+        use crate::replay::RArg;
+        let L = self.L;
+        match s.kind {
+            SK::F => {
+                let b = match ra {
+                    RArg::F(b) => *b,
+                    _ => return Err(TErr::Unsupported(format!("recorded arg {k}: not a float"))),
+                };
+                self.ee.slot_w(SK::F, s.loc, b as u128)?;
+                argvals.insert(k, AVal::F(b));
+            }
+            SK::G128 | SK::Gval | SK::Fval | SK::Gref => {
+                let n = L.size(tr) as usize;
+                let buf: Vec<u8> = match ra {
+                    RArg::V(id) => {
+                        let a = *at.get(&(*id as usize)).ok_or_else(|| TErr::Unsupported(format!("recorded arg {k}: by-value object missing")))?;
+                        self.ee.cpu.mem.read_vec(a, n)?
+                    }
+                    RArg::Q(b) => { let mut b = b.clone(); b.resize(n, 0); b }
+                    RArg::F(b) => { let mut v = b.to_le_bytes().to_vec(); v.resize(n, 0); v }
+                    RArg::I(v) => { let mut x = v.to_le_bytes().to_vec(); x.resize(n, 0); x }
+                    _ => return Err(TErr::Unsupported(format!("recorded arg {k}: by-value aggregate without bytes"))),
+                };
+                if s.kind == SK::Gref {
+                    let m = ((buf.len() as u32).max(1) + 15) & !15;
+                    let p = if *byref_top + m <= STACK_TOP - 0x40 {
+                        let p = *byref_top;
+                        *byref_top += m;
+                        p
+                    } else {
+                        self.ee.alloc((buf.len() as u32).max(1), 16)?
+                    };
+                    self.ee.cpu.mem.write(p, &buf)?;
+                    self.ee.slot_w(SK::G, s.loc, p as u128)?;
+                } else {
+                    self.ee.slot_w(s.kind, s.loc, le(&buf))?;
+                }
+                argvals.insert(k, AVal::S(buf));
+            }
+            SK::Valist => return Err(TErr::Unsupported("va_list argument".into())),
+            _ => {
+                if tr.is_ptr() {
+                    let p = match ra {
+                        RArg::P(p) => self.rec_ptr(p, at),
+                        RArg::I(v) => *v as u32,
+                        _ => return Err(TErr::Unsupported(format!("recorded arg {k}: not a pointer"))),
+                    };
+                    self.ee.slot_w(SK::G, s.loc, p as u128)?;
+                    argvals.insert(k, AVal::P(p));
+                } else if let TRef::F { .. } = tr {
+                    let v = match ra {
+                        RArg::F(b) => *b as u64,
+                        RArg::I(v) => *v,
+                        _ => return Err(TErr::Unsupported(format!("recorded arg {k}: not a float"))),
+                    };
+                    self.ee.slot_w(SK::G, s.loc, v as u128)?;
+                    argvals.insert(k, AVal::I(v));
+                } else {
+                    let raw = match ra {
+                        RArg::I(v) => *v,
+                        RArg::F(b) => *b as u64,
+                        _ => return Err(TErr::Unsupported(format!("recorded arg {k}: not an integer"))),
+                    };
+                    let sz = match L.size(tr) {
+                        0 => 4,
+                        x => x,
+                    };
+                    let v: u128 = if sz >= 16 { raw as u128 } else { (raw as u128) & ((1u128 << (8 * sz)) - 1) };
+                    let neg = !tr.unsigned() && !matches!(tr, TRef::B) && (v >> (8 * sz - 1)) & 1 != 0;
+                    let sv: i128 = if neg { v as i128 - (1i128 << (8 * sz)) } else { v as i128 };
+                    let reg: i128 = if sz == 4 && tr.unsigned() { (v as u32 as i32) as i128 } else { sv };
+                    self.ee.slot_w(SK::G, s.loc, reg as u128)?;
+                    argvals.insert(k, AVal::I(sv as u64));
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn ps2_trial(&mut self, addr: u32, f: &Func, abi: &Abi, seed: u64, known: &HashSet<usize>) -> Result<Trial, TErr> {
+        self.ps2_trial_rec(addr, f, abi, seed, known, None)
+    }
+
+    pub fn ps2_trial_rec(&mut self, addr: u32, f: &Func, abi: &Abi, seed: u64, known: &HashSet<usize>, rec: Option<&crate::replay::Sample>) -> Result<Trial, TErr> {
         let L = self.L;
         self.ee.reset();
         let mut rng = PyRandom::new(seed);
         // World(ee, L, rng, tame=...) after random.Random(seed): the generator is handed over as is
         std::mem::swap(&mut rng, &mut PyRandom::new(seed));
         self.ee.new_world(rng, seed % 2 == 1);
+        // random mode: char * inputs sometimes name one of the function's own string literals
+        self.ee.lits = if rec.is_none() { crate::ps2::func_literals(addr) } else { Vec::new() };
+        let rec_at = match rec {
+            Some(r) => Some(self.replay_world(r)?),
+            None => None,
+        };
+        let known_empty = HashSet::new();
+        let known = if rec.is_some() { &known_empty } else { known };
         let mut ks: Vec<usize> = known.iter().copied().collect();
         ks.sort();
         for gi in ks {
@@ -679,7 +864,7 @@ impl Tester {
             }
         }
         // g_aSingletons slots the code has read: an object of the class registered there (most trials)
-        if let Some((sa, _)) = self.ee.cpu.slot_global {
+        if let (Some((sa, _)), None) = (self.ee.cpu.slot_global, rec) {
             let slots: Vec<u32> = self.singleton_slots.iter().copied().collect();
             for slot in slots {
                 let Some(&t) = self.singleton_types.get(&slot) else { continue };
@@ -706,7 +891,7 @@ impl Tester {
             self.ee.wr_reg(4, b as u64);
         }
         let has_ctor = f.cls.as_ref().map_or(false, |c| self.default_ctor.contains_key(c));
-        self.construct_this = matches!(f.kind.as_str(), "method" | "dtor" | "conv") && has_ctor && seed % 2 == 1;
+        self.construct_this = rec.is_none() && matches!(f.kind.as_str(), "method" | "dtor" | "conv") && has_ctor && seed % 2 == 1;
         let k0 = if matches!(f.kind.as_str(), "method" | "ctor" | "dtor" | "conv") { 1 } else { 0 };
         let mut pi = 0usize;
         let mut byref_top: u32 = ENTRY_SP + 0x200;
@@ -716,9 +901,16 @@ impl Tester {
             match s.name {
                 SName::This => {
                     let cls_t = f.cls.as_deref().and_then(|c| L.by_key.get(c).copied());
-                    let p = match cls_t {
-                        Some(ti) => self.ee.new_struct(ti, 0, true)?,
-                        None => self.ee.new_bytes(64, false)?,
+                    let p = if let (Some(r), Some(at)) = (rec, rec_at.as_ref()) {
+                        match r.args.get(&0) {
+                            Some(crate::replay::RArg::P(p)) => self.rec_ptr(p, at),
+                            _ => return Err(TErr::Unsupported("recorded sample without `this`".into())),
+                        }
+                    } else {
+                        match cls_t {
+                            Some(ti) => self.ee.new_struct(ti, 0, true)?,
+                            None => self.ee.new_bytes(64, false)?,
+                        }
                     };
                     if self.construct_this {
                         // the object may be a concrete subclass (new_struct): the base's ctor leaves its own
@@ -759,6 +951,11 @@ impl Tester {
                     // otherwise use up the budget and null every pointer in the arguments.
                     if self.ee.w.budget < ARG_BUDGET {
                         self.ee.w.budget = ARG_BUDGET;
+                    }
+                    if let (Some(r), Some(at)) = (rec, rec_at.as_ref()) {
+                        let ra = r.args.get(&k).cloned().unwrap_or(crate::replay::RArg::X);
+                        self.replay_arg(s, tr, k, &ra, at, &mut argvals, &mut byref_top)?;
+                        continue;
                     }
                     match s.kind {
                         SK::F => {
@@ -833,10 +1030,47 @@ impl Tester {
         // COP0 Count: +1000 per read from 0 at the call under test; the native side counts the same
         // (rt.cpp dpl_cop0_count, used by AP_COP0_COUNT in the test build)
         self.ee.cpu.count = 0;
-        self.ee.set_arr_fields();
+        // replay (real inputs): no array-field bounds check. It catches garbage random indices, but real code
+        // reaches a field through a pointer GCC derived from a neighbouring field (CLifeEnvironment::Step:
+        // &m_moods[i] from this + 0xc0, m_HeadlightColour); the whole-object check stays.
+        if self.args.replay.is_some() { self.ee.cpu.arr_fields.clear(); } else { self.ee.set_arr_fields(); }
         // newlib rand state (_impure_ptr->_rand_next, +0x58): 1 at every trial start, like the native ps2_rand
         if let Ok(r) = self.ee.cpu.mem.read_u(0x40df24, 4) {
             let _ = self.ee.cpu.mem.write_u(r as u32 + 0x58, 1, 8);
+        }
+        // ri::singleton<T>::get: GCC's first-use guard of the class static `node` is an unnamed word (no dpl.h
+        // global, so neither the random world nor a recording sets it) that get() sets together with node, and
+        // nothing else touches. The game's invariant, guard == (node != 0), holds in every world: without it the
+        // PS2 side always saw guard 0 and rebuilt a singleton the world (or recording) had alive.
+        // (guard, node) from the asm of the 7 get() functions (lw guard; bnez; jal create_node; sw node; sw 1, guard)
+        for (g, nd) in [
+            (0x461ae4u32, 0x453a30u32), (0x461b60, 0x453a34), (0x47a630, 0x453a38), (0x47a778, 0x453a40),
+            (0x47a774, 0x453a3c), (0x47a77c, 0x453a44), (0x47a788, 0x453a48),
+        ] {
+            if let Ok(v) = self.ee.cpu.mem.read_u(nd, 4) {
+                let _ = self.ee.cpu.mem.write_u(g, (v != 0) as u128, 4);
+            }
+        }
+        // hamster cage table (cage_handler_data, 48 x cage_data of 0x18): FindCageSlot owns a pointer to the cage
+        // whose [m_cage_ptr, + m_object_size * m_capacity) holds it. A random table puts random spans over objects
+        // laid out with PS2 sizes on one side and PC sizes on the other, so the two sides pick different cages
+        // (and free lists) for the same object: no real table does that. Random worlds get an empty table (no
+        // object is caged; deletes take the heap path on both sides); recordings keep their real one.
+        if self.args.replay.is_none() {
+            let cage: Vec<(usize, u32, u32)> = self.ee.w.objs.iter()
+                .filter(|(_, _, k, _)| matches!(k, Some(k) if L.types[*k].key == "cage_handler_data"))
+                .map(|(oid, a, _, n)| (*oid, *a, *n))
+                .collect();
+            for (oid, a, n) in cage {
+                for i in 0..48u32 {
+                    let o = i * 0x18;
+                    if o + 4 > n { break; }
+                    let _ = self.ee.cpu.mem.write_u(a + o, 0, 4);
+                    if let Some(init) = self.ee.w.inits.get_mut(&oid) {
+                        if (o as usize) + 4 <= init.len() { init[o as usize..o as usize + 4].fill(0); }
+                    }
+                }
+            }
         }
         self.ee.run(addr, None)?;
         let fpu_special = crate::vu0::FPU_SPECIAL.load(std::sync::atomic::Ordering::Relaxed);
@@ -869,6 +1103,8 @@ impl Tester {
             unknown: self.ee.cpu.unknown_writes.clone(),
             fpu_special,
             ptr_cells: self.ee.w.ptr_cells.clone(),
+            tails: self.ee.w.tails.clone(),
+            p32: self.ee.w.p32.clone(),
         })
     }
 
@@ -919,7 +1155,7 @@ impl Tester {
                         )));
                     }
                     // past main RAM (32 MB) and not the scratchpad: a "pointer" read from non-pointer bytes
-                    let past_ram = p32 >= 0x0200_0000 && !(crate::mem::SPR..crate::mem::SPR + 0x4000).contains(&p32);
+                    let past_ram = p32 >= crate::mem::RAM_SIZE as u32 && !(crate::mem::SPR..crate::mem::SPR + 0x4000).contains(&p32);
                     if ee.wild(ee.r(2)) || (past_ram && !matches!(tr.pointee(), TRef::V)) {
                         return Err(TErr::Crash(format!(
                             "out-of-bounds pointer 0x{:x} returned: outside every object of the test world (garbage \
@@ -1041,11 +1277,32 @@ impl Tester {
         for (oid, a, key, size) in &t.objs {
             let tid = if t.ptr_cells.contains(oid) { -4 } else { key.map_or(-1, |k| L.types[k].id) };
             let _ = writeln!(out, "OBJ {oid} {a:x} {tid} {size} {}", hex(t.inits.get(oid).map_or(&[][..], |v| v)));
+            if let Some(tl) = t.tails.get(oid) {
+                let _ = writeln!(out, "TAIL {oid} {}", hex(tl));
+            }
         }
         let mut gs: Vec<&(usize, Vec<u8>, Vec<u8>)> = t.globals.iter().collect();
         gs.sort_by_key(|g| g.0);
         for (gi, before, _) in gs {
             let _ = writeln!(out, "GLB {gi} {}", hex(before));
+        }
+        for (kind, owner, off, target) in &t.p32 {
+            let _ = writeln!(out, "P32 {kind} {owner} {off:x} {target:x}");
+        }
+        {
+            // PS2 vtable -> class (+ its dpl.h name). Replay (VT): polymorphic objects held in raw storage
+            // (fixed_node_allocator arrays) that no native constructor ran for get the native vtable of that
+            // class (rt.cpp marshal_in). Both modes (VT / VTN = reverse only): a native vtable pointer the port
+            // writes into raw bytes (placement new into a byte buffer) is output as the class's PS2 vtable.
+            let tag = if self.args.replay.is_some() { "VT" } else { "VTN" };
+            let mut seen = HashSet::new();
+            for T in &L.types {
+                if let Some(v) = T.vt_get("") {
+                    if v != 0 && T.id >= 0 && seen.insert(v) {
+                        let _ = writeln!(out, "{tag} {v:x} {} {}", T.id, if T.c.is_empty() { "-" } else { T.c.as_str() });
+                    }
+                }
+            }
         }
         for (k, v) in &t.args {
             match v {
@@ -1140,6 +1397,14 @@ impl Tester {
                 let (x, y) = (sl(a, 0, *s as usize), sl(b, 0, *s as usize));
                 if x != y {
                     out.push((path.to_string(), hex(x), hex(y)));
+                }
+            }
+            TRef::S { t: Some(ti), .. } if L.types[*ti].raw_cell() => {
+                // raw aligned storage (rt.cpp raw_cell): the whole cell, not just its one declared byte
+                let s = L.types[*ti].size as usize;
+                let (x, y) = (sl(a, 0, s), sl(b, 0, s));
+                if x != y {
+                    out.push((format!("{path}<bytes>"), hex(x), hex(y)));
                 }
             }
             TRef::S { t: Some(ti), .. } => {
@@ -1390,12 +1655,23 @@ impl Tester {
             self.singleton_slots.clear();
             let mut ts = Vec::new();
             let mut skipped = Counter::default();
-            for i in 0..self.args.trials {
+            let samples = match &self.args.replay {
+                Some(dir) => crate::replay::load(dir, addr),
+                None => Vec::new(),
+            };
+            let ntrials = if self.args.replay.is_some() { samples.len() } else { self.args.trials };
+            // replay: the globals the samples carried (the rest of `known` were missing from the recording)
+            let mut rec_globals: BTreeSet<usize> = BTreeSet::new();
+            if self.args.replay.is_some() && samples.is_empty() {
+                skipped.add("no recorded samples".into());
+            }
+            for i in 0..ntrials {
                 let seed = (self.args.seed.wrapping_mul(1000003).wrapping_add(addr as u64 * 31).wrapping_add(i as u64)) & 0xFFFF_FFFF;
-                match self.ps2_trial(addr, f, &abi, seed, &known) {
+                let rec = samples.get(i);
+                match self.ps2_trial_rec(addr, f, &abi, seed, &known, rec) {
                     Err(TErr::Unsupported(e)) => {
                         skipped.add(format!("unsupported: {e}"));
-                        if i == 0 {
+                        if i == 0 && rec.is_none() {
                             break;
                         }
                     }
@@ -1403,15 +1679,37 @@ impl Tester {
                         skipped.add(format!("PS2 crashed: {e}"));
                         known.extend(self.ee.cpu.touched.iter().copied());
                         self.singleton_slots.extend(self.ee.cpu.slot_reads.iter().copied());
+                        if let Some(r) = rec {
+                            rec_globals.extend(r.globals.iter().map(|g| g.gi));
+                        }
                     }
                     Ok(mut t) => {
                         known.extend(t.globals.iter().map(|g| g.0));
+                        if let Some(r) = rec {
+                            rec_globals.extend(r.globals.iter().map(|g| g.gi));
+                        }
                         self.singleton_slots.extend(self.ee.cpu.slot_reads.iter().copied());
                         t.n = n;
                         self.world_lines(addr, &t, &mut world);
                         ts.push(t);
                         n += 1;
                     }
+                }
+            }
+            if self.args.replay.is_some() {
+                let missing: Vec<usize> = known.iter().copied().filter(|g| !rec_globals.contains(g)).collect();
+                if !missing.is_empty() && !samples.is_empty() {
+                    skipped.add(format!("recording lacks {} global(s) the PS2 code touched (re-record with --plan)", missing.len()));
+                }
+            }
+            if let Some(plan) = &self.args.plan {
+                // random trials: the globals they touched; replay: the samples' globals plus the missing ones
+                let mut g: Vec<usize> = known.iter().copied().chain(rec_globals.iter().copied()).collect::<BTreeSet<_>>().into_iter().collect();
+                g.sort();
+                let line = format!("{addr:x} {}\n", g.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" "));
+                use std::io::Write;
+                if let Ok(mut fh) = std::fs::OpenOptions::new().create(true).append(true).open(plan) {
+                    let _ = fh.write_all(line.as_bytes());
                 }
             }
             if ts.is_empty() {
@@ -1491,6 +1789,11 @@ impl Tester {
                 if !d.is_empty() {
                     if t.fpu_special {
                         fpu_skips += 1;     // PS2 FPU semantics (no Inf/NaN/denormals): not emulated, AGENTS.md
+                        if self.args.verbose {
+                            for (path, a, b) in d.iter().take(6) {
+                                eprintln!("  fpu-special skip 0x{addr:x} trial {}: {path}: PS2 {a}  port {b}", t.n);
+                            }
+                        }
                         continue;
                     }
                     fails.push((t.n, d));
@@ -1590,17 +1893,29 @@ impl Tester {
                 AVal::F(b) => pyfmt::repr(b2f(*b)),
                 AVal::P(p) => format!("0x{p:x}"),
                 AVal::I(x) => (*x as i64).to_string(),
-                AVal::S(_) => "(struct bytes)".into(),
+                // a struct by value: its bytes, and as floats when it is a whole number of words (MAv4, MAq...)
+                AVal::S(b) => {
+                    let hex: String = b.iter().take(64).map(|x| format!("{x:02x}")).collect();
+                    if b.len() % 4 == 0 && b.len() <= 64 {
+                        let fl: Vec<String> = b.chunks(4).map(|c| pyfmt::repr(b2f(u32::from_le_bytes([c[0], c[1], c[2], c[3]])))).collect();
+                        format!("(struct) {hex} = [{}]", fl.join(", "))
+                    } else {
+                        format!("(struct) {hex}")
+                    }
+                }
             };
             println!("           arg{k}: {shown}");
         }
-        for (oid, a, key, n) in t.objs.iter().take(12) {
+        // DPL_ALL_INPUTS=1: every object, every field (and 256 raw bytes) instead of the first 12
+        let all = std::env::var_os("DPL_ALL_INPUTS").is_some();
+        for (oid, a, key, n) in t.objs.iter().take(if all { usize::MAX } else { 12 }) {
             let init = t.inits.get(oid).cloned().unwrap_or_default();
             let fields = key.map(|k| self.fields_of(k, &init)).unwrap_or_default();
             let desc = if !fields.is_empty() {
-                fields.iter().take(12).cloned().collect::<Vec<_>>().join(", ")
+                fields.iter().take(if all { usize::MAX } else { 12 }).cloned().collect::<Vec<_>>().join(", ")
             } else {
-                format!("{}{}", hex(sl(&init, 0, 32)), if *n > 32 { "..." } else { "" })
+                let w = if all { 256 } else { 32 };
+                format!("{}{}", hex(sl(&init, 0, w.min(*n as usize))), if (*n as usize) > w { "..." } else { "" })
             };
             let kn = key.map_or("bytes", |k| self.L.types[k].key.as_str());
             println!("           obj{oid}@0x{a:x} <{kn}> {desc}");
@@ -1849,7 +2164,7 @@ pub fn sweep(L: &'static Layout, elf: &Elf, trials: usize, jobs: usize, limit: u
     std::thread::scope(|s| {
         for _ in 0..jobs {
             s.spawn(|| {
-                let a = Args { file: "(sweep)".into(), trials, seed: 1, func: None, verbose: false };
+                let a = Args { file: "(sweep)".into(), trials, seed: 1, func: None, verbose: false, replay: None, plan: None };
                 let mut T = Tester::new(a, L, elf);
                 loop {
                     let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);

@@ -38,6 +38,9 @@ FIELD_FIXES = {
     "PHbaseObj": [(0x4, "unsigned int field_0x4", 4), (0x8, "struct BPDynamicObject *field_0x8", 4), (0x50, "float m_boundsMin[4]", 16),
                   (0x60, "float m_boundsMax[4]", 16), (0x74, "void *field_0x74", 4),
                   (0x78, "void *field_0x78", 4), (0x80, "struct DYdynamics m_dynamics", 0x148),
+                  # the same object as OBobject (code casts between them): its 0x1d4 list pointer keeps the PC
+                  # offsets of both views equal
+                  (0x1d4, "struct OBlist *field_0x1d4", 4),
                   (0x1d8, "struct OBlink *field_0x1d8", 4)],
     # 0x33b070 phEngineCreateEx (allocates 0x710 bytes and initialises every field below)
     "PHengine": [
@@ -57,16 +60,10 @@ FIELD_FIXES = {
         (0x62c, "struct PHcollisionModel *field_0x62c", 4),
         (0x630, "float field_0x630[16]", 0x40),
         (0x690, "int field_0x690", 4),
-        (0x6a0, "float field_0x6a0[4]", 16),
-        (0x6b0, "float field_0x6b0[16]", 0x40),
-        (0x6f0, "unsigned int field_0x6f0", 4),
-        (0x6f4, "float field_0x6f4", 4),
-        (0x6f8, "float field_0x6f8", 4),
-        (0x6fc, "float field_0x6fc", 4),
-        (0x700, "int field_0x700", 4),
-        (0x704, "struct PHprimitive *field_0x704", 4),
-        (0x708, "float field_0x708", 4),
-        (0x70c, "unsigned int field_0x70c", 4),
+        # 0x6a0: the proxy's box primitive and 0x700 its collision model, held by value (the proxy's model pointer
+        # 0x62c = engine + 0x700; model.primitives = engine + 0x6a0): typed, so the PC layout matches what reads them
+        (0x6a0, "struct PHprimitive field_0x6a0", 0x60),
+        (0x700, "struct PHcollisionModel field_0x700", 0x10),
     ],
     # 0x3557e8 BPDynamics::InitialiseInPlace: g_ThePhysicsEngine->field_0x1fc (the object list) +0xc = the maximum
     # object count (lw)
@@ -314,13 +311,35 @@ PARAMS = {
 
 
 def decl_parts(decl):
-    """'struct X **name[2][3]' -> ('struct X', 2, 'name', [2, 3])"""
+    """'struct X **name[2][3]' -> ('struct X', 2, 'name', [2, 3]) (a leading alignas(N) is ignored)"""
     import re
+    decl = re.sub(r"^\s*alignas\(\d+\)\s*", "", decl)
     m = re.fullmatch(r"\s*((?:[A-Za-z_]\w*\s+)*?[A-Za-z_]\w*)\s*(\**)\s*(\w+)((?:\[\d+\])*)\s*", decl)
     if not m:
         raise ValueError(f"physics_layouts: can't parse '{decl}'")
     dims = [int(x) for x in re.findall(r"\[(\d+)\]", m.group(4))]
     return m.group(1).strip(), len(m.group(2)), m.group(3), dims
+
+
+# 128-bit data (the PS2 reads / writes it with lqc2 / sqc2 / lq / sq; the port with MAv4 / MAm4, 16-byte aligned
+# SSE loads): a float that starts a vector or a matrix at a 16-aligned PS2 offset. The 64-bit pointers before
+# it would otherwise leave it 8-aligned on the PC. gen_port_headers emits these fields alignas(16):
+#   every float array whose last dimension is a multiple of 4 at a 16-aligned offset (vectors, matrices), and
+#   the scalar first floats listed here (Ghidra splits the transform into single floats):
+# 0x33f490 phObjectTransform / 0x34a308 obLinkPosition: the 4x4 transform at 0x10..0x4c
+ALIGN16_SCALARS = {("PHbaseObj", 0x10), ("OBobject", 0x10)}
+
+
+def align16(type_name, off, decl):
+    """the declaration, alignas(16) when it starts 128-bit data (see ALIGN16_SCALARS)"""
+    if decl.lstrip().startswith("alignas(") or off % 16:
+        return decl
+    base, stars, _, dims = decl_parts(decl)
+    if base != "float" or stars:
+        return decl
+    if (dims and dims[-1] % 4 == 0) or (not dims and (type_name, off) in ALIGN16_SCALARS):
+        return "alignas(16) " + decl
+    return decl
 
 
 # methods of the middleware classes that take no 'this' (the asm passes the first argument in $4):

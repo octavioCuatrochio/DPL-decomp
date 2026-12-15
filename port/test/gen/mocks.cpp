@@ -6969,7 +6969,7 @@ __attribute__((weak)) bool ValidPositionToTeleportTo(struct MAv4 &startPos, stru
 __attribute__((weak)) bool FindSafeTeleportPosition(struct MAv4 &startPos) { Mock M_(0x269c98); M_.pt(&startPos, 2782); M_.out(&startPos, 2782); return M_.template ret<bool>(-1); }
 __attribute__((weak)) struct MAv4 getDoorAnimStartWorldSpacePosition(struct CAutoPtr_const_IVehicle_int_ vehiclePtr, EVehicleDoor vehicleDoor, struct MAm4 *vehicleMatrixPtr, bool bDoor) { Mock M_(0x269df0); M_.arg(vehiclePtr); M_.arg(vehicleDoor); M_.pt(vehicleMatrixPtr, 2776); M_.arg(bDoor); M_.out(vehicleMatrixPtr, 2776); return M_.template ret<struct MAv4>(2782); }
 __attribute__((weak)) struct MAv4 getSideStandVehicleSpacePosition(struct CAutoPtr_const_IVehicle_int_ vehiclePtr, EVehicleDoor vehicleDoor) { Mock M_(0x269ee0); M_.arg(vehiclePtr); M_.arg(vehicleDoor);  return M_.template ret<struct MAv4>(2782); }
-__attribute__((weak)) float getDoorAnimStartVehicleSpaceHeading(struct CAutoPtr_IVehicleSpecification_int_ unused0, EVehicleDoor unused1) { Mock M_(0x269f50); M_.arg(unused0); M_.arg(unused1);  return M_.template ret<float>(-1); }
+__attribute__((weak)) float getDoorAnimStartVehicleSpaceHeading(struct CAutoPtr_const_IVehicleSpecification_int_ unused0, EVehicleDoor unused1) { Mock M_(0x269f50); M_.arg(unused0); M_.arg(unused1);  return M_.template ret<float>(-1); }
 __attribute__((weak)) float getDoorAnimStartWorldSpaceHeading(struct CAutoPtr_const_IVehicle_int_ vehiclePtr, EVehicleDoor vehicleDoor) { Mock M_(0x269f60); M_.arg(vehiclePtr); M_.arg(vehicleDoor);  return M_.template ret<float>(-1); }
 __attribute__((weak)) void GetSeatedOffset(struct CAutoPtr_const_IVehicle_int_ vehicle, EVehicleDoor door, struct MAv4 &offset) { Mock M_(0x269fd0); M_.arg(vehicle); M_.arg(door); M_.pt(&offset, 2782); M_.out(&offset, 2782); return M_.template ret<void>(-1); }
 __attribute__((weak)) void GetSeatedOffset(struct CAutoPtr_const_IVehicleSpecification_int_ vehiclePtr, MAm4ref vehicleMatrix, EVehicleDoor door, struct MAv4 &offset) { Mock M_(0x26a050); M_.arg(vehiclePtr); M_.pt(&vehicleMatrix, 2776); M_.arg(door); M_.pt(&offset, 2782); M_.out(&vehicleMatrix, 2776); M_.out(&offset, 2782); return M_.template ret<void>(-1); }
@@ -8079,7 +8079,7 @@ __attribute__((weak)) MAreal CVehicleChaseCamera::GetPOIAdjust() { Mock M_(0x29f
 __attribute__((weak)) MAreal CVehicleChaseCamera::GetFOVAdjust() { Mock M_(0x29f158); M_.pt(this, 1886);   return M_.template ret<MAreal>(-1); }
 __attribute__((weak)) void CVehicleChaseCamera::SetHeading(MAv4ref heading) { Mock M_(0x29f170); M_.pt(this, 1886); M_.arg(heading);  return M_.template ret<void>(-1); }
 __attribute__((weak)) struct MAm4 &CVehicleChaseCamera::GetMatrix() { Mock M_(0x29f1a8); M_.pt(this, 1886);   return M_.template ret<struct MAm4 &>(-1); }
-__attribute__((weak)) void CVehicleChaseCamera::Notify(struct CAutoPtr_IVehicle_int_ unused0) { Mock M_(0x29f1b0); M_.pt(this, 1886); M_.arg(unused0);  return M_.template ret<void>(-1); }
+__attribute__((weak)) void CVehicleChaseCamera::Notify(struct CAutoPtr_const_IVehicle_int_ unused0) { Mock M_(0x29f1b0); M_.pt(this, 1886); M_.arg(unused0);  return M_.template ret<void>(-1); }
 __attribute__((weak)) struct ICamera *camera__CreateDefaultEmbarkationCamera(struct CAutoPtr_const_CCharacter_int_ characterPtr, EVehicleDoor eDoor) { Mock M_(0x29f1c0); M_.arg(characterPtr); M_.arg(eDoor);  return M_.template ret<struct ICamera *>(-1); }
 __attribute__((weak)) void _GLOBAL__I_z__Projects_Driver4_Visuals_Camera_EmbarkationCamera_cppvGaaaa() { Mock M_(0x29f530);   return M_.template ret<void>(-1); }
 __attribute__((weak)) bool ExplosionCameraEffect::Calculate(float timeElapsed, struct MAm4 &addativeCameraMatrix) { Mock M_(0x29f550); M_.pt(this, 2218); M_.arg(timeElapsed); M_.pt(&addativeCameraMatrix, 2776); M_.out(this, 2218); M_.out(&addativeCameraMatrix, 2776); return M_.template ret<bool>(-1); }
@@ -9346,7 +9346,7 @@ __attribute__((weak)) IVehicle::~IVehicle() { Mock M_(0x3cc2f0, dpl::in_mocked_d
 __attribute__((weak)) IVehicle::IVehicle() { dpl::ctor_mocked(this, sizeof(*this)); Mock M_(0x3cc348); M_.p(this);   M_.ctor_state(this, 2671); }
 __attribute__((weak)) struct cNetworkVehicleTransmitterWrapper *IVehicle::GetNetworkWrapper() { Mock M_(0x3cc3d8); M_.pt(this, 2671);   return M_.template ret<struct cNetworkVehicleTransmitterWrapper *>(-1); }
 __attribute__((weak)) void IVehicle::SendManipulationPacketInternal(struct SVehicleManipulationPacket &unused0) { Mock M_(0x3cc3e0); M_.pt(this, 2671); M_.pt(&unused0, 3734); M_.out(&unused0, 3734); return M_.template ret<void>(-1); }
-__attribute__((weak)) bool IVehicle::VehicleIsInsideTrailer(struct CAutoPtr_IVehicle_int_ unused0) { Mock M_(0x3cc3e8); M_.pt(this, 2671); M_.arg(unused0);  return M_.template ret<bool>(-1); }
+__attribute__((weak)) bool IVehicle::VehicleIsInsideTrailer(struct CAutoPtr_const_IVehicle_int_ unused0) { Mock M_(0x3cc3e8); M_.pt(this, 2671); M_.arg(unused0);  return M_.template ret<bool>(-1); }
 __attribute__((weak)) MAreal IVehicle::GetCargoBayDoorsOpenFraction() { Mock M_(0x3cc3f0); M_.pt(this, 2671);   return M_.template ret<MAreal>(-1); }
 __attribute__((weak)) MAreal IVehicle::GetSlidingDoorsOpenFraction() { Mock M_(0x3cc400); M_.pt(this, 2671);   return M_.template ret<MAreal>(-1); }
 __attribute__((weak)) void IVehicle::GetCargoCrateWorldMatrix(struct MAm4 &unused0) { Mock M_(0x3cc410); M_.pt(this, 2671); M_.pt(&unused0, 2776); M_.out(&unused0, 2776); return M_.template ret<void>(-1); }
@@ -12181,7 +12181,7 @@ __attribute__((weak)) void AcquirableVehicleManagerInterface::acquirableVehicleM
 __attribute__((weak)) void AcquirableVehicleManagerInterface::acquirableVehicleManagerReturnVehicle(struct CAutoPtr_IVehicle_int_ &vehicleAutoPtr) { __builtin_trap(); }
 __attribute__((weak)) void BaseLifeNode::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ piStream, struct CAutoPtr_CLifeEventData_int_ pOwningLifeEvent) { __builtin_trap(); }
 __attribute__((weak)) void BaseLifeNode::OnDisable() { __builtin_trap(); }
-__attribute__((weak)) struct MAv4 CAmbientCharacterSoundPositionWrapper::GetPosition() { __builtin_trap(); }
+__attribute__((weak)) struct MAv4 CAmbientCharacterSoundPositionWrapper::GetPosition(EGetPositionFeature unused0) { __builtin_trap(); }
 __attribute__((weak)) MAreal CAmbientCharacterSoundPositionWrapper::GetSpeed() { __builtin_trap(); }
 __attribute__((weak)) struct MAv4 CAmbientCharacterSoundPositionWrapper::GetVelocity() { __builtin_trap(); }
 __attribute__((weak)) float CAmbientCharacterSoundPositionWrapper::movingObjectWidth() { __builtin_trap(); }
@@ -12415,7 +12415,7 @@ __attribute__((weak)) void IChunkDataModule::UnRegisterData() { __builtin_trap()
 __attribute__((weak)) bool IChunkDataModule::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataModule::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule_::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule_::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule_::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule_::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule_::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___104_9629::AreYouDoneYet() { __builtin_trap(); }
@@ -12428,394 +12428,394 @@ __attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___110_960
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___110_9604::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___110_9604::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___111_9606::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___111_9606::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___111_9606::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___111_9606::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___111_9606::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___127_14310::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___127_14310::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___127_14310::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___127_14310::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___127_14310::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___12_13010::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___12_13010::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___12_13010::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___12_13010::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___12_13010::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___130_15024::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___130_15024::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___130_15024::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___130_15024::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___130_15024::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___134_9689::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___134_9689::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___134_9689::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___134_9689::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___134_9689::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___136_12706::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___136_12706::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___136_12706::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___136_12706::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___136_12706::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___137_11986::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___137_11986::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___137_11986::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___137_11986::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___137_11986::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___138_15144::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___138_15144::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___138_15144::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___138_15144::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___138_15144::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___14_19466::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___14_19466::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___14_19466::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___14_19466::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___14_19466::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___156_10668::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___156_10668::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___156_10668::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___156_10668::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___156_10668::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___158_9590::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___158_9590::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___158_9590::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___158_9590::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___15_10994::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___15_10994::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___15_10994::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___15_10994::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___15_10994::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___163_12714::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___163_12714::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___163_12714::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___163_12714::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___163_12714::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___167_9614::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___167_9614::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___167_9614::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___167_9614::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___167_9614::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___171_10097::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___171_10097::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___171_10097::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___171_10097::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___171_10097::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___175_10134::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___175_10134::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___175_10134::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___175_10134::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___175_10134::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___177_9626::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___177_9626::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___177_9626::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___177_9626::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___177_9626::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___178_10752::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___178_10752::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___178_10752::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___178_10752::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___178_10752::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___182_10132::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___182_10132::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___182_10132::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___182_10132::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___182_10132::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___183_10202::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___183_10202::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___183_10202::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___183_10202::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___183_10202::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___184_13332::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___184_13332::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___184_13332::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___184_13332::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___184_13332::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___185_10324::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___185_10324::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___185_10324::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___185_10324::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___185_10324::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___186_10072::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___186_10072::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___186_10072::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___186_10072::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___186_10072::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___187_10408::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___187_10408::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___187_10408::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___187_10408::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___187_10408::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___188_10009::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___188_10009::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___188_10009::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___188_10009::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___188_10009::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___189_11727::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___189_11727::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___189_11727::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___189_11727::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___189_11727::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___191_10910::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___191_10910::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___191_10910::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___191_10910::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___191_10910::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___192_10509::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___192_10509::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___192_10509::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___192_10509::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___192_10509::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___197_21871::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___197_21871::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___197_21871::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___197_21871::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___197_21871::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___19_10871::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___19_10871::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___19_10871::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___19_10871::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___19_10871::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___218_10143::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___218_10143::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___218_10143::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___218_10143::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___218_10143::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___225_10103::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___225_10103::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___225_10103::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___225_10103::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___225_10103::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___229_10135::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___229_10135::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___229_10135::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___229_10135::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___229_10135::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___230_10180::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___230_10180::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___230_10180::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___230_10180::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___230_10180::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___245_9980::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___245_9980::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___245_9980::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___245_9980::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___245_9980::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___247_9985::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___247_9985::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___247_9985::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___247_9985::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___247_9985::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___255_9871::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___255_9871::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___255_9871::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___255_9871::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___255_9871::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___257_9904::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___257_9904::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___257_9904::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___257_9904::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___257_9904::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___258_13029::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___258_13029::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___258_13029::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___258_13029::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___258_13029::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___277_10217::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___277_10217::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___277_10217::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___277_10217::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___277_10217::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___281_10708::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___281_10708::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___281_10708::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___281_10708::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___281_10708::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___288_10673::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___288_10673::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___288_10673::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___288_10673::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___288_10673::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___313_10018::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___313_10018::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___313_10018::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___313_10018::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___313_10018::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___316_10611::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___316_10611::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___316_10611::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___316_10611::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___316_10611::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___318_11045::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___318_11045::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___318_11045::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___318_11045::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___318_11045::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___320_10990::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___320_10990::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___320_10990::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___320_10990::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___320_10990::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___321_10102::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___321_10102::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___321_10102::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___321_10102::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___321_10102::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___322_10187::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___322_10187::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___322_10187::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___322_10187::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___322_10187::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___328_11147::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___328_11147::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___328_11147::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___328_11147::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___328_11147::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___329_10962::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___329_10962::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___329_10962::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___329_10962::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___329_10962::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___331_11122::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___331_11122::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___331_11122::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___331_11122::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___331_11122::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___332_14771::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___332_14771::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___332_14771::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___332_14771::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___332_14771::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___333_10144::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___333_10144::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___333_10144::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___333_10144::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___333_10144::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___337_10879::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___337_10879::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___337_10879::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___337_10879::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___337_10879::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___347_10617::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___347_10617::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___347_10617::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___347_10617::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___347_10617::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___348_9713::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___348_9713::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___348_9713::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___348_9713::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___348_9713::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___353_10251::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___353_10251::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___353_10251::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___353_10251::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___353_10251::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___361_12787::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___361_12787::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___361_12787::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___361_12787::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___361_12787::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___370_10767::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___370_10767::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___370_10767::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___370_10767::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___370_10767::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___371_11071::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___371_11071::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___371_11071::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___371_11071::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___371_11071::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___374_11215::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___374_11215::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___374_11215::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___374_11215::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___374_11215::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___421_10225::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___421_10225::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___421_10225::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___421_10225::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___421_10225::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___422_9786::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___422_9786::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___422_9786::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___422_9786::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___422_9786::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___427_9747::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___427_9747::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___427_9747::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___427_9747::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___427_9747::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___428_10276::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___428_10276::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___428_10276::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___428_10276::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___428_10276::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___42_10639::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___42_10639::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___42_10639::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___42_10639::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___42_10639::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___434_10801::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___434_10801::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___434_10801::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___434_10801::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___434_10801::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___455_12277::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___455_12277::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___455_12277::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___455_12277::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___455_12277::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___45_19511::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___45_19511::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___45_19511::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___45_19511::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___45_19511::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___47_11030::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___47_11030::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___47_11030::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___47_11030::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___47_11030::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___512_13272::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___512_13272::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___512_13272::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___512_13272::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___512_13272::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___514_9703::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___514_9703::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___514_9703::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___514_9703::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___514_9703::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___532_12473::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___532_12473::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___532_12473::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___532_12473::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___532_12473::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___53_19418::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___53_19418::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___53_19418::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___53_19418::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___53_19418::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___542_9803::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___542_9803::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___542_9803::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___542_9803::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___542_9803::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___547_19021::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___547_19021::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___547_19021::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___547_19021::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___547_19021::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___54_11373::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___54_11373::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___54_11373::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___54_11373::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___54_11373::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___552_13037::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___552_13037::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___552_13037::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___552_13037::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___552_13037::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___553_19281::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___553_19281::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___553_19281::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___553_19281::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___553_19281::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___584_10055::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___584_10055::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___584_10055::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___584_10055::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___584_10055::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___591_9592::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___591_9592::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___591_9592::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___591_9592::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___591_9592::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___594_13259::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___594_13259::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___594_13259::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___594_13259::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___594_13259::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___615_10681::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___615_10681::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___615_10681::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___615_10681::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___615_10681::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___623_9624::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___623_9624::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___623_9624::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___623_9624::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___623_9624::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___624_19038::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___624_19038::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___624_19038::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___624_19038::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___624_19038::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___626_9756::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___626_9756::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___626_9756::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___626_9756::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___626_9756::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___628_11482::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___628_11482::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___628_11482::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___628_11482::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___628_11482::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___630_9950::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___630_9950::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___630_9950::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___630_9950::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___630_9950::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___63_19745::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___63_19745::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___63_19745::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___63_19745::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___63_19745::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___64_14878::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___64_14878::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___64_14878::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___64_14878::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___64_14878::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___668_11815::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___668_11815::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___668_11815::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___668_11815::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___668_11815::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___673_9642::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___673_9642::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___673_9642::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___673_9642::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___673_9642::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___675_10484::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___675_10484::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___675_10484::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___675_10484::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___675_10484::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___67_19422::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___67_19422::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___67_19422::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___67_19422::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___67_19422::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___68_10002::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___68_10002::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___68_10002::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___68_10002::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___68_10002::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___702_14347::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___702_14347::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___702_14347::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___702_14347::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___702_14347::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___70_14761::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___70_14761::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___70_14761::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___70_14761::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___70_14761::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) struct CAutoPtr_IChunkDataModule_int_ IChunkDataReceiverTemplate_IChunkDataModule___82_9821::CreateModule() { __builtin_trap(); }
-__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___82_9821::DeleteModule() { __builtin_trap(); }
+__attribute__((weak)) void IChunkDataReceiverTemplate_IChunkDataModule___82_9821::DeleteModule(struct CAutoPtr_IChunkDataModule_int_ &piModule) { __builtin_trap(); }
 __attribute__((weak)) bool IChunkDataReceiverTemplate_IChunkDataModule___82_9821::AreYouDoneYet() { __builtin_trap(); }
 __attribute__((weak)) uint32 IChunkDataReceiverTemplate_IChunkDataModule___82_9821::GetChunkID() { __builtin_trap(); }
 __attribute__((weak)) void *IChunkMemoryPool::mymalloc(size_t nAlloc, size_t align) { __builtin_trap(); }
@@ -12878,8 +12878,8 @@ __attribute__((weak)) void IDebugModel::DrawCylinder(struct MAm4 &matWorld, stru
 __attribute__((weak)) void IDefineInputMap::DefineInputMap(struct CAutoPtr_IRegisterInputMap_int_ piInputMap, GAMEPAD_ID unused1) { __builtin_trap(); }
 __attribute__((weak)) void IDelete_const_ICharacter_::DeleteObject(struct CAutoPtr_const_ICharacter_int_ &piCharacter) { __builtin_trap(); }
 __attribute__((weak)) void IDelete_const_IVehicle_::DeleteObject(struct CAutoPtr_const_IVehicle_int_ &rpiVehicle) { __builtin_trap(); }
-__attribute__((weak)) void IDrawToModelContainer::Draw(struct CAutoPtr_IViewport_Draw_int_ piViewport) { __builtin_trap(); }
-__attribute__((weak)) void IDrawToRuntimeModelModule::Draw(struct CAutoPtr_IRuntimeModelModule_int_ piModule) { __builtin_trap(); }
+__attribute__((weak)) void IDrawToModelContainer::Draw(struct CAutoPtr_IModelContainer_int_ piMC) { __builtin_trap(); }
+__attribute__((weak)) void IDrawToRuntimeModelModule::Draw(struct CAutoPtr_const_IRuntimeModelModule_int_ piModule) { __builtin_trap(); }
 __attribute__((weak)) void IDrawToViewport::Draw(struct CAutoPtr_IViewport_int_ piViewport) { __builtin_trap(); }
 __attribute__((weak)) EVehicleDriveType IDriveTypeLookup::GetDriveType(tVehicleModelUID type) { __builtin_trap(); }
 __attribute__((weak)) Type__6_7852 IDriveTypeLookup::GetDriveTypeProper(tVehicleModelUID type) { __builtin_trap(); }
@@ -13765,7 +13765,7 @@ __attribute__((weak)) void IVehicleInteractions::SetCollisionLineCheckFlags(uint
 __attribute__((weak)) uint32 IVehicleInteractions::GetCollisionLineCheckFlags() { __builtin_trap(); }
 __attribute__((weak)) void IVehicleInteractions::UseRecordedVehiclePhysics(bool onoff) { __builtin_trap(); }
 __attribute__((weak)) struct MAm4 IVehicleMovingPart::GetTransform() { __builtin_trap(); }
-__attribute__((weak)) void IVehicleObserver::Notify(struct CAutoPtr_IVehicle_int_ unused0) { __builtin_trap(); }
+__attribute__((weak)) void IVehicleObserver::Notify(struct CAutoPtr_const_IVehicle_int_ unused0) { __builtin_trap(); }
 __attribute__((weak)) bool IVehicleSoundSpecManager::Initialise(char *szFilename) { __builtin_trap(); }
 __attribute__((weak)) void IVehicleSoundSpecManager::RegisterVehicleSoundSpec(struct SVehicleSoundSpec *pSpec) { __builtin_trap(); }
 __attribute__((weak)) void IVehicleSoundSpecManager::UnregisterVehicleSoundSpec(struct SVehicleSoundSpec *pSpec) { __builtin_trap(); }
@@ -13918,9 +13918,9 @@ __attribute__((weak)) void SegmentClass::coordinateFrame(float parameter, struct
 __attribute__((weak)) void SegmentClass::coordinateFrame(AIExtremityEnum extremity, struct MAv4 &tangentDirectionUnit, struct MAv4 &normalDirectionUnit, struct MAv4 &binormalDirectionUnit) { __builtin_trap(); }
 __attribute__((weak)) float SegmentClass::closestParameter(MAv4ref position, float &distanceSquared, struct MAv4 &closestPosition) { __builtin_trap(); }
 __attribute__((weak)) bool ShootIfWeaponDrawnCallBackClass::lifeActorCharacterShootIfWeaponDrawnCallBack(unsigned int unused0) { __builtin_trap(); }
-__attribute__((weak)) void SlidingOverlay::Initialise() { __builtin_trap(); }
-__attribute__((weak)) void SlidingOverlay::AddValue() { __builtin_trap(); }
-__attribute__((weak)) void SlidingOverlay::SetValue() { __builtin_trap(); }
+__attribute__((weak)) void SlidingOverlay::Initialise(float unused0) { __builtin_trap(); }
+__attribute__((weak)) void SlidingOverlay::AddValue(float unused0) { __builtin_trap(); }
+__attribute__((weak)) void SlidingOverlay::SetValue(float unused0) { __builtin_trap(); }
 __attribute__((weak)) float SlidingOverlay::GetValue() { __builtin_trap(); }
 __attribute__((weak)) void SlidingOverlay::Update() { __builtin_trap(); }
 __attribute__((weak)) bool StrafeAndWeaponDrawnCallBackClass::lifeActorCharacterStrafeAndWeaponDrawnCallBack(unsigned int unused0) { __builtin_trap(); }
@@ -17978,7 +17978,7 @@ extern "C" const dpl::FnRef dpl_all_fns[] = {
 	{(const void *)static_cast<bool (*)(struct MAv4 &)>(&FindSafeTeleportPosition), 0x269c98u},
 	{(const void *)static_cast<struct MAv4 (*)(struct CAutoPtr_const_IVehicle_int_, EVehicleDoor, struct MAm4 *, bool)>(&getDoorAnimStartWorldSpacePosition), 0x269df0u},
 	{(const void *)static_cast<struct MAv4 (*)(struct CAutoPtr_const_IVehicle_int_, EVehicleDoor)>(&getSideStandVehicleSpacePosition), 0x269ee0u},
-	{(const void *)static_cast<float (*)(struct CAutoPtr_IVehicleSpecification_int_, EVehicleDoor)>(&getDoorAnimStartVehicleSpaceHeading), 0x269f50u},
+	{(const void *)static_cast<float (*)(struct CAutoPtr_const_IVehicleSpecification_int_, EVehicleDoor)>(&getDoorAnimStartVehicleSpaceHeading), 0x269f50u},
 	{(const void *)static_cast<float (*)(struct CAutoPtr_const_IVehicle_int_, EVehicleDoor)>(&getDoorAnimStartWorldSpaceHeading), 0x269f60u},
 	{(const void *)static_cast<void (*)(struct CAutoPtr_const_IVehicle_int_, EVehicleDoor, struct MAv4 &)>(&GetSeatedOffset), 0x269fd0u},
 	{(const void *)static_cast<void (*)(struct CAutoPtr_const_IVehicleSpecification_int_, MAm4ref, EVehicleDoor, struct MAv4 &)>(&GetSeatedOffset), 0x26a050u},

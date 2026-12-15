@@ -30,7 +30,7 @@ CSfxHelicopterSmoke::CSfxHelicopterSmoke(struct CAutoPtr_IModelContainer_int_ pM
   fVar4 = AP_F4(pMVar1->m_Vector)[1];
   fVar5 = AP_F4(pMVar1->m_Vector)[2];
   fVar6 = AP_F4(pMVar1->m_Vector)[3];
-  pSmoke = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxHelicopterSmoke.cpp",0x2c));
+  pSmoke = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxHelicopterSmoke.cpp",0x2c));
   pSmoke = new ((void *)(pSmoke)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x32);
   (pSmoke->m_vEmitterPositionVariation).fZ = 0.4f;
   (pSmoke->m_vEmitterPositionVariation).fX = 0.4f;

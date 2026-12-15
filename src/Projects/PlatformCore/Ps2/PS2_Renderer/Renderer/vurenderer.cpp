@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x32a9e8 0x32aa38 (PS2 crashes in addDmaRef on random buffers)
+// STATUS: PORTED untested: 0x32a9e8 0x32aa38 (PS2 crashes in addDmaRef on random buffers) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/vurenderer.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/vurenderer.cpp
 #include "dpl.h"

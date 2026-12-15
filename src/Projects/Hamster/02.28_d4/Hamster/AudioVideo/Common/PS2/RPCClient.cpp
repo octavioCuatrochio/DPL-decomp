@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2af688(PS2 crashed on every input)
+// STATUS: PORTED untested: 0x2af688(PS2 crashed on every input) | untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/AudioVideo/Common/PS2/RPCClient.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/AudioVideo/Common/PS2/RPCClient.cpp
 #include "dpl.h"

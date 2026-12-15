@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2b76a0 0x2b7f88 0x2b81d8(PS2 spins: sceCdGetDiskType stub never returns 0x14)
+// STATUS: PORTED untested: 0x2b76a0 0x2b7f88 0x2b81d8(PS2 spins: sceCdGetDiskType stub never returns 0x14) | all untested asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/FileSystem/PS2/CFileSystemPS2.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/FileSystem/PS2/CFileSystemPS2.cpp
 #include "dpl.h"

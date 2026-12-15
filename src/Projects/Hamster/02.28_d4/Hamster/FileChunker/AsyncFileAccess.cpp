@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: all 7 functions (tester: reference result without object); hand-reviewed vs asm
+// STATUS: PORTED (pThis = the dpl.h global since 2026-12-13: all 7 functions tested, PASS)
 // bucket: auto   PS2 file: Projects/Hamster/02.28_d4/Hamster/FileChunker/AsyncFileAccess.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/FileChunker/AsyncFileAccess.cpp
 #include "dpl.h"
@@ -6,7 +6,8 @@
 #include "autoport_extra.h"
 #include "ps2_stub.h"
 
-CGrandioseFileWrapper *CGrandioseFileWrapper::pThis = nullptr;
+// CGrandioseFileWrapper::pThis is the dpl.h global _21CGrandioseFileWrapper_pThis (the PS2 symbol): the PC game
+// loads its value from the ELF and the tester sets it; a C++ class static here was a separate variable
 
 // 0x2b5370 fileClose
 void fileClose(RI_HFILE iHandle) {
@@ -29,11 +30,11 @@ void fileClose(RI_HFILE iHandle) {
     pCVar4->bInUse[iHandle] = false;
     pCVar4->nFilesInUse = pCVar4->nFilesInUse + -1;
   }
-  p = CGrandioseFileWrapper::pThis;
+  p = _21CGrandioseFileWrapper_pThis;
   if (pCVar4->nFilesInUse == 0) {
-    if (CGrandioseFileWrapper::pThis != nullptr) {
+    if (_21CGrandioseFileWrapper_pThis != nullptr) {
       i = 0x1f;
-      pCVar4 = CGrandioseFileWrapper::pThis;
+      pCVar4 = _21CGrandioseFileWrapper_pThis;
       do {
         d = void_hamster__SHamsterDelete();
         i = i + -1;
@@ -43,7 +44,7 @@ void fileClose(RI_HFILE iHandle) {
       } while (-1 < i);
       __builtin_delete(p);
     }
-    CGrandioseFileWrapper::pThis = nullptr;
+    _21CGrandioseFileWrapper_pThis = nullptr;
   }
   return;
 }
@@ -158,8 +159,8 @@ struct CGrandioseFileWrapper *CGrandioseFileWrapper::get() {
   bool *pbVar6;
   CGrandioseFileWrapper *pCVar7;
   
-  if (pThis == (CGrandioseFileWrapper *)0x0) {
-    pCVar2 = (CGrandioseFileWrapper *)(operator_new(0xa4,(char *)"z:/Projects/Hamster/02.28_d4/Hamster/FileChunker/AsyncFileAccess.cpp",0x25));
+  if (_21CGrandioseFileWrapper_pThis == (CGrandioseFileWrapper *)0x0) {
+    pCVar2 = (CGrandioseFileWrapper *)(operator_new(sizeof(CGrandioseFileWrapper),(char *)"z:/Projects/Hamster/02.28_d4/Hamster/FileChunker/AsyncFileAccess.cpp",0x25));
     iVar3 = 0x1e;
     do {
       bVar1 = iVar3 != -1;
@@ -177,9 +178,9 @@ struct CGrandioseFileWrapper *CGrandioseFileWrapper::get() {
       pCVar7 = (CGrandioseFileWrapper *)(pCVar7->pFile + 1);
       pbVar6 = pbVar6 + 1;
     } while ((uintptr_t)(pbVar5) < (uintptr_t)(&pCVar2->nFilesInUse));
-    pThis = pCVar2;
+    _21CGrandioseFileWrapper_pThis = pCVar2;
     pCVar2->nFilesInUse = 0;
   }
-  return pThis;
+  return _21CGrandioseFileWrapper_pThis;
 }
 

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x32ce88(addBin) 0x32bf80 0x32dd70 (PS2 crashes on random DMA buffers)
+// STATUS: PORTED untested: 0x32ce88(addBin) 0x32bf80 0x32dd70 (PS2 crashes on random DMA buffers) | asm-reviewed line by line 2026-12-12: 0x32dd70 0x32ce88(fixed getDIMX call order) 0x32bf80
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/geometrychain.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/geometrychain.cpp
 #include "dpl.h"
@@ -471,7 +471,10 @@ void GeometryChain::addBin(struct DmaEntry *prev, unsigned int binIndex, struct 
 			addedBinInformation = true;
 		}
 		bool dimxDifferent = true;
-		if (binIndex != 0) dimxDifferent = getDIMX(binIndex) != getDIMX(binIndex - 1);
+		if (binIndex != 0) {
+			uint64 dimxThis = getDIMX(binIndex);   // PS2 calls getDIMX(binIndex) first
+			dimxDifferent = dimxThis != getDIMX(binIndex - 1);
+		}
 		if (dimxDifferent) {
 			// DIMX register (A+D 0x44) to 0x1a + 0x1d * viewport
 			entry = addDmaNext(this->dmaBuffer_m, entry, 1);

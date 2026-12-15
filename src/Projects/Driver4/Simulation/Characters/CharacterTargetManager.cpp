@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x238c28(PS2 out-of-bounds on every trial) 0x238d30(PS2 out-of-bounds / world too large); hand-reviewed against asm
+// STATUS: PORTED untested: 0x238c28(PS2 out-of-bounds on every trial) 0x238d30(PS2 out-of-bounds / world too large; compared line by line with the asm 2026-12-12); hand-reviewed against asm
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Characters/CharacterTargetManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/CharacterTargetManager.cpp
 #include "dpl.h"
@@ -304,20 +304,8 @@ void CCharacterTargetManager::AssignParentCharacter(struct CAutoPtr_ICharacter_i
 
 // 0x239b48 CCharacterTargetManager::~CCharacterTargetManager
 CCharacterTargetManager::~CCharacterTargetManager() {
-  CCharacterTargetManager *pCVar1;
-  CCharacterTargetManager *this_00;
-  
-  hamster__DeleteCageObject(ECageType_CharacterTarget);
-  this_00 = this + 1;
-  pCVar1 = this;
-  if (this != (CCharacterTargetManager *)0xfffffff0) {
-    while ((CCharacterTargetManager *)this->m_a_targetArray != this_00) {
-      this_00 = (CCharacterTargetManager *)(pCVar1->m_a_targetArray + 0x1f);
-      (((CTarget *)this_00))->~CTarget();
-      pCVar1 = (CCharacterTargetManager *)(pCVar1[-1].m_a_targetArray + 0x1f);
-    }
-  }
-  return;
+	hamster__DeleteCageObject(ECageType_CharacterTarget);
+	// PS2 then runs ~CTarget on m_a_targetArray[31..0]: C++ member destruction does it after this body.
 }
 
 // 0x239bd0 CCharacterTargetManager::Notify_Deletion

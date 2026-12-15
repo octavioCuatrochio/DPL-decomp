@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x1f4d60(PS2 crashed on every random input; reviewed against asm twice) fails: 0x1f4648 DrawOverlay (2 trials: CFontManager::Print arg3 is a random garbage pString pointer PS2 0x2000100 port 0xffffffff, unmappable pointer; tester?; also Print is variadic on PS2 and dpl.h has no varargs)
+// STATUS: PORTED untested: 0x1f4d60(PS2 crashed on every random input; reviewed against asm twice)
 // bucket: manual   PS2 file: Projects/Driver4/Overlays/COverlays.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Overlays/COverlays.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -143,11 +144,11 @@ void COverlays::DrawOverlay(struct CAutoPtr_IViewport_Draw_int_ piViewport, stru
 		CFontManager *fonts = (CFontManager *)_7hamster_g_aSingletons[ESingletonType_FontManager];
 		CAutoPtr_IViewport_int_ view;
 		view.m_pPointer = piViewport.m_pPointer;
-		// PS2: the Print overloads are variadic; the 4 trailing format args (t->args) are passed in registers
-		if (t->pString == nullptr) {
-			fonts->Print(view, t->specs, (uint32)t->stringID);
+		// the 4 trailing format args (t->args) go to the variadic Print, as on the PS2
+		if (t->pString == 0) {
+			fonts->Print(view, t->specs, (uint32)t->stringID, t->args[0], t->args[1], t->args[2], t->args[3]);
 		} else {
-			fonts->Print(view, t->specs, t->pString);
+			fonts->Print(view, t->specs, dpl_ptr32<char>(t->pString), t->args[0], t->args[1], t->args[2], t->args[3]);   // 32-bit pointer in the file record
 		}
 	} else if (type == 3) {
 		SGameOverlayGraphic *g = (SGameOverlayGraphic *)pOvl;

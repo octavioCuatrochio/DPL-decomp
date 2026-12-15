@@ -23,7 +23,7 @@ void CLifeNode_VEditLaunch::OnInitialise(struct CAutoPtr_CLifePropertyStream_int
 // 0x1b40b0 CLifeNode_VEditLaunch::OnEnable
 void CLifeNode_VEditLaunch::OnEnable() {
   this->m_bEnabled = true;
-  ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x435f08), 0);
+  ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"vedit_enter", CAutoPtr_IUserCommand_int_{nullptr});
   return;
 }
 

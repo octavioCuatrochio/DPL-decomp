@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Ai/AIPedestrian/PathPieces.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/AIPedestrian/PathPieces.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -97,7 +98,7 @@ MAreal ChamferArc::closestParameter(struct MAv4 INCurrentPosition, MAreal &Dista
 		d[i] = vu0_sub(fulc[i], cur[i]);
 	}
 	float sumsq = vu0_add(vu0_add(vu0_mul(d[0], d[0]), vu0_mul(d[1], d[1])), vu0_mul(d[2], d[2]));
-	float q = vu0_t(1.0 / __builtin_sqrt((double)sumsq));
+	float q = vu0_rsqrt(1.0f, sumsq);
 	float u[4];
 	for (int i = 0; i < 4; i++) {
 		u[i] = vu0_mul(d[i], q);

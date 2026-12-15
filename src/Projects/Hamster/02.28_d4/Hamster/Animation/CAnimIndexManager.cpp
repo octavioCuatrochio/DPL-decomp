@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Hamster/02.28_d4/Hamster/Animation/CAnimIndexManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Animation/CAnimIndexManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -51,7 +52,7 @@ bool CAnimIndexManager::LoadAnimationIndex(void *p_vData) {
 		int i = 0;
 		int count = sNumAnims;
 		do {
-			this->m_p_ClipIndex[i].m_p_Clip = nullptr;
+			this->m_p_ClipIndex[i].m_p_Clip = 0;
 			i = i + 1;
 			count = count - 1;
 		} while (count != 0);

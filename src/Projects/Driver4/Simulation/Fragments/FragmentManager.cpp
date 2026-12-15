@@ -1,7 +1,9 @@
 // STATUS: PORTED
+// note (retest 2026-12-14, classified): RemoveFragments 0x27d770 = random list links shared between the three lists (RemoveFragmentsImpl<NonPhysical> alone passes 300/300); MakeInstanceToWorld fixed by two-rounding rsqrt
 // bucket: broken   PS2 file: Projects/Driver4/Simulation/Fragments/FragmentManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Fragments/FragmentManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include <string.h>
 #include "fuz_inline.h"
 #include "autoport.h"
@@ -95,11 +97,11 @@ struct MAm4 MakeInstanceToWorld(struct MAv4 forward, MAv4ref position, struct MA
   fVar4 = AP_F4(direction.m_Vector)[0];
   fVar5 = AP_F4(direction.m_Vector)[1];
   fVar6 = AP_F4(direction.m_Vector)[2];
-  fVar7 = 1.0f / SQRT(fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
+  fVar7 = vu0_rsqrt(1.0f, fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6);
   fVar4 = fVar4 * fVar7;
   fVar5 = fVar5 * fVar7;
   fVar6 = fVar6 * fVar7;
-  fVar7 = 1.0f / SQRT(fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3);
+  fVar7 = vu0_rsqrt(1.0f, fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3);
   fVar1 = fVar1 * fVar7;
   fVar2 = fVar2 * fVar7;
   fVar3 = fVar3 * fVar7;
@@ -511,7 +513,8 @@ void void_FragmentManager::OnDataEvent(void *event_data, void *user_data) {
 			this->RemoveFragments((uint32_t)module->m_physics->_anon0.m_super_region_index);
 		}
 	} else if (user_data == (void *)2 && *(int *)event_data == 1) {
-		this->RemoveFragments(*(uint32_t *)((char *)event_data + 4));
+		// the 32-bit word at +4 on the PS2 is the event's module pointer (PC: +8)
+		this->RemoveFragments((uint32_t)(uintptr_t)((struct SpoolEvent *)event_data)->m_module.m_pPointer);
 	}
 }
 

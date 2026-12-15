@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x1b5670(PS2 crashes on all random inputs: null character instance) 0x1b5ac8(calls StatusCheck) 0x1b5b68(calls StatusCheck)
+// STATUS: PORTED untested: 0x1b5670(PS2 crashes on all random inputs: null character instance) 0x1b5ac8(calls StatusCheck) 0x1b5b68(calls StatusCheck) | all untested asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Driver4/Life/Nodes/CharacterWatch/IsInVehicle/LifeNode_IsInVehicle.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Nodes/CharacterWatch/IsInVehicle/LifeNode_IsInVehicle.cpp
 #include "dpl.h"
@@ -117,7 +117,7 @@ bool CLifeNode_IsInVehicle::CheckPlayerVehicleType() {
 	// struct CAutoPtr_IVehicle_int_ pVehicle;
 	// struct CAutoPtr_const_IVehicleSpecification_int_ pSpec;
   bool inDesiredVehicle;
-  CAutoPtr_ILifeActor_int_ playerActor;
+  CAutoPtr_ILifeActor_int_ playerActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   ICharacter *playerCharacter;
   CAutoPtr_IVehicle_int_ vehicle;
   CAutoPtr_const_IVehicleSpecification_int_ specification;

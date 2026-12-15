@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2c72e0(PS2 crashes on random self)
+// STATUS: PORTED untested: 0x2c72e0(PS2 crashes on random self) | untested asm-reviewed line by line 2026-12-12
 // note (retest 2026-12-11, ticked per policy): SetAmbientLight port crash 8/40 = garbage actualViewport_m / tester setup crash (CMovie ctor RPC); the body is the one-line forward the asm does
 // bucket: platform   PS2 file: Projects/Hamster/02.28_d4/Hamster/Renderer/PS2/CPS2Viewport.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_d4/Hamster/Renderer/PS2/CPS2Viewport.cpp
@@ -232,7 +232,7 @@ void CPS2Viewport::SetLightingConfig(ELightingConfig eConfig) {
 
 // 0x2c6f28 CPS2Viewport::SetAmbientLight
 void CPS2Viewport::SetAmbientLight(struct MAv4 *ambient) {
-  ((PS2Viewport *)(this->actualViewport_m))->setAmbientLight(*(MAv4 *)ambient->m_Vector);
+  ((PS2Viewport *)(this->actualViewport_m))->setAmbientLight(*ambient);
   return;
 }
 

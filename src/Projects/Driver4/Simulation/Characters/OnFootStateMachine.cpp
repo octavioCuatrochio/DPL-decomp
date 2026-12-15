@@ -1,7 +1,9 @@
 // STATUS: PORTED note: 0x25a830 SetupAnimatedGetOutShuffle differs in ~1% of trials by VU0 round-toward-zero amplified by cancellation (end-(start+offset) with large random seat offsets); ops match asm
+// note (retest 2026-12-14, classified): EnterExitVehicleAbort 0x24e810 = mocked GetMaximumExitVehicleToIdleSpeed returns NaN/Inf bit patterns (plain big numbers on the PS2); SetHitByCarMode 0x260d60 crash in HAnimControl::RemoveAnimation = HAnimControl memory typed as CAnimation[] (tester gap)
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Characters/OnFootStateMachine.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/OnFootStateMachine.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -2857,8 +2859,16 @@ void OnFootStateMachine::IdleMode() {
 			this->m_overlayRequests = eOnFootOverlayRequests_IdleAnimation;
 		}
 	}
-	static PARTICLE_EFFECT_HANDLE bodySnatchersParticleEffect = {nullptr, 0};
-	if (!((CProfileSettings *)(_7hamster_g_aSingletons[0xa1]))->IsCheatActive(eCheat_BodySnatchers)) {
+	// the function-local static lives in the game's globals (0x479128, guard 0x479130), initialised on first use
+	// right after the cheat query (asm 0x2528f0)
+	const bool bodySnatchersActive = ((CProfileSettings *)(_7hamster_g_aSingletons[0xa1]))->IsCheatActive(eCheat_BodySnatchers);
+	PARTICLE_EFFECT_HANDLE &bodySnatchersParticleEffect = OnFootStateMachine__IdleMode__bodySnatchersParticleEffect;
+	if (OnFootStateMachine__IdleMode__bodySnatchersParticleEffect__guard == 0) {
+		OnFootStateMachine__IdleMode__bodySnatchersParticleEffect__guard = 1;
+		bodySnatchersParticleEffect.m_pEffect = nullptr;
+		bodySnatchersParticleEffect.m_uiEffectIssueNum = 0;
+	}
+	if (!bodySnatchersActive) {
 		return;
 	}
 	r = this->m_bodySnatchersCheatCounter;
@@ -2939,7 +2949,7 @@ void OnFootStateMachine::ForceUpright() {
     fVar2 = AP_F4((pCVar1->m_m4Matrix).m_Matrix.col[2])[0];
     fVar3 = AP_F4((pCVar1->m_m4Matrix).m_Matrix.col[2])[2];
     fVar4 = AP_F4((pCVar1->m_m4Matrix).m_Matrix.col[2])[3];
-    fVar7 = 1.0f / SQRT(fVar2 * fVar2 + 0.0f + fVar3 * fVar3 + fVar4 * fVar4);
+    fVar7 = vu0_rsqrt(1.0f, fVar2 * fVar2 + 0.0f + fVar3 * fVar3 + fVar4 * fVar4);
     AP_SET4((pCVar1->m_m4Matrix).m_Matrix.col[2], fVar2 * fVar7, fVar7 * 0.0f, fVar3 * fVar7, fVar4 * fVar7);
     pCVar1 = this->m_data;
     AP_SET4((pCVar1->m_m4Matrix).m_Matrix.col[1], 0.0f, 1.0f, 0.0f, 0.0f);
@@ -11731,7 +11741,7 @@ void OnFootStateMachine::SetMeleeMode() {
 						AP_F4((pCVar9->m_m4Matrix).m_Matrix.col[3])[2];
 		fVar8 = AP_F4(((g_MeleeAttackedCharacter.m_pPointer)->m_data).m_m4Matrix.m_Matrix.col[3])[3] -
 						AP_F4((pCVar9->m_m4Matrix).m_Matrix.col[3])[3];
-		fVar12 = 1.0f / SQRT(fVar6 * fVar6 + 0.0f + fVar7 * fVar7 + fVar8 * fVar8);
+		fVar12 = vu0_rsqrt(1.0f, fVar6 * fVar6 + 0.0f + fVar7 * fVar7 + fVar8 * fVar8);
 		AP_F4(flatZ.m_Vector)[0] = fVar6 * fVar12;
 		AP_F4(flatZ.m_Vector)[1] = fVar12 * 0.0f;
 		AP_F4(flatZ.m_Vector)[2] = fVar7 * fVar12;

@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x238520(mocked GetSkeleton always null) fails: 0x236db0(tester: mocked GetJointCount>22 overruns g_aa_matCheapBones, PS2/PC global layout differs) 0x236f68(tester: mocked invertRotateTranslate leaves boneBindM unwritten) 0x238a60(tester: out-of-range eCheapAnim -1 indexes past arrays)
+// STATUS: PORTED untested: 0x238520(mocked GetSkeleton always null) fails: 0x236db0(tester: mocked GetJointCount>22 overruns g_aa_matCheapBones, PS2/PC global layout differs) 0x236f68(tester: mocked invertRotateTranslate leaves boneBindM unwritten) 0x238a60(tester: out-of-range eCheapAnim -1 indexes past arrays) | untested 0x238520 asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Characters/CCharacterRendering.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/CCharacterRendering.cpp
 #include "dpl.h"

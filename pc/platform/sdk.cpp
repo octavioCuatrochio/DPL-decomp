@@ -8,6 +8,9 @@
 //   * anything else: the call is logged once and returns 0 (the PS2 SDK's usual success value).
 // No dpl.h here (it clashes with POSIX headers): the game structs are filled in sdk_dpl.cpp.
 #include <cstdint>
+#include "../rt/sys_alloc.h"
+#include "ps2_libc.h"   // the newlib rand state, shared with the ported files
+#include "../rt/pc_snapshot.h"
 
 #include <algorithm>
 #include <cctype>
@@ -60,8 +63,23 @@ std::vector<DiscFile> &disc() {
 	built = true;
 	DIR *d = opendir(disc_dir().c_str());
 	if (!d) return files;
+	// Only names a PS2 disc can hold (ISO 9660: A-Z 0-9 _, one dot): the game keeps sector numbers (DRIVER4.IMG's
+	// lsn), so a host file in the folder (arena_N.bin dumps, shot_N.png, logs: lower case) would shift every later
+	// file's sectors and change the game's state depending on what else lies there.
+	auto disc_name = [](const char *n) {
+		int dots = 0;
+		if (!*n) return false;
+		for (const char *p = n; *p; p++) {
+			if (*p == '.') { if (++dots > 1 || p == n) return false; }
+			else if (!((*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_')) return false;
+		}
+		return true;
+	};
 	std::vector<std::string> names;
-	while (dirent *e = readdir(d)) names.push_back(e->d_name);
+	while (dirent *e = readdir(d)) {
+		if (disc_name(e->d_name)) names.push_back(e->d_name);
+		else if (e->d_name[0] != '.' && getenv("DPL_PC_VERBOSE")) fprintf(stderr, "dpl_pc: disc: %s is not a disc file name: left out\n", e->d_name);
+	}
 	closedir(d);
 	std::sort(names.begin(), names.end());
 	// The game image is split at the ISO 9660 4 GB file limit: DRIVER4.IMG, then DRIVER4.IM0 continuing it directly
@@ -106,7 +124,7 @@ const DiscFile *disc_find(const char *ps2name) {
 }
 
 bool disc_read(uint32_t lsn, uint32_t sectors, void *buf) {
-	static std::vector<int> fds;
+	static pcrt::vector<int> fds;   // host descriptors: PC state, kept out of the game arena
 	auto &files = disc();
 	if (fds.size() != files.size()) fds.assign(files.size(), -1);
 	unsigned char *out = (unsigned char *)buf;
@@ -154,7 +172,14 @@ std::string host_path(const char *ps2name) {
 
 }  // namespace
 
-#define SDK(name) extern "C" int64_t pcsdk_##name(int argc, const int64_t *argv)
+// every SDK call runs in a pcrt::SysHeapScope: its containers and temporaries stay out of the game arena (sys_alloc.h)
+#define SDK(name)                                                                     \
+	static int64_t pcsdk_impl_##name(int argc, const int64_t *argv);                  \
+	extern "C" int64_t pcsdk_##name(int argc, const int64_t *argv) {                  \
+		pcrt::SysHeapScope sysHeap;                                                   \
+		return pcsdk_impl_##name(argc, argv);                                         \
+	}                                                                                 \
+	static int64_t pcsdk_impl_##name(int argc, const int64_t *argv)
 #define STUB(name, value) SDK(name) { (void)argc; (void)argv; log_once(#name); return value; }
 #define QUIET(name, value) SDK(name) { (void)argc; (void)argv; return value; }
 
@@ -207,12 +232,23 @@ QUIET(sceCdGetError, 0)       // SCECdErNO
 QUIET(sceCdGetDiskType, 0x14) // SCECdPS2DVD
 QUIET(sceCdBreak, 1)
 QUIET(sceCdSeek, 1)
+extern "C" double pc_fixed_game_seconds();
 SDK(sceCdReadClock) {         // sceCdCLOCK: stat, second, minute, hour, pad, day, month, year (BCD)
 	unsigned char *c = argc > 0 ? P<unsigned char>(argv[0]) : nullptr;
 	if (!c) return 0;
 	time_t t = time(nullptr);
 	struct tm tm;
 	localtime_r(&t, &tm);
+	if (getenv("DPL_PC_FIXED_TIME")) {   // deterministic runs: 2006-02-06 12:00:00 plus the game frames elapsed
+		long secs = (long)pc_fixed_game_seconds();
+		tm = {};
+		tm.tm_year = 106;
+		tm.tm_mon = 1;
+		tm.tm_mday = 6;
+		tm.tm_hour = 12 + (int)(secs / 3600 % 12);
+		tm.tm_min = (int)(secs / 60 % 60);
+		tm.tm_sec = (int)(secs % 60);
+	}
 	auto bcd = [](int v) { return (unsigned char)(((v / 10) << 4) | (v % 10)); };
 	c[0] = 0;
 	c[1] = bcd(tm.tm_sec);
@@ -242,6 +278,25 @@ SDK(sceCdReadIOPm) {
 }
 
 // ---- sifdev files ----------------------------------------------------------------------------------------
+// The game gets small handles from a table, as from the IOP's file table, not host descriptors: those depend on
+// what else the process opened (the GL driver's shader cache), and the game keeps them in its memory.
+namespace {
+pcrt::vector<int> &sif_handles() {   // handle -> host fd (-1 free); handles start at 3
+	static pcrt::vector<int> h(3, -1);
+	return h;
+}
+int sif_handle_new(int fd) {
+	auto &h = sif_handles();
+	for (size_t i = 3; i < h.size(); i++)
+		if (h[i] < 0) { h[i] = fd; return (int)i; }
+	h.push_back(fd);
+	return (int)h.size() - 1;
+}
+int sif_handle_fd(int handle) {
+	auto &h = sif_handles();
+	return handle >= 3 && (size_t)handle < h.size() ? h[handle] : -1;
+}
+}  // namespace
 SDK(sceOpen) {
 	std::string p = host_path(P<const char>(argv[0]));
 	int flag = argc > 1 ? (int)argv[1] : 1;   // SCE_RDONLY 1, SCE_WRONLY 2, SCE_RDWR 3, SCE_CREAT 0x200, SCE_TRUNC 0x400
@@ -251,12 +306,18 @@ SDK(sceOpen) {
 	if (flag & 0x100) f |= O_APPEND;
 	if (p.empty()) return -1;
 	int fd = open(p.c_str(), f, 0644);
-	return fd < 0 ? -1 : fd;
+	if (fd < 0) return -1;
+	return sif_handle_new(fd);
 }
-SDK(sceClose) { return close((int)argv[0]); }
-SDK(sceRead) { return read((int)argv[0], P<void>(argv[1]), (size_t)(uint32_t)argv[2]); }
-SDK(sceWrite) { return write((int)argv[0], P<const void>(argv[1]), (size_t)(uint32_t)argv[2]); }
-SDK(sceLseek) { return lseek((int)argv[0], (off_t)(int32_t)argv[1], (int)argv[2]); }
+SDK(sceClose) {
+	int fd = sif_handle_fd((int)argv[0]);
+	if (fd < 0) return -1;
+	sif_handles()[(int)argv[0]] = -1;
+	return close(fd);
+}
+SDK(sceRead) { int fd = sif_handle_fd((int)argv[0]); return fd < 0 ? -1 : read(fd, P<void>(argv[1]), (size_t)(uint32_t)argv[2]); }
+SDK(sceWrite) { int fd = sif_handle_fd((int)argv[0]); return fd < 0 ? -1 : write(fd, P<const void>(argv[1]), (size_t)(uint32_t)argv[2]); }
+SDK(sceLseek) { int fd = sif_handle_fd((int)argv[0]); return fd < 0 ? -1 : lseek(fd, (off_t)(int32_t)argv[1], (int)argv[2]); }
 SDK(sceRemove) {
 	std::string p = host_path(P<const char>(argv[0]));
 	return p.empty() ? -1 : unlink(p.c_str());
@@ -326,6 +387,16 @@ SDK(sceSifSetDma) {             // sceSifDmaData {data (EE), addr (IOP), size, m
 	return 1;   // a non-zero transfer id
 }
 QUIET(sceSifDmaStat, -1)        // < 0: the transfer has finished
+// for the IOP emulation (iop.cpp): the IOP heap (AllocSysMemory), the disc folder, PS2 file names -> host paths
+extern "C" uint32_t pc_iop_heap_alloc(uint32_t size) { int64_t a = size; return (uint32_t)pcsdk_sceSifAllocIopHeap(1, &a); }
+extern "C" void pc_iop_heap_free(uint32_t addr) { int64_t a = addr; pcsdk_sceSifFreeIopHeap(1, &a); }
+extern "C" const char *pc_disc_dir() { return disc_dir().c_str(); }
+extern "C" bool pc_host_path(const char *ps2name, char *out, size_t size) {
+	std::string p = host_path(ps2name);
+	if (p.empty() || p.size() + 1 > size) return false;
+	memcpy(out, p.c_str(), p.size() + 1);
+	return true;
+}
 // RPC: the IOP servers the game binds are emulated in pc/platform/iop_servers.cpp, by request id. A call runs to
 // completion at once (the reply in `recv`), then the end function runs, as the SIF callback did.
 namespace { std::map<const void *, uint32_t> g_rpc_clients; }   // client data -> request id
@@ -343,32 +414,15 @@ SDK(sceSifCallRpc) {   // (client, fno, mode, send, ssize, recv, rsize, endfunc,
 	void *recv = argc > 5 ? P<void>(argv[5]) : nullptr;
 	int rsize = argc > 6 ? (int)argv[6] : 0;
 	pc_iop_rpc(server, (uint32_t)argv[1], argc > 3 ? P<const void>(argv[3]) : nullptr, argc > 4 ? (int)argv[4] : 0, recv, rsize);
-	if (argc > 7 && argv[7]) P<void(void *)>(argv[7])(argc > 8 ? P<void>(argv[8]) : nullptr);
+	if (argc > 7 && argv[7]) {   // the game's end function: its allocations are the game's
+		pcrt::GameHeapScope gameHeap;
+		P<void(void *)>(argv[7])(argc > 8 ? P<void>(argv[8]) : nullptr);
+	}
 	return 0;
 }
 QUIET(sceSifCheckStatRpc, 0)    // 0: not busy
 
-// ---- memory card: none inserted yet (P4) ---------------------------------------------------------------------
-STUB(sceMcInit, 0)
-STUB(sceMcEnd, 0)
-STUB(sceMcOpen, -1)
-STUB(sceMcClose, 0)
-STUB(sceMcRead, -1)
-STUB(sceMcWrite, -1)
-SDK(sceMcSync) {                // the command completed, result in *result
-	if (argc > 2 && argv[2]) *P<int>(argv[2]) = -1;
-	if (argc > 1 && argv[1]) *P<int>(argv[1]) = 0;
-	log_once("sceMcSync");
-	return 1;                   // sceMcExecFinish
-}
-STUB(sceMcMkdir, -1)
-STUB(sceMcGetDir, -1)
-STUB(sceMcFormat, -1)
-STUB(sceMcDelete, -1)
-STUB(sceMcRename, -1)
-STUB(sceMcSetFileInfo, -1)
-STUB(sceMcGetInfo, -1)
-STUB(sceMcGetEntSpace, -1)
+// ---- memory card: pc/platform/memcard.cpp ------------------------------------------------------------------
 
 // ---- pads: P4 (SDL) -----------------------------------------------------------------------------------------
 // ---- libpad2: pads from pc/platform/input.cpp (keyboard, SDL gamepads, scripted presses) ---------------------
@@ -415,3 +469,63 @@ STUB(sceDbcEnd, 1)
 QUIET(sceScfGetLanguage, 1)     // SCE_ENGLISH_LANGUAGE
 QUIET(sceScfGetAspect, 0)       // SCE_ASPECT_43
 SDK(sceScfGetLocalTimefromRTC) { return pcsdk_sceCdReadClock(argc, argv); }
+
+// newlib rand/srand as linked into the PS2 ELF (rand 0x366a80, srand 0x366a70): a 32-bit LCG in _impure_ptr->_rand_next,
+// initially 1. glibc's rand is a different generator and its state is shared with every thread of the process (the GL
+// driver's included), so the game's calls are wrapped onto this (-Wl,--wrap=rand,--wrap=srand). One state for both
+// spellings, as on the PS2: ported files call ps2_rand/ps2_srand (port/include/ps2_libc.h), others plain rand/srand
+// (CState_Frontend::OnLeaveState's ps2_srand seeds CSimulation's AI random seed, for one).
+extern "C" void __wrap_srand(unsigned int seed) { ps2_srand(seed); }
+extern "C" uint32_t pc_rand_state() { return g_ps2_rand_next; }   // debug traces (gl_hooks.cpp)
+extern "C" int __wrap_rand() { return ps2_rand(); }
+
+// ---- snapshots (pc/rt/pc_snapshot.cpp) ---------------------------------------------------------------------
+// IOP RAM, the INTC enable mask and the rand state are restored raw (pc_snapshot.cpp kPcKeep). Saved here: the IOP
+// heap, the RPC clients (keyed by game addresses: the fixed arena), the INTC handlers (game functions: by symbol),
+// the sifdev handles (host files: reopened). The virtual disc is rebuilt from the folder.
+void pc_snap_save_sdk(pcsnap::Writer &w) {
+	auto map32 = [&](const std::map<uint32_t, uint32_t> &m) {
+		w.put<uint64_t>(m.size());
+		for (auto &e : m) { w.put(e.first); w.put(e.second); }
+	};
+	map32(iop_free());
+	map32(g_iop_used);
+	w.put<uint64_t>(g_rpc_clients.size());
+	for (auto &e : g_rpc_clients) { w.put<uint64_t>((uint64_t)(uintptr_t)e.first); w.put(e.second); }
+	auto &ih = intc_handlers();
+	w.put<uint64_t>(ih.size());
+	for (auto &h : ih) { w.put(h.cause); w.str(pcsnap::code_ref((const void *)h.fn)); w.put(h.live); }
+	auto &sh = sif_handles();
+	w.put<uint64_t>(sh.size());
+	for (int fd : sh) pcsnap::put_fd(w, fd);
+}
+bool pc_snap_load_sdk(pcsnap::Reader &r) {
+	auto map32 = [&](std::map<uint32_t, uint32_t> &m) {
+		m.clear();
+		for (uint64_t n = r.get<uint64_t>(); n-- && !r.bad;) { uint32_t k = r.get<uint32_t>(); m[k] = r.get<uint32_t>(); }
+	};
+	map32(iop_free());
+	map32(g_iop_used);
+	g_rpc_clients.clear();
+	for (uint64_t n = r.get<uint64_t>(); n-- && !r.bad;) {
+		const void *k = (const void *)(uintptr_t)r.get<uint64_t>();
+		g_rpc_clients[k] = r.get<uint32_t>();
+	}
+	auto &ih = intc_handlers();
+	ih.clear();
+	bool ok = true;
+	for (uint64_t n = r.get<uint64_t>(); n-- && !r.bad;) {
+		IntcHandler h;
+		h.cause = r.get<int>();
+		std::string ref = r.str();
+		h.fn = (int (*)(int))pcsnap::code_addr(ref);
+		h.live = r.get<bool>();
+		if (!h.fn && !ref.empty()) { ok = false; h.live = false; }
+		ih.push_back(h);
+	}
+	auto &sh = sif_handles();
+	for (int fd : sh) if (fd >= 0) close(fd);
+	sh.assign(r.get<uint64_t>(), -1);
+	for (auto &fd : sh) fd = pcsnap::get_fd(r);
+	return ok && !r.bad;
+}

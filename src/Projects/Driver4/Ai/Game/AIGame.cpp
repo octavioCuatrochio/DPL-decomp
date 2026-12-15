@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Ai/Game/AIGame.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Ai/Game/AIGame.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -26,7 +27,7 @@ void AI__Game__debugAtlas(struct AI__Atlas__Class &atlas) {
   
   uVar6 = 0;
   roadArraySize = atlas.m_roadArraySize;
-  atlasRoadPtr = atlas.m_roadArray;
+  atlasRoadPtr = dpl_ptr32<struct AI__Road__Class>(atlas.m_roadArray);
   if (roadArraySize != 0) {
     do {
       uVar6 = uVar6 + 1;
@@ -132,7 +133,7 @@ void AI__Game__setTrainCivilianJourneyArray(struct AI__Atlas__Class &trainAtlas)
   } while (pCVar3 < _Q22AI4Game_trainCivilianJourneyArray + 2);
   uVar1 = trainAtlas__p->m_roadArraySize;
   if (uVar1 != 0) {
-    this_ = trainAtlas__p->m_roadArray;
+    this_ = dpl_ptr32<struct AI__Road__Class>(trainAtlas__p->m_roadArray);
     do {
       uVar5 = uVar5 + 1;
       if (1 < this_->m_normalLaneArraySizeArray[0]) {

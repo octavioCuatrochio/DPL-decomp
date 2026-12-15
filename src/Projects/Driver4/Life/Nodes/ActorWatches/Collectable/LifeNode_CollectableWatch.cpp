@@ -9,7 +9,7 @@
 // 0x1c3568 CLifeNode_CollectableWatch::OnInitialise
 void CLifeNode_CollectableWatch::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ propertiesStream, struct CAutoPtr_CLifeEventData_int_ unused1) {
 	// locals in the PS2 build (incl. inlined callees):
-	struct CAutoPtr_ILifeActor_int_ pActor;
+	struct CAutoPtr_ILifeActor_int_ pActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	pActor.m_pPointer = nullptr;
 	int flags = 0;
 	// struct ILifeActor *p;

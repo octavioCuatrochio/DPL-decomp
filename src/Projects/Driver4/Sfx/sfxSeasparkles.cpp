@@ -20,7 +20,7 @@ CSfxSeaSparkles::CSfxSeaSparkles(struct CAutoPtr_IModelContainer_int_ pModelCont
   CParticlesEmitter *pSparkles;
   
   ((CLifeEnvironment *)(_7hamster_g_aSingletons[0xaf]))->CLifeEnvironment::GetSunMoonColour();
-  pSparkles = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxSeasparkles.cpp",0x2a));
+  pSparkles = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxSeasparkles.cpp",0x2a));
   pSparkles = new ((void *)(pSparkles)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0016)}, PARTICLES_SPRITE, 0x96);
   pSparkles->m_bParticlesEndColorEqualStartColor = true;
   pSparkles->m_bParticlesEndSizeEqualStartSize = true;

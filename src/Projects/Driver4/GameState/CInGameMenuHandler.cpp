@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x169c08(SetNoController: PS2 crashes on null singleton/input)
+// STATUS: PORTED untested: 0x169c08(SetNoController: PS2 crashes on null singleton/input) | 0x169c08 asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/GameState/CInGameMenuHandler.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/GameState/CInGameMenuHandler.cpp
 #include "dpl.h"
@@ -666,7 +666,7 @@ void CInGameMenuHandler::SetNoController(bool _nocontroller, bool bNoContTrigger
       ((CMenuManager *)(_7hamster_g_aSingletons[0x4f]))->AddScreen((EMenu)(2), (char *)"NoContr", 0);
     }
   }
-  ((CWeaponsStore *)(_7hamster_g_aSingletons[0x10]))->GetDamage((EWeapons)(0x42de40), 0);
+  ((IUserCommandProxy *)_7hamster_g_aSingletons[EObjectType_UserCommandProxy])->IssueCommand((char *)"ingamemenu_enter", CAutoPtr_IUserCommand_int_{nullptr});
   return;
 }
 

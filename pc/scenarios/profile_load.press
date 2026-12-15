@@ -1,0 +1,21 @@
+# profile_load: from boot with cards/profile_AAAAA (copy it first: the game writes to the card): Load Profile list,
+# select AAAAA, "Are you sure?" -> YES, "Loading...", "Load Successful", intro cutscenes, first mission start (2500).
+# snapshot: none
+# start: 0
+# exit: 2500
+# memcard: cards/profile_AAAAA
+200:cross
+260:start
+320:cross
+400:cross
+460:start
+700:cross
+900:cross
+950:left
+1000:cross
+1200:cross
+1400:cross
+1600:cross
+1800:cross
+2000:cross
+2200:cross

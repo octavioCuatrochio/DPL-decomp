@@ -1,7 +1,8 @@
-// STATUS: PORTED intended: PC sizes (RegisterData writes the lookup pointer into the chunk blob as a PC 8-byte field; differs only in those blob bytes on ~2% trials)
+// STATUS: PORTED
 // bucket: auto   PS2 file: Projects/Driver4/Data/Gadgets/GadgetHandler.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/Gadgets/GadgetHandler.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 
 // 0x165fc0 CGadgetHandler::GetGadgetModelHandle
 struct PI_HANDLE CGadgetHandler::GetGadgetModelHandle(uint assetID) {
@@ -10,7 +11,7 @@ struct PI_HANDLE CGadgetHandler::GetGadgetModelHandle(uint assetID) {
 	if (m_bGadgetDataLoaded) {
 		uint32_t entryMax = m_pGadgetLookup->m_nGadgetEntryMax;
 		if (entryMax != 0) {
-			struct SGadgetEntry *entry = m_pGadgetLookup->m_paGadgetLookupData;
+			struct SGadgetEntry *entry = dpl_ptr32<struct SGadgetEntry>(m_pGadgetLookup->m_paGadgetLookupData);
 			uint32_t i = 0;
 			do {
 				i++;
@@ -44,7 +45,7 @@ void CGadgetHandler::RegisterData(struct CFileChunker *pFileChunker, uint32 nChu
 		m_bGadgetDataLoaded = true;
 		struct SGadgetLookup *lookup = (struct SGadgetLookup *)pFileChunker->GetChunkData(nChunk);
 		m_pGadgetLookup = lookup;
-		lookup->m_paGadgetLookupData = (struct SGadgetEntry *)(lookup + 1);
+		lookup->m_paGadgetLookupData = dpl_word32(lookup + 1);   // PS2 in-place 32-bit pointer; entries follow the 8-byte header
 	}
 }
 

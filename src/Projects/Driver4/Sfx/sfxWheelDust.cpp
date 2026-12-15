@@ -21,7 +21,7 @@ CSfxWheelDust::CSfxWheelDust(struct CAutoPtr_IModelContainer_int_ pModelContaine
   float fVar6;
   CParticlesEmitter *pCVar7;
   
-  pCVar7 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxWheelDust.cpp",0x26));
+  pCVar7 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxWheelDust.cpp",0x26));
   fVar1 = 0.01f;
   pCVar7 = new ((void *)(pCVar7)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x14);
   fVar2 = 0.08f;
@@ -58,7 +58,7 @@ CSfxWheelDust::CSfxWheelDust(struct CAutoPtr_IModelContainer_int_ pModelContaine
   (pCVar7->m_vParticlesAcceleration).fX = 0.0f;
   (pCVar7->m_vParticlesAcceleration).fZ = 0.0f;
   this->m_Dust = pCVar7;
-  pCVar7 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxWheelDust.cpp",0x42));
+  pCVar7 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxWheelDust.cpp",0x42));
   pCVar7 = new ((void *)(pCVar7)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x40);
   pCVar7->m_fParticlesStartSizeVariationY = fVar2;
   pCVar7->m_fParticlesStartSizeVariationXY = fVar5;
@@ -88,7 +88,7 @@ CSfxWheelDust::CSfxWheelDust(struct CAutoPtr_IModelContainer_int_ pModelContaine
   (pCVar7->m_vParticlesAcceleration).fX = 0.0f;
   (pCVar7->m_vParticlesAcceleration).fZ = 0.0f;
   this->m_Mud = pCVar7;
-  pCVar7 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxWheelDust.cpp",0x5d));
+  pCVar7 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxWheelDust.cpp",0x5d));
   pCVar7 = new ((void *)(pCVar7)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0003)}, PARTICLES_SPRITE, 100);
   (pCVar7->m_vEmitterPositionVariation).fX = 0.0001f;
   (pCVar7->m_vParticlesAcceleration).fY = -0.0015f;

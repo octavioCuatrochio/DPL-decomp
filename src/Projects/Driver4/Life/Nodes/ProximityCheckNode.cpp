@@ -12,8 +12,8 @@ void CProximityCheckNode::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ 
 	// struct CAutoPtr_ILifeActor_int_ piActor1;
 	// struct CAutoPtr_ILifeActor_int_ piActor2;
   bool bVar1;
-  CAutoPtr_ILifeActor_int_ piActor1;
-  CAutoPtr_ILifeActor_int_ piActor2;
+  CAutoPtr_ILifeActor_int_ piActor1 = {};   // null: GetActor-style out-params leave it unwritten on a miss
+  CAutoPtr_ILifeActor_int_ piActor2 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   piActor1.m_pPointer = (ILifeActor *)0x0;
   piActor2.m_pPointer = (ILifeActor *)0x0;

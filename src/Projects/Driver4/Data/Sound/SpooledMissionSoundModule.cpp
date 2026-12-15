@@ -65,8 +65,8 @@ SpooledMissionSoundModule::~SpooledMissionSoundModule() {
 
   this->ReallyUnregisterData();
   ((CSoundSystem *)(_7hamster_g_aSingletons[ESingletonType_SoundSystem]))->ReleaseSoundMemory(this->m_addr);
-
-  free_dbg(this->m_pSubtitles);
+  // free_dbg(m_pSubtitles) at 0x164770 is the PS2's inlined ~SpooledSoundModule: C++ runs that base destructor
+  // after this body (same order), so freeing here too was a double free (pause > Quit Game aborted).
   return;
 }
 

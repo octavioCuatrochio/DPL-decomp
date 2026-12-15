@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Sfx/ProjectedMeshManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/ProjectedMeshManager.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -306,9 +307,9 @@ uint CProjectedMeshManager::StepStreetLightFlareMeshes(float fMaxOpacity, float 
 		float len4 = ((dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2]) + dir[3] * dir[3];
 		float m[4][4];
 		// VU0 vrsqrt / FPU rsqrt.s
-		float q = (float)(1.0 / sqrt((double)fabsf(len4)));
+		float q = vu0_rsqrt(1.0f, fabsf(len4));
 		for (int k = 0; k < 4; k++) m[2][k] = dir[k] * q;
-		float fOffset = (float)(0.3 / sqrt((double)fabsf(len3)));
+		float fOffset = vu0_rsqrt(0.3f, fabsf(len3));
 		for (int k = 0; k < 4; k++) m[3][k] = pos[k] + dir[k] * fOffset;
 		const float up[3] = {0.0f, 1.0f, 0.0f};
 		float r[4];
@@ -316,14 +317,14 @@ uint CProjectedMeshManager::StepStreetLightFlareMeshes(float fMaxOpacity, float 
 		r[1] = up[2] * m[2][0] - m[2][2] * up[0];
 		r[2] = up[0] * m[2][1] - m[2][0] * up[1];
 		r[3] = 0.0f;
-		q = (float)(1.0 / sqrt((double)fabsf(((r[0] * r[0] + r[1] * r[1]) + r[2] * r[2]) + r[3] * r[3])));
+		q = vu0_rsqrt(1.0f, fabsf(((r[0] * r[0] + r[1] * r[1]) + r[2] * r[2]) + r[3] * r[3]));
 		for (int k = 0; k < 4; k++) m[0][k] = r[k] * q;
 		float u[4];
 		u[0] = m[2][1] * m[0][2] - m[0][1] * m[2][2];
 		u[1] = m[2][2] * m[0][0] - m[0][2] * m[2][0];
 		u[2] = m[2][0] * m[0][1] - m[0][0] * m[2][1];
 		u[3] = 0.0f;
-		q = (float)(1.0 / sqrt((double)fabsf(((u[0] * u[0] + u[1] * u[1]) + u[2] * u[2]) + u[3] * u[3])));
+		q = vu0_rsqrt(1.0f, fabsf(((u[0] * u[0] + u[1] * u[1]) + u[2] * u[2]) + u[3] * u[3]));
 		for (int k = 0; k < 4; k++) m[1][k] = u[k] * q;
 		alignas(16) struct MAm4 m4Transform;
 		memcpy(&m4Transform, m, 64);

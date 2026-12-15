@@ -1,5 +1,6 @@
 // STATUS: PORTED fails: 0x2e0e08/0x2e17f0(dpl.h: ~IVehicle not virtual, PS2 calls m_piVehicle vtable[1] dtor flag 2 -> no call on PC) 0x3d5750/0x2e2378/0x3d3960(tester: trvel written by mocked phObjectGetVelocity, port uninitialised local) 0x3d5918(tester: garbage m_pMAltCol pointer, port 0xffffffff) 0x2e2490(tester: void* buffer compared as PS2 bytes vs PC object) untested: FindHookPoint CoreInitialise FindOddsAndSods CreateInPlace_CATrailer Initialise x4 (PS2 null/oob crashes, hand-reviewed)
 // note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: dpl.h ~IVehicle not virtual (CATruck/CATrailer dtors call m_piVehicle vtable[1] dtor); other FAILs are tester gaps (see STATUS)
+// note (retest 2026-12-14, classified): CATruck/CATrailer::GetPassengers 0x3d3810 / 0x3d4df8 = random passenger stack pointer (PS2 8-byte / PC 16-byte elements)
 // bucket: manual   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Specials/CATruck.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Specials/CATruck.cpp
 #include "dpl.h"

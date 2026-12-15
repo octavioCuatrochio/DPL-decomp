@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Sfx/sfxSparks.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/sfxSparks.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "vu0_math.h"
 #include <cmath>
 #include "autoport.h"
@@ -14,7 +15,7 @@ CSfxSparks::CSfxSparks(struct CAutoPtr_IModelContainer_int_ pModelContainer) {
 	// struct CParticlesEmitter *pSparks;
   CParticlesEmitter *pSparks;
   
-  pSparks = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxSparks.cpp",0x2b));
+  pSparks = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxSparks.cpp",0x2b));
   pSparks = new ((void *)(pSparks)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0002)}, PARTICLES_LINE, 100);
   (pSparks->m_vEmitterPositionVariation).fX = 0.025f;
   (pSparks->m_vParticlesAcceleration).fY = -0.0025f;
@@ -192,7 +193,7 @@ void CSfxSparks::Scrape(struct MAv3 pos, struct MAv3 dir, struct MAv3 vel, float
   float dy = AP_F4(dir.m_Vector)[1];
   float dz = AP_F4(dir.m_Vector)[2];
   float lenSq = vu0_add(vu0_add(vu0_mul(dx, dx), vu0_mul(dy, dy)), vu0_mul(dz, dz));
-  float q = vu0_t(1.0 / __builtin_sqrt(__builtin_fabs((double)lenSq)));
+  float q = vu0_rsqrt(1.0f, lenSq);
   dir_x = vu0_mul(dx, q);
   fVar5 = vu0_mul(dy, q);
   dir_z = vu0_mul(dz, q);

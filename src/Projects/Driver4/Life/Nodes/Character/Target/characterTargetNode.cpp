@@ -37,8 +37,8 @@ void Life__Node__Character__Target__Class::OnInitialise(struct CAutoPtr_CLifePro
 	// float result;
 	// int128_t vec1;
 	// PS2 passes pointers to uninitialised stack slots; GetActor / GetScalar normally fill them
-	CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
-	CAutoPtr_ILifeActor_int_ targetActor;
+	CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
+	CAutoPtr_ILifeActor_int_ targetActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	characterLifeActorPtr.m_pPointer = nullptr;
 	targetActor.m_pPointer = nullptr;
 	CLifePropertyStream *props = lifePropertyStreamPtr.m_pPointer;

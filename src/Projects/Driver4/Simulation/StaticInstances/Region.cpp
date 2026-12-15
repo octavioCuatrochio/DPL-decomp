@@ -40,15 +40,15 @@ void static_inst__Region::StartAnimatedObjects(uint32_t container_id) {
   pIVar2 = (this->m_config).m_instance_data;
   uVar1 = pIVar2->m_smashable;
   index = (uint32_t)(ushort)pIVar2->m_anim_static;
-  pIVar4 = pIVar2->m_instances;
+  pIVar4 = dpl_ptr32<static_inst__Instance>(pIVar2->m_instances);
   for (pIVar3 = pIVar4 + (ushort)pIVar2->m_anim_static; pIVar3 != pIVar4 + uVar1; pIVar3 = pIVar3 + 1) {
     this->AnimateInstanceIfContinuous(pIVar3, index, container_id);
     index = index + 1;
   }
   pIVar2 = (this->m_config).m_instance_data;
   index = (uint32_t)(ushort)pIVar2->m_anim_smashable;
-  pIVar3 = pIVar2->m_instances + (ushort)pIVar2->m_non_physical;
-  pIVar4 = pIVar2->m_instances + (ushort)pIVar2->m_anim_smashable;
+  pIVar3 = dpl_ptr32<static_inst__Instance>(pIVar2->m_instances) + (ushort)pIVar2->m_non_physical;
+  pIVar4 = dpl_ptr32<static_inst__Instance>(pIVar2->m_instances) + (ushort)pIVar2->m_anim_smashable;
   if (pIVar4 == pIVar3) {
     pIVar2 = (this->m_config).m_instance_data;
   }
@@ -62,7 +62,7 @@ void static_inst__Region::StartAnimatedObjects(uint32_t container_id) {
   }
   uVar1 = pIVar2->m_num_instances;
   index = (uint32_t)(ushort)pIVar2->m_anim_non_physical;
-  pIVar4 = pIVar2->m_instances;
+  pIVar4 = dpl_ptr32<static_inst__Instance>(pIVar2->m_instances);
   for (pIVar3 = pIVar4 + (ushort)pIVar2->m_anim_non_physical; pIVar3 != pIVar4 + uVar1; pIVar3 = pIVar3 + 1) {
     this->AnimateInstanceIfContinuous(pIVar3, index, container_id);
     index = index + 1;
@@ -113,7 +113,7 @@ void static_inst__Region::Draw(struct static_inst__DrawScene &draw_scene) {
 		float ox = 0.0f - (cx - qt->m_minX);
 		float oz = 0.0f - (cz - qt->m_minZ);
 		AP_SET4(draw_scene.m_region_origin, ox, 0.0f, oz, 0.0f);
-		this->DrawThisAndKids(this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree);
+		this->DrawThisAndKids(dpl_ptr32<Node__15_11003>(this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree));
 	} else if (type == ERegionType_Interior) {
 		draw_scene.ClearInteriorData();
 		SInteriorHeader *interior = this->m_config.m_scene_data.m_interior;
@@ -169,14 +169,14 @@ void static_inst__Region::DrawThisAndKids(struct Node__15_11003 *node) {
 	uint32_t base = sublist & 0xfff;
 	for (uint32_t i = 0; i < count; i++) {
 		QuadTree *qt = this->m_config.m_scene_data.m_quad_tree;
-		uint32_t instance_index = *(uint32_t *)(qt->_anon4.m_instance + base * qt->m_instance_size);
+		uint32_t instance_index = *(uint32_t *)(dpl_ptr32<uint8>(qt->_anon4.m_instance) + base * qt->m_instance_size);
 		if (((this->m_instance_state.m_disabled.m_bits[instance_index >> 5] >> (instance_index & 0x1f)) & 1) == 0) {
 			this->DrawInstance(instance_index, lod, nearest_point, 0);
 		}
 		base++;
 	}
 	unsigned int *child_order = this->m_draw_scene->m_child_order;
-	Node__15_11003 *nodes = this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree;
+	Node__15_11003 *nodes = dpl_ptr32<Node__15_11003>(this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree);
 	for (int k = 0; k < 4; k++) {
 		unsigned short child = node->m_quad[child_order[k]];
 		if (child != 0) this->DrawThisAndKids(nodes + child);
@@ -253,7 +253,7 @@ void static_inst__Region::DrawInstance(uint32_t instance_index, ELodType lod, MA
 	// locals in the PS2 build (incl. inlined callees):
 	// struct SLitStaticInstance lit_instance;
 	InstanceDataHeader *header = this->m_config.m_instance_data;
-	static_inst__Instance *inst = header->m_instances + instance_index;
+	static_inst__Instance *inst = dpl_ptr32<static_inst__Instance>(header->m_instances) + instance_index;
 	if (_11static_inst_g_max_shadow_distance < nearest_point) lod = (ELodType)(lod & ~LT_SHADOW);
 	bool animated = false;
 	if (instance_index < (ushort)header->m_anim_static) {
@@ -339,7 +339,7 @@ bool static_inst__Region::FindInstancesThisAndKids(struct Node__15_11003 *node) 
 		overlap = true;
 	}
 	if (!overlap) return true;
-	Node__15_11003 *nodes = this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree;
+	Node__15_11003 *nodes = dpl_ptr32<Node__15_11003>(this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree);
 	for (int k = 0; k < 4; k++) {
 		if (node->m_quad[k] != 0) {
 			if (!this->FindInstancesThisAndKids(nodes + node->m_quad[k])) return false;
@@ -350,8 +350,8 @@ bool static_inst__Region::FindInstancesThisAndKids(struct Node__15_11003 *node) 
 	uint32_t base = sublist & 0xfff;
 	for (uint32_t i = 0; i < count; i++) {
 		QuadTree *q = this->m_config.m_scene_data.m_quad_tree;
-		uint32_t index = *(uint32_t *)(q->_anon4.m_instance + base * q->m_instance_size);
-		static_inst__Instance *inst = this->m_config.m_instance_data->m_instances + index;
+		uint32_t index = *(uint32_t *)(dpl_ptr32<uint8>(q->_anon4.m_instance) + base * q->m_instance_size);
+		static_inst__Instance *inst = dpl_ptr32<static_inst__Instance>(this->m_config.m_instance_data->m_instances) + index;
 		MAm4 instance_to_world = region_instance_transform(inst);
 		float *c3 = AP_F4(instance_to_world.m_Matrix.col[3]);
 		float dx = c3[0] - AP_F4(fid.m_position)[0];
@@ -380,7 +380,7 @@ bool static_inst__Region::FindInstancesInInterior() {
 	FindInstancesData &fid = _11static_inst_g_find_instance_data;
 	uint32_t num = (ushort)this->m_config.m_instance_data->m_num_instances;
 	for (uint32_t i = 0; i < num; i++) {
-		static_inst__Instance *inst = this->m_config.m_instance_data->m_instances + i;
+		static_inst__Instance *inst = dpl_ptr32<static_inst__Instance>(this->m_config.m_instance_data->m_instances) + i;
 		MAm4 instance_to_world = region_instance_transform(inst);
 		float *c3 = AP_F4(instance_to_world.m_Matrix.col[3]);
 		float dx = c3[0] - AP_F4(fid.m_position)[0];
@@ -478,7 +478,7 @@ bool static_inst__Region::FindInstances(MAv4ref where, MAreal radius, struct sta
 	fid.m_results = &find_results;
 	if ((int)type < 0) return false;
 	if ((int)type < 2) {
-		return this->FindInstancesThisAndKids(this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree);
+		return this->FindInstancesThisAndKids(dpl_ptr32<Node__15_11003>(this->m_config.m_scene_data.m_quad_tree->_anon0.m_quad_tree));
 	}
 	if (type == ERegionType_Interior) return this->FindInstancesInInterior();
 	return false;

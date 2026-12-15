@@ -317,12 +317,11 @@ void AICopCarAIManagerClass::DeleteChaseAIBehaviour(struct CAutoPtr_AIChasePursu
 	if (character != nullptr) {
 		CAutoPtr_IVehicle_int_ vehicle = character->GetVehicle();
 		if (vehicle.m_pPointer != nullptr) {
-			// PS2 builds a 0x18-byte snapshot: five zero words and the byte at 0x14 set
-			IOverridePhysics__cMaskedSnapshot state;
-			unsigned char raw[sizeof(state)] = {0};
-			raw[0x14] = 1;
-			memcpy(&state, raw, sizeof(state));
-			static_cast<IOverridePhysics *>(vehicle.m_pPointer)->ApplyPhysicsState(&state);
+			// asm 0x11d618..0x11d654: vtable slot 2 of IVehicle's primary base (ISendVehicleManipulationPacket) with a
+			// zeroed packet, bHandbrake (0x14) = 1: stop the car (the PS2 call trace shows CVehicle::SendManipulationPacket)
+			SVehicleManipulationPacket pkt = {};
+			pkt.bHandbrake = true;
+			vehicle.m_pPointer->SendManipulationPacket(pkt);
 			vehicle.m_pPointer->SetEngineTweak(1.0f);
 			vehicle.m_pPointer->SetTractionTweak(1.0f);
 			CAutoPtr_IHandling_int_ handling = vehicle.m_pPointer->GetHandling();

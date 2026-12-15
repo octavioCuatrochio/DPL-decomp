@@ -12,7 +12,7 @@ CSfxDebrisSmoke::CSfxDebrisSmoke(struct CAutoPtr_IModelContainer_int_ pModelCont
 	// struct CParticlesEmitter *pSmoke;
   CParticlesEmitter *pSmoke;
   
-  pSmoke = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxDebrisSmoke.cpp",0x27));
+  pSmoke = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxDebrisSmoke.cpp",0x27));
   pSmoke = new ((void *)(pSmoke)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 100);
   (pSmoke->m_vEmitterPositionVariation).fX = 0.2f;
   pSmoke->m_fParticlesEndSpeedVariation = 0.0005f;

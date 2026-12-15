@@ -2,6 +2,8 @@
 // bucket: manual   PS2 file: Projects/Driver4/Sfx/TrafficLights.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/TrafficLights.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -10,11 +12,7 @@
 
 // VU0 vrsqrt Q = vf0.w / sqrt(|x|), truncated, clamped to FLT_MAX
 static inline float vu0RsqrtQ(float x) {
-	double r = 1.0 / __builtin_sqrt(__builtin_fabs((double)x));
-	if (r >= 3.4028234663852886e38) return 3.4028234663852886e38f;
-	float f = (float)r;
-	if (__builtin_fabs((double)f) > r) f = __builtin_nextafterf(f, 0.0f);
-	return f;
+	return vu0_rsqrt(1.0f, x);   // the root rounded to a float first, then 1 / root (both toward zero), as PCSX2
 }
 
 // attractor::AccessorObject<attractor::pred::IgnoreSmashed<SAttractorTrafficLight> > (built inline on the PS2): the
@@ -318,7 +316,7 @@ void CTrafficLightManager::OnDataEvent(void *event_data, void *user_data) {
 	struct static_inst__Region *region = event->data->m_instance_ref.m_region;
 	uint32_t index = event->data->m_instance_ref.m_index;
 	// the instance's m_position_x word, bit 22
-	if (((region->m_config.m_instance_data->m_instances[index].m_position_x >> 0x14) & 4) != 0) {
+	if (((dpl_ptr32<static_inst__Instance>(region->m_config.m_instance_data->m_instances)[index].m_position_x >> 0x14) & 4) != 0) {
 		this->SearchForTrafficLights();
 	}
 }

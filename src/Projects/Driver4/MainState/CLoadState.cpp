@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x1d83b0(PS2 null singleton) 0x1d84a0(PS2 null singleton) 0x1d8500(PS2 null singleton)
+// STATUS: PORTED untested: 0x1d83b0(PS2 null singleton) 0x1d84a0(PS2 null singleton) 0x1d8500(PS2 null singleton) | all untested asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Driver4/MainState/CLoadState.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/MainState/CLoadState.cpp
 #include "dpl.h"

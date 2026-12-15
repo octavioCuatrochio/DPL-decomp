@@ -45,8 +45,9 @@ struct CAutoPtr_ILifeActor_int_ Life__Actor__Path__Class::Initialise(struct CAut
 			AI__tangentDirectionToCoordinateFrame(direction, tangentDirectionUnit, normalDirectionUnit, binormalDirectionUnit);
 			MAm4 orientationMatrix;
 			orientationMatrix.m_Matrix.col[0] = normalDirectionUnit.m_Vector;
-			orientationMatrix.m_Matrix.col[1] = makeVec(0.0f, 1.0f, 0.0f, 0.0f).m_Vector;
-			orientationMatrix.m_Matrix.col[2] = makeVec(0.0f, 0.0f, 1.0f, 0.0f).m_Vector;
+			// asm 0x195fb8..0x195fd4: col1 = binormal, col2 = tangent (stored through the column pointers)
+			orientationMatrix.m_Matrix.col[1] = binormalDirectionUnit.m_Vector;
+			orientationMatrix.m_Matrix.col[2] = tangentDirectionUnit.m_Vector;
 			orientationMatrix.m_Matrix.col[3] = makeVec(0.0f, 0.0f, 0.0f, 1.0f).m_Vector;
 			MAq orientation = MAq::construct(orientationMatrix);
 			m_AISplineLineArray[index] = AI__Spline__LineClass(orientation, length);

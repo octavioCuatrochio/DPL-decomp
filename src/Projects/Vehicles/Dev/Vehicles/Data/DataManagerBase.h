@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x3cbd98 0x3cf748 0x3cfe50 (CreateModule PS2 loops on random input); DeleteModule x3 virtual dtor now in dpl.h, matches asm
+// STATUS: PORTED untested: 0x3cbd98 0x3cf748 0x3cfe50 (CreateModule PS2 loops on random input); DeleteModule x3 virtual dtor now in dpl.h, matches asm | asm-reviewed line by line 2026-12-12
 // bucket: auto   PS2 file: Projects/Vehicles/Dev/Vehicles/Data/DataManagerBase.h
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Data/DataManagerBase.h
 #include "dpl.h"

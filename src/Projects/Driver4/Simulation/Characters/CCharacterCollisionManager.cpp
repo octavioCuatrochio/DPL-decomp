@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Characters/CCharacterCollisionManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/CCharacterCollisionManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -470,12 +471,12 @@ bool CCharacterCollisionManager::ResolveTannerCollision(struct CCharacter *chara
 	V4 new_position = {0.0f + cur.x, 0.0f + cur.y, 0.0f + cur.z, 0.0f};
 	V4 prevp = {0.0f + prev.x, 0.0f + prev.y, 0.0f + prev.z, 0.0f};
 	V4 new_velocity = sub4(new_position, prevp);
-	if (!(speed2 < 1e-10f))
+	if (!(speed2 < BITCAST(float, 0x2edbe6feu)))
 		new_velocity = pvel;
 	V4 ppos = ldv(&params.m_position);
 	float pos2 = dot3(ppos, ppos);
 	float hi3w = ppos.w * ppos.w; // qmfc2 $3 of the squared position
-	if (!(pos2 < 1e-10f))
+	if (!(pos2 < BITCAST(float, 0x2edbe6feu)))
 		new_position = ppos;
 	V4 old_position = sub4(new_position, new_velocity);
 	stv(&resultant_velocity, new_velocity);
@@ -527,7 +528,7 @@ bool CCharacterCollisionManager::ResolveTannerCollision(struct CCharacter *chara
 			static_inst__Region *region =
 			    &static_cast<fixed_node_static_inst__Region_fuz__fixed_list_node_pointers_ *>(node)->value;
 			InstanceDataHeader *header = region->m_config.m_instance_data;
-			uint32_t byteDiff = (uint32_t)((uintptr_t)instance - (uintptr_t)header->m_instances);
+			uint32_t byteDiff = (uint32_t)((uintptr_t)instance - (uintptr_t)dpl_ptr32<static_inst__Instance>(header->m_instances));
 			uint32_t inst_index = (uint32_t)((int32_t)byteDiff >> 4);
 			if (inst_index < (uint32_t)header->m_num_instances) {
 				inst_ref.m_region = region;
@@ -708,7 +709,7 @@ bool CCharacterCollisionManager::ResolveTannerCollision(struct CCharacter *chara
 		new_position.z = pp.z;
 		new_position.y = pp.y;
 	}
-	if (dot3(ldv(&params.m_position), ldv(&params.m_position)) < 1e-10f) {
+	if (dot3(ldv(&params.m_position), ldv(&params.m_position)) < BITCAST(float, 0x2edbe6feu)) {
 		V4 out = mul4(new_position, 1.0f);
 		out.w = 1.0f;
 		stv(&character->m_data.m_m4Matrix.m_Matrix.col[3], out);

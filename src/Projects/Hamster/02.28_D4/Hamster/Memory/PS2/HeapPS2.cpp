@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x2c1c30(PS2 writes the heap root at fixed RAM 0x4d4720, outside the test world; PC uses ps2_ram.h) (HeapInitPS2 libc `jal` patches are PS2 machine code, kept as a comment)
+// STATUS: PORTED untested: 0x2c1c30(PS2 writes the heap root at fixed RAM 0x4d4720, outside the test world; PC uses ps2_ram.h) (HeapInitPS2 libc `jal` patches are PS2 machine code, kept as a comment) | asm-reviewed line by line 2026-12-12 (matches the PS2; header-size mix is why pc/rt/pc_alloc.cpp replaces this file in the PC build)
 // bucket: platform   PS2 file: Projects/Hamster/02.28_D4/Hamster/Memory/PS2/HeapPS2.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Hamster/02.28_D4/Hamster/Memory/PS2/HeapPS2.cpp
 #include "dpl.h"

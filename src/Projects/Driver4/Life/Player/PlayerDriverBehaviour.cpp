@@ -2,6 +2,7 @@
 // bucket: broken   PS2 file: Projects/Driver4/Life/Player/PlayerDriverBehaviour.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/Player/PlayerDriverBehaviour.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "vu0_math.h"
 #include "autoport.h"
 #include "autoport_extra.h"
@@ -1237,7 +1238,7 @@ void CPlayerDriverBehaviour::StepExitVehiclePlayer() {
   fVar7 = -((this->m_onFootInputs).inputs[1].input_.m_pPointer)->value_;
   fVar10 = fVar7 * fVar7 + 0.0f + fVar6 * fVar6 + 0.0f;
   if (1.1920929e-07f < fVar10) {
-    fVar10 = 1.0f / SQRT(fVar10);
+    fVar10 = vu0_rsqrt(1.0f, fVar10);
     MVar8 = maATan2(fVar7 * fVar10,fVar6 * fVar10);
     AP_LNSET<0,8>(auVar12, (ulong)BITCAST(int,MVar8 * 0.5f));
     AP_LNSET<8,8>(auVar12, 0);

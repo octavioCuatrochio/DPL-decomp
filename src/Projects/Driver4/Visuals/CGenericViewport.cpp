@@ -92,7 +92,8 @@ void CGenericViewport::RegisterViewport(struct CAutoPtr_IDrawToViewport_int_ piV
 }
 
 // 0x296fd8 CGenericViewport::ProcessCommand
-void CGenericViewport::ProcessCommand(char *unused0, char *szCommand) {
+void CGenericViewport::ProcessCommand(char *szCommand, char *unused1) {
+	// the PS2 compares the FIRST string ($5; $6 unused): dpl.h's parameter names are swapped
 	if (strcasecmp(szCommand, "update_viewports") != 0) {
 		return;
 	}

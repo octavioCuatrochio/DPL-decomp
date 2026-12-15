@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Driver4/Sfx/ParticleEffects/ParticleEffectSearchManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/ParticleEffects/ParticleEffectSearchManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -211,7 +212,7 @@ void CParticleEffectSearchManager::OnDataEvent(void *event_data, void *user_data
 	struct static_inst__Region *region = event->data->m_instance_ref.m_region;
 	uint32_t index = event->data->m_instance_ref.m_index;
 	// the instance's m_position_x word, bit 20
-	if (((region->m_config.m_instance_data->m_instances[index].m_position_x >> 0x14) & 1) != 0) {
+	if (((dpl_ptr32<static_inst__Instance>(region->m_config.m_instance_data->m_instances)[index].m_position_x >> 0x14) & 1) != 0) {
 		SearchForParticleEffects();
 	}
 }

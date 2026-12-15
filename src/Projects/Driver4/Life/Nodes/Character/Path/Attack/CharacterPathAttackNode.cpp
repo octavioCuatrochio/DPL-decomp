@@ -179,11 +179,11 @@ void Life__Node__Character__PathAttack__Class::OnInitialise(struct CAutoPtr_CLif
 	// int128_t vec1;
 	// Hand-written from the asm (0x1aed08)
 	CLifePropertyStream *stream = propertyStreamPtr.m_pPointer;
-	CAutoPtr_ILifeActor_int_ characterActorPtr;
+	CAutoPtr_ILifeActor_int_ characterActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	characterActorPtr.m_pPointer = nullptr;
 	if (!stream->GetActor((char *)"Character", characterActorPtr)) return;
 	this->m_actorCharacterPtr.m_pPointer = static_cast<CLifeActor_Character *>(characterActorPtr.m_pPointer);
-	CAutoPtr_ILifeActor_int_ pathActorPtr;
+	CAutoPtr_ILifeActor_int_ pathActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	pathActorPtr.m_pPointer = nullptr;
 	if (!stream->GetActor((char *)"Path", pathActorPtr)) return;
 	this->m_actorPathPtr.m_pPointer = static_cast<Life__Actor__Path__Class *>(pathActorPtr.m_pPointer);
@@ -193,7 +193,7 @@ void Life__Node__Character__PathAttack__Class::OnInitialise(struct CAutoPtr_CLif
 	Life__Node__Character__Section__Class section(actorPathParameterArray[0], actorPathParameterArray[1]);
 	this->m_actorPathSection = section;
 	this->m_attackActorPtr.m_pPointer = nullptr;
-	CAutoPtr_ILifeActor_int_ attackActorPtr;
+	CAutoPtr_ILifeActor_int_ attackActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	attackActorPtr.m_pPointer = nullptr;
 	stream->GetActor((char *)"Attack", attackActorPtr);
 	this->m_attackActorPtr.m_pPointer = attackActorPtr.m_pPointer;

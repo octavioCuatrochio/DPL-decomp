@@ -176,7 +176,7 @@ struct MAm4 &CVehicleChaseCamera::GetMatrix() {
 }
 
 // 0x29f1b0 CVehicleChaseCamera::Notify
-void CVehicleChaseCamera::Notify(struct CAutoPtr_IVehicle_int_ unused0) {
+void CVehicleChaseCamera::Notify(struct CAutoPtr_const_IVehicle_int_ unused0) {
   (*(uint32_t *)&this->m_nBlend) = 0xf0;
   return;
 }

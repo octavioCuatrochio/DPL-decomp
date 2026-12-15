@@ -11,31 +11,22 @@ struct CAutoPtr_IRuntimeModelModule_int_ CRuntimeModelManager::CreateRuntimeMode
 	// locals in the PS2 build (incl. inlined callees):
 	// int i;
 	// creator_function_return_type p;
-  CRuntimeModelManager *this_l = this;
-  bool bVar1;
-  IRuntimeModelModule *pIVar2;
-  int i;
-  int containerID;
-  
-                    /* end of inlined section */
-  i = 0;
-  containerID = 0x400;
-  do {
-    this_l = (CRuntimeModelManager *)this_l->m_modelModules;
-    i = i + 1;
-    if (((CAutoPtr_IRuntimeModelModule_int_ *)this_l)->m_pPointer == (IRuntimeModelModule *)0x0) {
-      pIVar2 = (IRuntimeModelModule *)(hamster__CreateObject(EFactoryType_RuntimeModelModule));
-      hamster__GetFactoryName(EFactoryType_RuntimeModelModule);
-      bVar1 = (pIVar2)->Initialise(containerID, stripType, numModels, numVertsPerModel, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(hMaterial.handle_m)});
-      if (bVar1) {
-        ((CAutoPtr_IRuntimeModelModule_int_ *)this_l)->m_pPointer = pIVar2;
-        return CAutoPtr_IRuntimeModelModule_int_{(decltype(CAutoPtr_IRuntimeModelModule_int_::m_pPointer))(pIVar2)};
-      }
-      return CAutoPtr_IRuntimeModelModule_int_{(decltype(CAutoPtr_IRuntimeModelModule_int_::m_pPointer))((IRuntimeModelModule *)0x0)};
-    }
-    containerID = containerID + 1;
-  } while (i < 0x42c);
-  return CAutoPtr_IRuntimeModelModule_int_{(decltype(CAutoPtr_IRuntimeModelModule_int_::m_pPointer))((IRuntimeModelModule *)0x0)};
+	// asm: one pointer walks &m_modelModules[i]; container IDs count from 0x400
+	int containerID = 0x400;
+	for (int i = 0; i < 0x42c; i++, containerID++) {
+		CAutoPtr_IRuntimeModelModule_int_ &slot = this->m_modelModules[i];
+		if (slot.m_pPointer != nullptr) {
+			continue;
+		}
+		IRuntimeModelModule *module = (IRuntimeModelModule *)(hamster__CreateObject(EFactoryType_RuntimeModelModule));
+		hamster__GetFactoryName(EFactoryType_RuntimeModelModule);
+		if (module->Initialise(containerID, stripType, numModels, numVertsPerModel, PI_MATERIAL_HANDLE{hMaterial.handle_m})) {
+			slot.m_pPointer = module;
+			return CAutoPtr_IRuntimeModelModule_int_{module};
+		}
+		return CAutoPtr_IRuntimeModelModule_int_{nullptr};
+	}
+	return CAutoPtr_IRuntimeModelModule_int_{nullptr};
 }
 
 // 0x2c5888 CRuntimeModelManager::~CRuntimeModelManager

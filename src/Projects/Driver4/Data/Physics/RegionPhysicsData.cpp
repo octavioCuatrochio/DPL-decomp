@@ -2,6 +2,7 @@
 // bucket: auto   PS2 file: Projects/Driver4/Data/Physics/RegionPhysicsData.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/Physics/RegionPhysicsData.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -23,22 +24,22 @@ void RegionPhysicsDataModule::RegisterData(struct CFileChunker *pFileChunker, ui
 		this->m_physics = header;
 		// Serialised offsets (relative to the header) become pointers.
 		if (header->m_PhysicsBPstaticsSize == 0) {
-			header->_anon0.m_PhysicsBPstatics = nullptr;
+			header->_anon0.m_PhysicsBPstatics = 0;
 		} else {
-			header->_anon0.m_PhysicsBPstatics = (BPstatics *)((char *)header + (uintptr_t)header->_anon0.m_PhysicsBPstaticsOffset);
+			header->_anon0.m_PhysicsBPstatics = dpl_reloc32(header, header->_anon0.m_PhysicsBPstaticsOffset);   // PS2 in-place 32-bit pointer
 		}
 		if (header->m_NonPhysicsBPstaticsSize == 0) {
-			header->_anon8.m_NonPhysicsBPstatics = nullptr;
+			header->_anon8.m_NonPhysicsBPstatics = 0;
 		} else {
-			header->_anon8.m_NonPhysicsBPstatics = (BPstatics *)((char *)header + (uintptr_t)header->_anon8.m_NonPhysicsBPstaticsOffset);
+			header->_anon8.m_NonPhysicsBPstatics = dpl_reloc32(header, header->_anon8.m_NonPhysicsBPstaticsOffset);
 		}
-		BPstatics *phys = this->m_physics->_anon0.m_PhysicsBPstatics;
+		BPstatics *phys = dpl_ptr32<BPstatics>(this->m_physics->_anon0.m_PhysicsBPstatics);
 		if (phys != nullptr) {
-			phys->_anon0.m_pStaticsQuadTree = (BPNode *)((char *)phys + (intptr_t)phys->_anon0.m_iStaticsQuadTreeOffset);
+			phys->_anon0.m_pStaticsQuadTree = dpl_reloc32(phys, (uint32_t)phys->_anon0.m_iStaticsQuadTreeOffset);
 			if (phys->m_iNumStatics > 0) {
-				phys->_anon8.m_pStaticInstance = (PHstaticObject *)((char *)phys + (intptr_t)phys->_anon8.m_iStaticInstanceOffset);
+				phys->_anon8.m_pStaticInstance = dpl_reloc32(phys, (uint32_t)phys->_anon8.m_iStaticInstanceOffset);
 			} else {
-				phys->_anon8.m_pStaticInstance = nullptr;
+				phys->_anon8.m_pStaticInstance = 0;
 			}
 		}
 	}

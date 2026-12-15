@@ -24,7 +24,7 @@ void Life__Node__Character__Shoot__Class::OnInitialise(struct CAutoPtr_CLifeProp
 	CLifePropertyStream *props = lifePropertyStreamPtr.m_pPointer;
 	this->m_usingActorset = props->GetActorSet((char *)"Character Actor Set Index", this->m_actorSet);
 	if (!this->m_usingActorset) {
-		CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
+		CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 		characterLifeActorPtr.m_pPointer = nullptr;
 		if (!props->GetActor((char *)"Character", characterLifeActorPtr)) {
 			return;
@@ -74,7 +74,7 @@ void Life__Node__Character__Shoot__Class::OnEnable(bool &unused0, eNodeFireWire 
 	auto *returnWireToFire__p = &returnWireToFire;
   int size;
   CAutoPtr_const_Life__Actor__Character__ShootIfWeaponDrawnCallBackClass_int_ CVar2;
-  CAutoPtr_ILifeActor_int_ this_00;
+  CAutoPtr_ILifeActor_int_ this_00 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   long lVar3;
   unsigned int i;
   float fVar4;
@@ -129,7 +129,7 @@ void Life__Node__Character__Shoot__Class::OnDisable() {
 	// struct Life__Node__Character__Shoot__Class *p;
   int size;
   CAutoPtr_const_Life__Actor__Character__ShootIfWeaponDrawnCallBackClass_int_ CVar2;
-  CAutoPtr_ILifeActor_int_ this_00;
+  CAutoPtr_ILifeActor_int_ this_00 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   long isEnabled;
   unsigned int i;
   
@@ -175,7 +175,7 @@ int Life__Node__Character__Shoot__Class::OnUpdate(bool &unused0, eNodeFireWire &
   char cVar1;
   CLifeActor_Character *this_00;
   int iVar2;
-  CAutoPtr_ILifeActor_int_ this_01;
+  CAutoPtr_ILifeActor_int_ this_01 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   unsigned int stepsUntillUpdate2;
   int iVar4;
   int *piVar5;

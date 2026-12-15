@@ -213,7 +213,7 @@ void CSfx3dDebris::SetSpinMatrix(struct MAm4 *pMatrix, float fX, float fY, float
 	// uint128_t t2;
 	// uint128_t t1;
 	// Hand-written from the asm (0x207260)
-	const float degToRad = 0.017453292f;   // 0x3c8efa36
+	const float degToRad = BITCAST(float, 0x3c8efa36u);   // PS2 bits (0.017453292f rounds to 0x3c8efa35)
 	float ax = fX * degToRad, az = fZ * degToRad, ay = fY * degToRad;
 	float sx = vu0_sin(ax), cx = vu0_cos(ax);
 	float sy = vu0_sin(ay), cy = vu0_cos(ay);

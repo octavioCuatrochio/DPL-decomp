@@ -183,30 +183,15 @@ void CCollisionSoundManager::AddScrape(struct SSpotFX_Collision &sScrape) {
 
 // 0x21d518 CCollisionSoundManager::~CCollisionSoundManager
 CCollisionSoundManager::~CCollisionSoundManager() {
-  COneTimeSound *this_00;
-  COneTimeSound *pCVar1;
-  CScrapeSound *this_01;
-  COneTimeSound *pCVar2;
-  
-  if ((this != (CCollisionSoundManager *)0xfffffec0) && (this->m_cScrapes != (CScrapeSound *)&this->m_collisionDelay)) {
-    this_01 = this->m_cScrapes + 2;
-    while( true ) {
-      this_01->Stop();
-      ((COneTimeSound *)(&this_01->m_channel))->~COneTimeSound();
-      if (this->m_cScrapes == this_01) break;
-      this_01 = this_01 + -1;
-    }
-  }
-  if (this != (CCollisionSoundManager *)0xffffffe0) {
-    pCVar1 = this->m_channels + 5;
-    pCVar2 = &this->m_cScrapes[0].m_channel;
-    while (this_00 = pCVar1, this->m_channels != pCVar2) {
-      this_00->~COneTimeSound();
-      pCVar1 = this_00 + -1;
-      pCVar2 = this_00;
-    }
-  }
-  return;
+	// PS2: m_cScrapes[2..0] destroyed (inlined ~CScrapeSound = Stop, then ~COneTimeSound of m_channel), then
+	// m_channels[5..0] (~COneTimeSound). CScrapeSound has no destructor in dpl.h, so its Stop stays here; the
+	// COneTimeSound destructors run as C++ member destructors after this body (calling them here too
+	// released every sound channel twice). Order: the PS2 interleaves Stop/~COneTimeSound per scrape; here the
+	// three Stops come first. Same effect: CScrapeSound::Stop releases and nulls m_channel.m_piChannel, so the
+	// following ~COneTimeSound of that scrape never calls anything either way.
+	for (int i = 2; i >= 0; i--) {
+		this->m_cScrapes[i].Stop();
+	}
 }
 
 // 0x21d5d0 CCollisionSoundManager::Initialise

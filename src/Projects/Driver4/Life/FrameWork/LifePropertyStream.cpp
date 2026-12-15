@@ -51,7 +51,7 @@ bool CLifePropertyStream::GetActor(char *pszName, struct CAutoPtr_ILifeActor_int
 	}
 	int index;
 	memcpy(&index, property + 1, 4);
-	struct CAutoPtr_ILifeActor_int_ found;
+	struct CAutoPtr_ILifeActor_int_ found = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	if (index < 0) {
 		if (index != -2) {
 			return false;

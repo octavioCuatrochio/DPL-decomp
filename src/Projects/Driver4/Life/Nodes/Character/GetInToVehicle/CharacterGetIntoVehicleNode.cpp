@@ -183,7 +183,7 @@ void Life__Node__Character__GetInToVehicle__Class::OnInitialise(struct CAutoPtr_
 	// struct CAutoPtr_ILifeActor_int_ vehicleLifeActorPtr;
 	// Hand-written from the asm (0x1aad78).
 	CLifePropertyStream *ps = propertyStreamPtr.m_pPointer;
-	struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
+	struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	if (!ps->GetActor((char *)"Character", characterLifeActorPtr)) return;
 	this->m_actorCharacterPtr.m_pPointer = static_cast<CLifeActor_Character *>(characterLifeActorPtr.m_pPointer);
 	int door = 0;
@@ -202,7 +202,7 @@ void Life__Node__Character__GetInToVehicle__Class::OnInitialise(struct CAutoPtr_
 	if (this->m_usingPlayersCar) {
 		this->m_lifeActor_VehiclePtr.m_pPointer = nullptr;
 	} else {
-		struct CAutoPtr_ILifeActor_int_ vehicleLifeActorPtr;
+		struct CAutoPtr_ILifeActor_int_ vehicleLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 		ps->GetActor((char *)"Vehicle", vehicleLifeActorPtr);
 		this->m_lifeActor_VehiclePtr.m_pPointer = static_cast<CLifeActor_Vehicle *>(vehicleLifeActorPtr.m_pPointer);
 	}

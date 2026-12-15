@@ -2,6 +2,7 @@
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/broadphase/BPBroadphase.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/broadphase/BPBroadphase.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -287,7 +288,14 @@ void BPBroadphase::InitialiseInPlace(UTmemoryBlock *p1, PHengine *p2, unsigned i
 	cache->m_flagsB.m_words = cache->m_wordsB;
 	cache->m_flagsB.m_numBits = 0xc2;
 	cache->m_flagsB.clearall();
+#ifdef DPL_PC_BUILD
+	// PC: the records are PC-sized PHbaseObj (PS2 0x80-byte records: 98 fit at scratchpad 0x400..0x3500), so the
+	// alternate copy of bank 0 + the overflow record gets its own buffer (maininterface.cpp copies 98 records)
+	alignas(16) static PHbaseObj s_pcAltObjects[0x62];
+	cache->m_altObjects = s_pcAltObjects;
+#else
 	cache->m_altObjects = (PHbaseObj *)PS2_SPR(0x400);   // PS2 0x70000400
+#endif
 	g_theObjectCache = m_objectCache;
 	BPPairListElementPool *pool = &m_pairPool;
 	pool->m_FirstUsed = -1;
@@ -402,7 +410,7 @@ void BPBroadphase::LineInterceptCheck(struct PHLineCollisionParameters *p1, stru
 		region->m_lineResult = p2;
 		memcpy(region->m_lineMin[0], p3, 16);
 		memcpy(region->m_lineMax[0], p4, 16);
-		if (region->LineInterceptThisAndKids(region->m_statics->_anon0.m_pStaticsQuadTree, p5) & 0xff) return;
+		if (region->LineInterceptThisAndKids(dpl_ptr32<BPNode>(region->m_statics->_anon0.m_pStaticsQuadTree), p5) & 0xff) return;
 	}
 	float *mn = AP_F4(p3->m_Vector);
 	float *mx = AP_F4(p4->m_Vector);
@@ -449,7 +457,7 @@ void BPBroadphase::LineInterceptCheckMultiple(struct PHLineCollisionParameters *
 			regionLive[i] = 1;
 		}
 		set_quad_order(region, AP_F4(p1->direction.m_Vector));
-		region->LineInterceptThisAndKidsMultiple(region->m_statics->_anon0.m_pStaticsQuadTree, regionLive);
+		region->LineInterceptThisAndKidsMultiple(dpl_ptr32<BPNode>(region->m_statics->_anon0.m_pStaticsQuadTree), regionLive);
 	}
 	// the union of the line bounds (x / z)
 	float bmin[4], bmax[4];
@@ -566,7 +574,7 @@ void BPBroadphase::AddStaticInteriorCollisions(PHbaseObj *p1, struct MAv3 *p2, s
 		memcpy(region->m_objMin, p2, 16);
 		region->m_typeMask = (unsigned int)p4;
 		memcpy(region->m_objMax, p3, 16);
-		region->ObjectCollisionCheckThisAndKids(st->_anon0.m_pStaticsQuadTree);
+		region->ObjectCollisionCheckThisAndKids(dpl_ptr32<BPNode>(st->_anon0.m_pStaticsQuadTree));
 	}
 }
 
@@ -854,7 +862,7 @@ PHbaseObj *BPBroadphase::GetObjectB(struct BPObjectPair *p1) {
 
 // 0x354470 BPBroadphase::GetExportedInstanceObjectB
 struct static_inst__Instance *BPBroadphase::GetExportedInstanceObjectB(struct BPObjectPair *p1) {
-	return &p1->m_region->m_instanceState->m_instance_data->m_instances[p1->_anon4.m_objB_static->m_graphic_instance_ref];
+	return &dpl_ptr32<static_inst__Instance>(p1->m_region->m_instanceState->m_instance_data->m_instances)[p1->_anon4.m_objB_static->m_graphic_instance_ref];
 }
 
 // 0x354498 BPBroadphase::GetCollisionModel
@@ -878,7 +886,7 @@ void BPBroadphase::AddStaticCollisions(OBobject *p1, struct MAv3 *p2, struct MAv
 		memcpy(region->m_objMin, p2, 16);
 		region->m_typeMask = (unsigned int)p4;
 		memcpy(region->m_objMax, p3, 16);
-		region->ObjectCollisionCheckThisAndKids(st->_anon0.m_pStaticsQuadTree);
+		region->ObjectCollisionCheckThisAndKids(dpl_ptr32<BPNode>(st->_anon0.m_pStaticsQuadTree));
 	}
 }
 

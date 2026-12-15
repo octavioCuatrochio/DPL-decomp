@@ -18,8 +18,8 @@ void Life__Node__Character__GetOutOfVehicle__Class::OnInitialise(struct CAutoPtr
 	// struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
 	// struct CAutoPtr_ILifeActor_int_ targetActor;
 	// struct ILifeActor *p;
-	CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
-	CAutoPtr_ILifeActor_int_ targetActor;
+	CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
+	CAutoPtr_ILifeActor_int_ targetActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	characterLifeActorPtr.m_pPointer = nullptr;
 	if (lifePropertyStreamPtr.m_pPointer->GetActor((char *)"Character", characterLifeActorPtr)) {
 		m_actorCharacterPtr.m_pPointer = static_cast<CLifeActor_Character *>(characterLifeActorPtr.m_pPointer);

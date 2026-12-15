@@ -3,6 +3,7 @@
 // bucket: broken   PS2 file: Projects/Driver4/Simulation/Characters/VehicleInteraction.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/VehicleInteraction.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -101,7 +102,7 @@ struct MAm4 GetUprightMatrix(MAm4ref m, MAv4ref vUp) {
     AP_F4(uprightM.m_Matrix.col[0])[3] = 0.0f;
   }
   else {
-    fVar9 = 1.0f / SQRT(fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3 + 0.0f);
+    fVar9 = vu0_rsqrt(1.0f, fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3 + 0.0f);
     AP_F4(uprightM.m_Matrix.col[0])[0] = fVar1 * fVar9;
     AP_F4(uprightM.m_Matrix.col[0])[1] = fVar2 * fVar9;
     AP_F4(uprightM.m_Matrix.col[0])[2] = fVar3 * fVar9;
@@ -1058,7 +1059,7 @@ struct MAv4 getSideStandVehicleSpacePosition(struct CAutoPtr_const_IVehicle_int_
 }
 
 // 0x269f50 getDoorAnimStartVehicleSpaceHeading
-float getDoorAnimStartVehicleSpaceHeading(struct CAutoPtr_IVehicleSpecification_int_ unused0, EVehicleDoor unused1) {
+float getDoorAnimStartVehicleSpaceHeading(struct CAutoPtr_const_IVehicleSpecification_int_ unused0, EVehicleDoor unused1) {
   return 0.0f;
 }
 

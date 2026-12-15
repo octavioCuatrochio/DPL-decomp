@@ -42,7 +42,11 @@ void CLifeInstance_Character__State::SaveState(struct CAutoPtr_CLifeInstance_Cha
 }
 
 // 0x19c178 CLifeInstance_Character::CLifeInstance_Character
-CLifeInstance_Character::CLifeInstance_Character() {
+// The PS2 inlines CWeapon's constructor with other arguments (stores + one CWeapon::Initialise below); letting C++
+// run the real CWeapon() first would call IWeaponsStore::weaponData and CWeapon::Initialise an extra time.
+// Copy-construct m_weapon from raw bytes instead: that only sets the vtable (every field is written below).
+alignas(CWeapon) static unsigned char s_instWeaponRaw[sizeof(CWeapon)];
+CLifeInstance_Character::CLifeInstance_Character() : m_weapon(reinterpret_cast<const CWeapon &>(s_instWeaponRaw)) {
 	// Hand-written from the asm (0x19c178). The base ILifeInstance_Character() and the vtables come from C++;
 	// the inlined CWeapon() and HamsterRandomClass::asInt32 stay inline.
 	this->m_State.m_fFelony = 0.0f;

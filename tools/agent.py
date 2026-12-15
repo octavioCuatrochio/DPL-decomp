@@ -243,7 +243,7 @@ def _data_note(w, hi):
 def asm(arg):
     a = int(arg, 16)
     size = next((int(r["size"]) for r in rows(os.path.join(R8, "triage_functions.csv"))
-                 if int(r["address"], 16) == a), 0x100)
+                 if int(r["address"], 16) == a), 0x100) or 0x300   # size 0 in the table (local-class methods)
     out = subprocess.run(["llvm-objdump", "-d", f"--start-address={a:#x}", f"--stop-address={a + size:#x}", ELF],
                          capture_output=True, text=True).stdout
     sys.path.insert(0, os.path.join(ROOT, "tools"))

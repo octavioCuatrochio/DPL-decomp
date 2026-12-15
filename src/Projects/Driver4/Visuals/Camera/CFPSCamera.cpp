@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/CFPSCamera.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/CFPSCamera.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -15,11 +16,7 @@ static inline float fpsBits(uint32_t bits) {
 }
 
 static inline float fpsRsqrtQ(float x) {
-	double r = 1.0 / __builtin_sqrt(__builtin_fabs((double)x));
-	if (r >= 3.4028234663852886e38) return 3.4028234663852886e38f;
-	float f = (float)r;
-	if (__builtin_fabs((double)f) > r) f = __builtin_nextafterf(f, 0.0f);
-	return f;
+	return vu0_rsqrt(1.0f, x);   // the root rounded to a float first, then 1 / root (both toward zero), as PCSX2
 }
 
 // inlined MAq::setFromAxisAngle: axis normalised (vrsqrt of the xyz dot), xyz = axis * sin(h), w = cos(h)

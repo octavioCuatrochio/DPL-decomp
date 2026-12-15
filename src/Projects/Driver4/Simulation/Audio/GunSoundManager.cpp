@@ -53,34 +53,11 @@ CGunSoundManager::CGunSoundManager() {
 
 // 0x21ef00 CGunSoundManager::~CGunSoundManager
 CGunSoundManager::~CGunSoundManager() {
-  COneTimeSound *pCVar1;
-  COneTimeSound *this2;
-  COneTimeSound *this3;
-  
-  ((C2DSoundWrapper *)(&this->m_cPickupSound))->Stop();
-  if ((this != (CGunSoundManager *)0xfffffa40) && (this->m_cShellSounds != (COneTimeSound *)&this->m_cPickupSound)) {
-    for (pCVar1 = this->m_cShellSounds + 2; pCVar1->~COneTimeSound(), this->m_cShellSounds != pCVar1; pCVar1 = pCVar1 + -1) {
-    }
-  }
-  this3 = this->m_cBulletSounds;
-  pCVar1 = this->m_cReloadSounds;
-  if ((this != (CGunSoundManager *)0xfffffb00) && (this3 != this->m_cShellSounds)) {
-    for (this2 = this->m_cBulletSounds + 3; this2->~COneTimeSound(), this3 != this2; this2 = this2 + -1) {
-    }
-  }
-  if ((this != (CGunSoundManager *)0xfffffb60) && (pCVar1 != this3)) {
-    for (this3 = this->m_cReloadSounds + 1; this3->~COneTimeSound(), pCVar1 != this3; this3 = this3 + -1) {
-    }
-  }
-  if (this != (CGunSoundManager *)0xffffffe0) {
-    this3 = this->m_cGunSounds + 0x17;
-    while (this2 = this3, this->m_cGunSounds != pCVar1) {
-      this2->~COneTimeSound();
-      this3 = this2 + -1;
-      pCVar1 = this2;
-    }
-  }
-  return;
+	// PS2: inlined ~C2DSoundWrapper of m_cPickupSound (= Stop; no destructor in dpl.h, so it stays here), then
+	// the inlined ~COneTimeSound loops over m_cShellSounds[2..0], m_cBulletSounds[3..0], m_cReloadSounds[1..0],
+	// m_cGunSounds[23..0]: C++ runs those member destructors after this body (calling them here too released
+	// every sound channel twice).
+	this->m_cPickupSound.Stop();
 }
 
 // 0x21f038 CGunSoundManager::Silence

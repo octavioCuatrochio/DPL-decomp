@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x3307b8(initFullScreenGlow: PS2 writes via the 0x30000000 uncached alias the tester cannot map)
+// STATUS: PORTED untested: 0x3307b8(initFullScreenGlow: PS2 writes via the 0x30000000 uncached alias the tester cannot map) | asm-reviewed line by line 2026-12-12
 // bucket: platform   PS2 file: Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/glow.cpp
 // Bodies: python3 -I tools/agent.py body Projects/PlatformCore/Ps2/PS2_Renderer/Renderer/glow.cpp
 #include "dpl.h"

@@ -16,11 +16,11 @@ void Life__Node__Vehicle__PathMove__Class::OnInitialise(struct CAutoPtr_CLifePro
 	CLifePropertyStream *stream = lifePropertyStreamPtr.m_pPointer;
 	if (!stream->GetWireCollection((char *)"pWireCollection", this->m_wires))
 		return;
-	struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
+	struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	if (!stream->GetActor((char *)"Character", characterLifeActorPtr))
 		return;
 	this->m_actorCharacterPtr.m_pPointer = static_cast<CLifeActor_Character *>(characterLifeActorPtr.m_pPointer);
-	struct CAutoPtr_ILifeActor_int_ pathLifeActorPtr;
+	struct CAutoPtr_ILifeActor_int_ pathLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	if (!stream->GetActor((char *)"Path", pathLifeActorPtr))
 		return;
 	this->m_actorPathPtr.m_pPointer = static_cast<Life__Actor__Path__Class *>(pathLifeActorPtr.m_pPointer);

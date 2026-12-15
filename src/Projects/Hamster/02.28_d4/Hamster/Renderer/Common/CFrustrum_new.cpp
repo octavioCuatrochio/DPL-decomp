@@ -6,9 +6,13 @@
 #include "autoport_extra.h"
 #include "ps2_stub.h"
 
-// rsqrt.s fd = fs / sqrt(ft), rounded once (toward zero)
+// rsqrt.s fd = fs / sqrt(|ft|): as PCSX2, the root rounded to a float first, then the quotient (both toward zero)
 static inline float ps2_rsqrt(float num, float x) {
-	double r = (double)num / __builtin_sqrt(__builtin_fabs((double)x));
+	double root = __builtin_sqrt(__builtin_fabs((double)x));
+	float rf = (float)root;
+	if ((double)rf > root) rf = __builtin_nextafterf(rf, 0.0f);
+	if (rf == 0.0f) return __builtin_copysignf(3.40282347e38f, num);   // the EE's division by zero: +-max
+	double r = (double)num / (double)rf;
 	float f = (float)r;
 	if (__builtin_fabs((double)f) > __builtin_fabs(r)) f = __builtin_nextafterf(f, 0.0f);
 	return f;
@@ -70,7 +74,7 @@ struct MAv4 CFrustrum::buildPlane(struct MAv4 a, struct MAv4 b, struct MAv4 c) {
   fVar7 = AP_F4(result.m_Vector)[0] * AP_F4(result.m_Vector)[0] + AP_F4(result.m_Vector)[1] * AP_F4(result.m_Vector)[1] +
           AP_F4(result.m_Vector)[2] * AP_F4(result.m_Vector)[2];
   if (0.01f < fVar7) {
-    fVar7 = ps2_rsqrt(1.0f, fVar7);   // rsqrt.s: one rounding
+    fVar7 = ps2_rsqrt(1.0f, fVar7);   // rsqrt.s
     AP_F4(result.m_Vector)[0] = AP_F4(result.m_Vector)[0] * fVar7;
     AP_F4(result.m_Vector)[1] = AP_F4(result.m_Vector)[1] * fVar7;
     AP_F4(result.m_Vector)[2] = AP_F4(result.m_Vector)[2] * fVar7;

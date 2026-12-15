@@ -8,8 +8,8 @@ use crate::pyrand::PyRandom;
 use std::collections::HashMap;
 
 pub const HEAP: u32 = 0x0100_0000;
-pub const HEAP_SIZE: u32 = 0x00C0_0000;
-pub const STACK_TOP: u32 = 0x01FF_0000;
+pub const HEAP_SIZE: u32 = 0x0600_0000;   // 0x0100_0000..0x0700_0000 (emulated RAM is 128 MB)
+pub const STACK_TOP: u32 = 0x07FF_0000;
 pub const ENTRY_SP: u32 = STACK_TOP - 0x400;
 pub const SENTINEL: u32 = 0x00F0_0000;
 pub const MAX_INSNS: u64 = 5_000_000;
@@ -155,6 +155,12 @@ impl Abi {
                 // 8 bytes, 8-aligned). 4 bytes or less (CAutoPtr) travel in the register.
                 // 8 bytes without an array (a GCC2 pointer-to-member {short, short, union}: boost::bind 0x3c2890
                 // reads its f argument from $5/$6 as a value) also has DImode and travels in the register
+                // An 8-byte, 4-aligned record of scalars goes either way (static_inst::RuntimeInstRef: by value,
+                // `sd $5`, FindExplodees::AddResult 0x3b6af8; lighting_env::Handle {LightSource *, uint32}: by
+                // reference, `ldl 7($5)`, LightingEnvironment::UpdateLight 0x284cd0, prop::Handle likewise; the
+                // deciding C++ property is lost in the STABS): read the function's own code (byref_probe).
+                TRef::S { .. } if sz == 8 && !L.align8(tr) && scalar_record(L, tr, 0) && a.gi < 8
+                    && byref_probe(f.canon, 4 + a.gi) == Some(true) => (SK::Gref, a.greg(8)),
                 TRef::S { .. } | TRef::O { .. } | TRef::A { .. }
                     if sz <= 4 || (sz == 8 && (L.align8(tr) || scalar_record(L, tr, 0))) => (SK::Gval, a.greg(8)),
                 TRef::S { .. } | TRef::O { .. } | TRef::A { .. } => (SK::Gref, a.greg(8)),
@@ -251,6 +257,206 @@ fn all_float(L: &Layout, tr: &TRef, depth: u32) -> bool {
 
 /// A struct of scalars only (nested structs allowed, no array or union anywhere): GCC gives it an integer mode.
 /// no_array, but a union of scalars is allowed (the pmf's __pfn_or_delta2): DImode for an 8-byte argument
+/// The game ELF's code, for byref_probe (loaded once).
+static PROBE_ELF: std::sync::LazyLock<Option<Elf>> = std::sync::LazyLock::new(|| {
+    let p = crate::paths::ELF.as_str();
+    if std::path::Path::new(p).exists() { Some(Elf::load(p)) } else { None }
+});
+
+fn code_word(e: &Elf, a: u32) -> Option<u32> {
+    for &(va, off, sz) in &e.loads {
+        if a >= va && a + 4 <= va + sz {
+            let o = (off + (a - va)) as usize;
+            return Some(u32::from_le_bytes(e.data.get(o..o + 4)?.try_into().ok()?));
+        }
+    }
+    None
+}
+
+static FUNC_STARTS: std::sync::LazyLock<Vec<u32>> = std::sync::LazyLock::new(|| {
+    let mut v: Vec<u32> = match PROBE_ELF.as_ref() {
+        Some(e) => e.symbols.iter().filter(|s| s.stype == 2 && s.value != 0).map(|s| s.value).collect(),
+        None => Vec::new(),
+    };
+    v.sort_unstable();
+    v.dedup();
+    v
+});
+
+fn data_cstr(e: &Elf, addr: u32) -> Option<Vec<u8>> {
+    for s in &e.sections {
+        if s.sh_type == 1 && s.name.contains("data") && s.addr <= addr && addr < s.addr + s.size {
+            let lo = (s.offset + (addr - s.addr)) as usize;
+            let hi = (s.offset + s.size) as usize;
+            let b = e.data.get(lo..hi)?;
+            let end = b.iter().position(|&c| c == 0)?;
+            return Some(b[..end].to_vec());
+        }
+    }
+    None
+}
+
+fn data_word(e: &Elf, addr: u32) -> Option<u32> {
+    for s in &e.sections {
+        if s.sh_type == 1 && s.name.contains("data") && s.addr <= addr && addr + 4 <= s.addr + s.size {
+            let o = (s.offset + (addr - s.addr)) as usize;
+            return Some(u32::from_le_bytes(e.data.get(o..o + 4)?.try_into().ok()?));
+        }
+    }
+    None
+}
+
+/// The literal starting at `t`: printable text of 1..64 bytes right after a NUL.
+fn literal_at(e: &Elf, t: u32) -> Option<Vec<u8>> {
+    if t == 0 || !matches!(data_cstr(e, t - 1), Some(ref p) if p.is_empty()) {
+        return None;
+    }
+    let sv = data_cstr(e, t)?;
+    if !sv.is_empty() && sv.len() <= 64 && sv.iter().all(|&c| (32..127).contains(&c)) { Some(sv) } else { None }
+}
+
+/// The string literals the function at `addr` refers to, up to the next function symbol: a pointer built with
+/// `lui rX, hi` + `addiu/ori rY, rX, lo` or loaded with `lw rY, lo(rX)`, to a literal or to a table of literal
+/// pointers (`static const char *names[] = {...}`: up to 64 entries).
+pub fn func_literals(addr: u32) -> Vec<Vec<u8>> {
+    let mut out: Vec<Vec<u8>> = Vec::new();
+    let Some(e) = PROBE_ELF.as_ref() else { return out };
+    let starts = &*FUNC_STARTS;
+    let end = starts.get(starts.partition_point(|&x| x <= addr)).copied().unwrap_or(addr + 0x1000).min(addr + 0x4000);
+    let mut hi: [Option<u32>; 32] = [None; 32];
+    let push = |out: &mut Vec<Vec<u8>>, v: Vec<u8>| {
+        if !out.contains(&v) && out.len() < 256 {
+            out.push(v);
+        }
+    };
+    let mut a = addr;
+    while a < end {
+        let Some(w) = code_word(e, a) else { break };
+        let op = w >> 26;
+        let rs = ((w >> 21) & 31) as usize;
+        let rt = ((w >> 16) & 31) as usize;
+        let imm = w & 0xffff;
+        let sx = imm as u16 as i16 as i32 as u32;
+        match op {
+            0x0f => hi[rt] = Some(imm << 16),
+            0x09 | 0x19 | 0x0d | 0x23 => {
+                if let Some(h) = hi[rs] {
+                    let t = if op == 0x0d { h | imm } else { h.wrapping_add(sx) };
+                    let t = if op == 0x23 { data_word(e, t).unwrap_or(0) } else { t };
+                    if let Some(sv) = literal_at(e, t) {
+                        push(&mut out, sv);
+                    } else {
+                        for k in 0..64u32 {
+                            match data_word(e, t.wrapping_add(4 * k)).and_then(|p| literal_at(e, p)) {
+                                Some(sv) => push(&mut out, sv),
+                                None => break,
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+        a += 4;
+    }
+    out
+}
+
+/// Does the function at `addr` use its argument register `reg` as the address of the argument (a by-reference
+/// aggregate: `ldl $2, 7($5)`, `lw $3, 0($18)` after `move $18, $5`) or as its value (`sd $5, 0($sp)`)? Straight
+/// line scan of the first instructions up to the first branch/jump; None when the code doesn't tell.
+pub fn byref_probe(addr: u32, reg: u32) -> Option<bool> {
+    let e = PROBE_ELF.as_ref()?;
+    let mut held: u64 = 1 << reg;   // registers holding the argument's register value
+    let mut stop_after: Option<u32> = None;
+    for i in 0..32u32 {
+        if stop_after == Some(i) {
+            break;
+        }
+        let w = code_word(e, addr + 4 * i)?;
+        let op = w >> 26;
+        let rs = (w >> 21) & 31;
+        let rt = (w >> 16) & 31;
+        let rd = (w >> 11) & 31;
+        let has = |r: u32| r != 0 && held >> r & 1 != 0;
+        match op {
+            // loads: base rs; dest rt
+            0x20 | 0x21 | 0x22 | 0x23 | 0x24 | 0x25 | 0x26 | 0x27 | 0x37 | 0x1a | 0x1b | 0x1e | 0x31 | 0x35 | 0x36 => {
+                if has(rs) {
+                    return Some(true);
+                }
+                if op != 0x31 && op != 0x35 && op != 0x36 {
+                    held &= !(1u64 << rt);
+                }
+            }
+            // stores: base rs, value rt
+            0x28 | 0x29 | 0x2a | 0x2b | 0x2c | 0x2d | 0x2e | 0x3f | 0x1f | 0x39 | 0x3d | 0x3e => {
+                if has(rs) {
+                    return Some(true);
+                }
+                if has(rt) && op != 0x39 && op != 0x3d && op != 0x3e {
+                    return Some(false);
+                }
+            }
+            0 => {
+                let funct = w & 63;
+                match funct {
+                    0x08 | 0x09 => {
+                        if has(rs) {
+                            return None;
+                        }
+                        stop_after = Some(i + 2);
+                    }
+                    // move rd, rs (addu/daddu/or with $0)
+                    0x21 | 0x2d | 0x25 if rt == 0 && rs != 0 => {
+                        if has(rs) {
+                            held |= 1u64 << rd;
+                        } else {
+                            held &= !(1u64 << rd);
+                        }
+                    }
+                    0x21 | 0x2d | 0x25 if rs == 0 && rt != 0 => {
+                        if has(rt) {
+                            held |= 1u64 << rd;
+                        } else {
+                            held &= !(1u64 << rd);
+                        }
+                    }
+                    _ => {
+                        if has(rs) || has(rt) {
+                            return None;   // arithmetic on it: pointer maths or value maths, can't tell
+                        }
+                        if funct != 0x18 && funct != 0x19 && funct != 0x1a && funct != 0x1b {
+                            held &= !(1u64 << rd);
+                        }
+                    }
+                }
+            }
+            // jumps and branches: scan their delay slot, then stop
+            0x01 | 0x02 | 0x03 | 0x04 | 0x05 | 0x06 | 0x07 | 0x10 | 0x11 | 0x12 | 0x14 | 0x15 | 0x16 | 0x17 => {
+                if op != 0x02 && op != 0x03 && op != 0x10 && op != 0x11 && op != 0x12 && (has(rs) || has(rt)) {
+                    return None;
+                }
+                stop_after = Some(i + 2);
+            }
+            // immediate ALU: reads rs, writes rt
+            0x08 | 0x09 | 0x0a | 0x0b | 0x0c | 0x0d | 0x0e | 0x18 | 0x19 => {
+                if has(rs) {
+                    return None;
+                }
+                held &= !(1u64 << rt);
+            }
+            0x0f => held &= !(1u64 << rt),   // lui
+            _ => {
+                if has(rs) || has(rt) {
+                    return None;
+                }
+            }
+        }
+    }
+    None
+}
+
 fn scalar_record(L: &Layout, tr: &TRef, depth: u32) -> bool {
     match tr {
         TRef::S { t: Some(i), .. } => {
@@ -312,6 +518,13 @@ pub struct World {
     pub sret_oid: Option<usize>,
     /// objects that are one pointer (the cell behind a T** / T*& argument): the native side converts it
     pub ptr_cells: std::collections::HashSet<usize>,
+    /// replay (recorded inputs): fill() writes only the vtable pointers, the recorded bytes stay
+    pub vptr_only: bool,
+    /// replay: raw bytes behind an object (object id -> bytes), written right after it on both sides
+    pub tails: HashMap<usize, Vec<u8>>,
+    /// replay: uint32 fields holding a PS2 in-place pointer: (owner 'O' object id / 'G' global index, owner id,
+    /// PS2 offset, PS2 target). The native side stores its own address of the target there (rt.cpp P32).
+    pub p32: Vec<(char, usize, u32, u32)>,
 }
 
 pub struct Ee {
@@ -330,6 +543,9 @@ pub struct Ee {
     pub cast_prefer: std::collections::HashSet<usize>,
     /// array fields of the typed globals (computed once; see Cpu::arr_fields)
     glob_arrs: Option<Vec<(u32, u32)>>,
+    /// string literals the function under test references (func_literals): random char * inputs sometimes
+    /// get one of them, so strcmp-style "does the argument name this command" paths are exercised
+    pub lits: Vec<Vec<u8>>,
 }
 
 /// [start, end) of the array fields (count >= 2) inside a value of type tr at address a.
@@ -432,6 +648,7 @@ impl Ee {
             w: World::new(PyRandom::new(0), false),
             cast_prefer: std::collections::HashSet::new(),
             glob_arrs: None,
+            lits: Vec::new(),
         };
         ee.snapshot();
         ee
@@ -516,7 +733,7 @@ impl Ee {
         // a pointer argument of a mocked call: inside the heap but between objects, or past main RAM (32 MB;
         // the scratchpad aside), e.g. a "pointer" read from non-pointer bytes through an index past an array
         let p32 = (p & 0xFFFF_FFFF) as u32;
-        let past_ram = p32 >= 0x0200_0000 && !(crate::mem::SPR..crate::mem::SPR + 0x4000).contains(&p32);
+        let past_ram = p32 >= crate::mem::RAM_SIZE as u32 && !(crate::mem::SPR..crate::mem::SPR + 0x4000).contains(&p32);
         // just below the test heap: an object pointer minus a garbage offset (the ELF image ends far lower)
         let below_heap = (0x00F0_0000..self.cpu.heap_lo).contains(&p32);
         if self.wild(p) || past_ram || below_heap {
@@ -992,7 +1209,21 @@ impl Ee {
         let a = self.alloc(n, 16)?;
         let oid = self.w.objs.len();
         self.w.objs.push((oid, a, None, n));
-        if text {
+        if text && !self.lits.is_empty() && self.w.rng.random() < 1.0 / 3.0 {
+            // one of the function's string literals (exact, or with its letters' case flipped for strcasecmp)
+            let i = self.w.rng.choice_idx(self.lits.len());
+            let mut s = self.lits[i].clone();
+            if self.w.rng.random() < 0.25 {
+                for c in s.iter_mut() {
+                    if c.is_ascii_alphabetic() {
+                        *c ^= 0x20;
+                    }
+                }
+            }
+            s.truncate(n as usize - 1);
+            s.resize(n as usize, 0);
+            self.cpu.mem.write(a, &s)?;
+        } else if text {
             const CH: &[u8] = b"abcdefghij_0123";
             let len = self.w.rng.randint(0, n as i64 - 1) as usize;
             let mut s: Vec<u8> = (0..len).map(|_| CH[self.w.rng.choice_idx(CH.len())]).collect();
@@ -1069,6 +1300,9 @@ impl Ee {
 
     pub fn fill(&mut self, tr: &TRef, a: u32, depth: u32, top: Option<usize>, boff: u32, vkey: &str) -> TR<()> {
         let L = self.L;
+        if self.w.vptr_only && !matches!(tr, TRef::A { .. } | TRef::S { .. }) {
+            return Ok(());
+        }
         match tr {
             TRef::I { s, u } => {
                 let v = self.rand_int(*s, *u);
@@ -1127,7 +1361,7 @@ impl Ee {
                 }
                 // sValue (vehicle tweak table) holds float bits in a uint32 that the game reads with a bit cast:
                 // random ints there are NaN patterns on the PC (the PS2 FPU has none), so give it float bits.
-                if T.key == "sValue" {
+                if T.key == "sValue" && !self.w.vptr_only {
                     let x = self.rand_float();
                     self.wr(a, (x as f32).to_bits() as u128, 4)?;
                     return Ok(());
@@ -1148,6 +1382,9 @@ impl Ee {
                             };
                             self.wr(fa, v.unwrap_or(0) as u128, 4)?;
                         }
+                        continue;
+                    }
+                    if self.w.vptr_only && f.bf.is_some() {
                         continue;
                     }
                     if let Some((off, width)) = f.bf {
@@ -1175,6 +1412,8 @@ impl Ee {
                             bname.to_string()
                         };
                         self.fill(&f.t, fa, depth, Some(top), nb, &k)?;
+                    } else if self.w.vptr_only {
+                        self.fill(&f.t, fa, depth, None, 0, "")?;
                     } else if let Some(n) = field_index_limit(&T.key, &f.n) {
                         let v = self.w.rng.randint(0, n as i64 - 1);
                         self.wr(fa, v as u128, L.size(&f.t))?;
@@ -1185,7 +1424,9 @@ impl Ee {
                         break;
                     }
                 }
-                self.fix_container(ti, a)?;
+                if !self.w.vptr_only {
+                    self.fix_container(ti, a)?;
+                }
             }
             _ => {}
         }
@@ -1259,6 +1500,9 @@ impl World {
             maxdepth: if tame { 4 } else { 2 },
             sret_oid: None,
             ptr_cells: std::collections::HashSet::new(),
+            vptr_only: false,
+            tails: HashMap::new(),
+            p32: Vec::new(),
         }
     }
 }

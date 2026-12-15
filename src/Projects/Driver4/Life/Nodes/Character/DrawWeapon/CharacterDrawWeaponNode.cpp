@@ -18,7 +18,7 @@ void Life__Node__Character__DrawWeapon__Class::OnInitialise(struct CAutoPtr_CLif
 	// struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
 	// struct ILifeActor *p;
   bool bVar1;
-  CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
+  CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   bVar1 = ((CLifePropertyStream *)(lifePropertyStreamPtr.m_pPointer))->CLifePropertyStream::GetActor((char *)"Character", characterLifeActorPtr);
   if (bVar1) {

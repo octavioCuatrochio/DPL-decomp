@@ -1,5 +1,6 @@
 // STATUS: PORTED; DrawVehicleBasic 0x306770 FAIL only on AddLinearMorphInstance arg = scratchpad batch pointer (PS2 0x70000000+scratchbase, port static buffer -> 0xffffffff: tester gap); operator() 0x3070d8 / Get 0x307040 FAIL only on trials where lq/sq of an unaligned random reference reads address&~15 on the PS2 (tester?)
 // note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: tester: Get 0x307040 and operator() 0x3070d8 differ only on random unaligned this/instance (PS2 lq/sq mask address&~15, port copies unaligned); DrawVehicleBasic UNTESTED (PS2 unaligned store at scratchpad 0x70001262); asm matches port
+// note (reverify 2026-12-14): Get 0x307040 / operator() 0x3070d8 FAIL on every trial with nNumInstances>0: PC sizeof(SBatchedLinearMorphInstance)=0x80 (g++ packs nTransformIndex/nLightIndex into the base tail padding, offset 0x74) vs PS2 0x90, so the raw m_Instances byte array holds elements at PC stride; all PC users index it with the PC type (PC layout, not the unaligned-lq cause stated above)
 // bucket: manual   PS2 file: Projects/Vehicles/Dev/Vehicles/Draw/DrawVehicle.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Draw/DrawVehicle.cpp
 #include "dpl.h"
@@ -287,7 +288,7 @@ void MiscVehicleStuff__DrawPS2RTQuadHeadLights(struct CAutoPtr_IViewport_int_ pi
     HLinst.lit[2] = true;
     HLinst.length = 20.0f;
     HLinst.hwidth =
-         ABS(AP_F4(psVar4[HLLS[0]].info.pos.m_Vector)[0] - (float)*(uint64_t *)psVar4[HLLS[1]].info.pos.m_Vector);
+         ABS(AP_F4(psVar4[HLLS[0]].info.pos.m_Vector)[0] - AP_F4(psVar4[HLLS[1]].info.pos.m_Vector)[0]);
     if (HLinst.hwidth < 0.75f) {
       HLinst.hwidth = 0.75f;
     }
@@ -665,7 +666,7 @@ struct SBatchedLinearMorphInstance *cBatchLinearMorphInstance::Get() {
   this->Flush();
   iVar1 = (this->m_Batch).nNumInstances;
   (this->m_Batch).nNumInstances = iVar1 + 1;
-  pret = (SBatchedLinearMorphInstance *)(this->m_Instances + iVar1 * 0x90);
+  pret = (SBatchedLinearMorphInstance *)this->m_Instances + iVar1;   // element iVar1 (PS2 stride 0x90, PC stride sizeof = 0x80)
   (pret->hModel).handle_m = 0xcccccccc;
   pret->distanceFromCamera = 0.0f;
   AP_SET4((pret->colour).m_Vector, 1.0f, 1.0f, 1.0f, 0.0f);

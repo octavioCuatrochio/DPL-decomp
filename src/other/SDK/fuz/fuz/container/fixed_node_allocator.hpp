@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: all 15 (PS2 crashes on every random input: m_next_free is a garbage pointer) 0x38d710 0x38da90 0x38ef60 0x38f6d8 0x390168 0x390478 0x390638 0x396370 0x39f0b0 0x3a1110 0x3ac2d0 0x3b5068 0x3b6158 0x3d9ad0 0x3d9c58
+// STATUS: PORTED untested: all 15 (PS2 crashes on every random input: m_next_free is a garbage pointer) 0x38d710 0x38da90 0x38ef60 0x38f6d8 0x390168 0x390478 0x390638 0x396370 0x39f0b0 0x3a1110 0x3ac2d0 0x3b5068 0x3b6158 0x3d9ad0 0x3d9c58 | asm-reviewed 2026-12-12: deallocate 0x390638/0x396370 rewritten with named fields (raw PS2 node-index offsets were wrong on PC)
 // bucket: manual   PS2 file: other/SDK/fuz/fuz/container/fixed_node_allocator.hpp
 // Bodies: python3 -I tools/agent.py body other/SDK/fuz/fuz/container/fixed_node_allocator.hpp
 #include "dpl.h"
@@ -156,18 +156,13 @@ void fuz__fixed_node_allocator_AISearchPathFinderCellMapPortalClass__16__fuz__fi
 	// struct fixed_list_node_pointers *ptrs;
 	// struct fixed_list_iterator_fuz__fixed_node_allocator_AISearchPathFinderStateClass_8_fuz__fixed_list_node_pointers_ri__fuz_container_failure_policy___ from;
 	// struct fixed_list_node_pointers *ptr;
-  fixed_list_node_pointers *ptrs;
-  
-  if (ptr[0x23].prev == (fixed_list_node_pointers *)&ptr[0x22].next) {
-    ptrs = this->m_next_free;
-  }
-  else {
-    for (ptrs = (ptr[0x23].prev)->next; ptrs != (fixed_list_node_pointers *)&ptr[0x22].next; ptrs = ptrs->next) {
-    }
-    ptrs = this->m_next_free;
-  }
-  ptr->prev = ptrs;
-  this->m_next_free = ptr;
+	// inlined ~AISearchPathFinderCellMapPortalClass: walks value.m_PortalStateList (PS2 node+0x114 = m_end),
+	// whose elements are trivially destructible: the walk has no effect but is kept as in the asm.
+	auto &portalStateList = static_cast<fixed_node_AISearchPathFinderCellMapPortalClass_fuz__fixed_list_node_pointers_ *>(ptr)->value.m_PortalStateList;
+	for (fixed_list_node_pointers *node = portalStateList.m_end.next; node != &portalStateList.m_end; node = node->next) {
+	}
+	ptr->prev = this->m_next_free;
+	this->m_next_free = ptr;
   this->m_num_freed = this->m_num_freed + 1;
   this->m_size = this->m_size - 1;
   return;
@@ -179,18 +174,13 @@ void fuz__fixed_node_allocator_AI__Cop__Felon__Suspect__Class__5__fuz__fixed_lis
 	// struct fixed_list_node_pointers *ptrs;
 	// struct fixed_list_iterator_fuz__fixed_node_allocator_AI__Cop__Felon__Suspect__CharacterData__Class_10_fuz__fixed_list_node_pointers_ri__fuz_container_failure_policy___ from;
 	// struct fixed_list_node_pointers *ptr;
-  fixed_list_node_pointers *ptrs;
-  
-  if (ptr[0x56].next == ptr + 0x56) {
-    ptrs = this->m_next_free;
-  }
-  else {
-    for (ptrs = (ptr[0x56].next)->next; ptrs != ptr + 0x56; ptrs = ptrs->next) {
-    }
-    ptrs = this->m_next_free;
-  }
-  ptr->prev = ptrs;
-  this->m_next_free = ptr;
+	// inlined ~AI::Cop::Felon::Suspect::Class: walks value.m_characterDataList (PS2 node+0x2b0 = m_end),
+	// whose elements are trivially destructible: the walk has no effect but is kept as in the asm.
+	auto &characterDataList = static_cast<fixed_node_AI__Cop__Felon__Suspect__Class_fuz__fixed_list_node_pointers_ *>(ptr)->value.m_characterDataList;
+	for (fixed_list_node_pointers *node = characterDataList.m_end.next; node != &characterDataList.m_end; node = node->next) {
+	}
+	ptr->prev = this->m_next_free;
+	this->m_next_free = ptr;
   this->m_num_freed = this->m_num_freed + 1;
   this->m_size = this->m_size - 1;
   return;

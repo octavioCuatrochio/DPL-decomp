@@ -98,7 +98,9 @@ void CLifeNode_PropMove::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ p
 	// locals in the PS2 build (incl. inlined callees):
 	// struct CAutoPtr_ILifeActor_int_ actor;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ actor;
+  // GetActor leaves actor unwritten when the property is missing: the PS2 then stores a stack word nothing wrote
+  // (sp + 0). Null here: no read of an unset local; real life events always have both actors.
+  CAutoPtr_ILifeActor_int_ actor = {};
   
   ((CLifePropertyStream *)(propertiesStream.m_pPointer))->CLifePropertyStream::GetActor((char *)"Prop", actor);
   (this->m_pPropActor).m_pPointer = (ILifeActor_Prop *)actor.m_pPointer;

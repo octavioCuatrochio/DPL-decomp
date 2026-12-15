@@ -1,7 +1,8 @@
-// STATUS: PORTED untested: 0x357130(PS2 crashes: random node index) 0x3575d0(PS2 crashes: random node index)
+// STATUS: PORTED untested: 0x357130(PS2 crashes: random node index) 0x3575d0(PS2 crashes: random node index) | untested asm-reviewed line by line 2026-12-12
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/broadphase/BPRegion.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/broadphase/BPRegion.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -126,11 +127,11 @@ static inline bool store_insert(BPNodeStore *st, BPRegion *region, int level, in
 void BPRegion::ObjectCollisionCheckThisAndKids(struct BPNode *p1) {
 	NodeRect r = node_rect(m_statics, p1);
 	if (!rect_overlaps(r, m_objMin, m_objMax)) return;
-	BPNode *tree = m_statics->_anon0.m_pStaticsQuadTree;
+	BPNode *tree = dpl_ptr32<BPNode>(m_statics->_anon0.m_pStaticsQuadTree);
 	int count = p1->m_instance_sublist.m_listbase_and_length >> 12;
 	for (int i = 0; i < count; i++) {
 		PHstaticObject *entry =
-		    &m_statics->_anon8.m_pStaticInstance[(p1->m_instance_sublist.m_listbase_and_length & 0xfff) + i];
+		    &dpl_ptr32<PHstaticObject>(m_statics->_anon8.m_pStaticInstance)[(p1->m_instance_sublist.m_listbase_and_length & 0xfff) + i];
 		unsigned int idx = entry->m_graphic_instance_ref;
 		PHbaseObj *obj = m_object;
 		if (obj != 0 && !engine_collides(obj, instance_is_anim(m_instanceState, idx))) continue;
@@ -168,7 +169,7 @@ unsigned int BPRegion::LineInterceptThisAndKids(struct BPNode *p1, float p2) {
 	int count = p1->m_instance_sublist.m_listbase_and_length >> 12;
 	int first = p1->m_instance_sublist.m_listbase_and_length & 0xfff;
 	for (int i = 0; i < count; i++) {
-		PHstaticObject *entry = &m_statics->_anon8.m_pStaticInstance[first + i];
+		PHstaticObject *entry = &dpl_ptr32<PHstaticObject>(m_statics->_anon8.m_pStaticInstance)[first + i];
 		unsigned int idx = entry->m_graphic_instance_ref;
 		if (instance_disabled(m_instanceState, idx)) continue;
 		PHcollisionModel *model = m_broadphase->GetCollisionModel(entry->m_collision_model_ref);
@@ -176,7 +177,7 @@ unsigned int BPRegion::LineInterceptThisAndKids(struct BPNode *p1, float p2) {
 		unsigned int mask = model_line_mask(model);
 		if ((m_lineParams->lineCheck & mask) == 0) continue;
 		struct MAm4 m;
-		instance_transform(&m, &m_instanceState->m_instance_data->m_instances[idx]);
+		instance_transform(&m, &dpl_ptr32<static_inst__Instance>(m_instanceState->m_instance_data->m_instances)[idx]);
 		params = m_lineParams;
 		int material;
 		struct MAv3 normal;
@@ -190,7 +191,7 @@ unsigned int BPRegion::LineInterceptThisAndKids(struct BPNode *p1, float p2) {
 		}
 		res->intercept = t;
 		m_lineResult->hitObj = 0;
-		m_lineResult->hitStatic = &m_instanceState->m_instance_data->m_instances[idx];
+		m_lineResult->hitStatic = &dpl_ptr32<static_inst__Instance>(m_instanceState->m_instance_data->m_instances)[idx];
 		m_lineResult->material = material;
 		m_lineResult->normal = normal;
 		m_lineResult->result = 2;
@@ -202,7 +203,7 @@ unsigned int BPRegion::LineInterceptThisAndKids(struct BPNode *p1, float p2) {
 		params = m_lineParams;
 		clip_line_bounds(m_lineMin[0], m_lineMax[0], AP_F4(params->point.m_Vector), AP_F4(params->direction.m_Vector), t);
 	}
-	BPNode *tree = m_statics->_anon0.m_pStaticsQuadTree;
+	BPNode *tree = dpl_ptr32<BPNode>(m_statics->_anon0.m_pStaticsQuadTree);
 	for (int k = 0; k < 4; k++) {
 		unsigned short q = p1->m_quad[m_quadOrder[k]];
 		if (q != 0 && LineInterceptThisAndKids(&tree[q], p2) != 0) return 1;
@@ -253,7 +254,7 @@ void BPRegion::LineInterceptThisAndKidsMultiple(struct BPNode *p1, unsigned char
 	int count = p1->m_instance_sublist.m_listbase_and_length >> 12;
 	int first = p1->m_instance_sublist.m_listbase_and_length & 0xfff;
 	for (int j = 0; j < count; j++) {
-		PHstaticObject *entry = &m_statics->_anon8.m_pStaticInstance[first + j];
+		PHstaticObject *entry = &dpl_ptr32<PHstaticObject>(m_statics->_anon8.m_pStaticInstance)[first + j];
 		unsigned int idx = entry->m_graphic_instance_ref;
 		if (instance_disabled(m_instanceState, idx)) continue;
 		PHcollisionModel *model = m_broadphase->GetCollisionModel(entry->m_collision_model_ref);
@@ -261,7 +262,7 @@ void BPRegion::LineInterceptThisAndKidsMultiple(struct BPNode *p1, unsigned char
 		unsigned int mask = model_line_mask(model);
 		if ((m_lineParams->lineCheck & mask) == 0) continue;   // the first line's mask
 		struct MAm4 m;
-		instance_transform(&m, &m_instanceState->m_instance_data->m_instances[idx]);
+		instance_transform(&m, &dpl_ptr32<static_inst__Instance>(m_instanceState->m_instance_data->m_instances)[idx]);
 		PHLineCollisionParameters *params = m_lineParams;
 		PHLineCollisionResult *res = m_lineResult;
 		for (int k = 0; k < m_numLines; k++, params++, res++) {
@@ -277,7 +278,7 @@ void BPRegion::LineInterceptThisAndKidsMultiple(struct BPNode *p1, unsigned char
 			}
 			res->intercept = t;
 			res->hitObj = 0;
-			res->hitStatic = &m_instanceState->m_instance_data->m_instances[idx];
+			res->hitStatic = &dpl_ptr32<static_inst__Instance>(m_instanceState->m_instance_data->m_instances)[idx];
 			res->material = material;
 			res->result = 2;
 			res->normal = normal;
@@ -286,7 +287,7 @@ void BPRegion::LineInterceptThisAndKidsMultiple(struct BPNode *p1, unsigned char
 			clip_line_bounds(m_lineMin[k], m_lineMax[k], AP_F4(params->point.m_Vector), AP_F4(params->direction.m_Vector), t);
 		}
 	}
-	BPNode *tree = m_statics->_anon0.m_pStaticsQuadTree;
+	BPNode *tree = dpl_ptr32<BPNode>(m_statics->_anon0.m_pStaticsQuadTree);
 	for (int k = 0; k < 4; k++) {
 		unsigned short q = p1->m_quad[m_quadOrder[k]];
 		if (q != 0) LineInterceptThisAndKidsMultiple(&tree[q], live);
@@ -295,7 +296,7 @@ void BPRegion::LineInterceptThisAndKidsMultiple(struct BPNode *p1, unsigned char
 
 // 0x357130 BPRegion::AddOverlapNode
 unsigned int BPRegion::AddOverlapNode(int p1, int p2, PHbaseObj *p3, struct MAv3 *p4, struct MAv3 *p5, struct BPStaticOverlaps *p6, EPhysicsObjectTypes p7) {
-	BPNode *node = &m_statics->_anon0.m_pStaticsQuadTree[p1];
+	BPNode *node = &dpl_ptr32<BPNode>(m_statics->_anon0.m_pStaticsQuadTree)[p1];
 	int *lowest = &p6->m_LowestParentAtThisLevel[node->m_level];
 	if (p2 < *lowest) *lowest = p2;
 	NodeRect r = node_rect(m_statics, node);
@@ -310,7 +311,7 @@ unsigned int BPRegion::AddOverlapNode(int p1, int p2, PHbaseObj *p3, struct MAv3
 	int count = node->m_instance_sublist.m_listbase_and_length >> 12;
 	for (int i = 0; i < count; i++) {
 		PHstaticObject *entry =
-		    &m_statics->_anon8.m_pStaticInstance[(node->m_instance_sublist.m_listbase_and_length & 0xfff) + i];
+		    &dpl_ptr32<PHstaticObject>(m_statics->_anon8.m_pStaticInstance)[(node->m_instance_sublist.m_listbase_and_length & 0xfff) + i];
 		unsigned int idx = entry->m_graphic_instance_ref;
 		if (p3 != 0 && !engine_collides(p3, instance_is_anim(m_instanceState, idx))) continue;
 		if (instance_disabled(m_instanceState, idx)) continue;
@@ -374,7 +375,7 @@ unsigned int BPRegion::AddOverlapNode(int p1, int p2, PHbaseObj *p3, struct MAv3
 
 // 0x3575d0 BPRegion::AddOverlapNodeChildren
 int BPRegion::AddOverlapNodeChildren(int p1, int p2, PHbaseObj *p3, struct MAv3 *p4, struct MAv3 *p5, struct BPStaticOverlaps *p6, BPNodeStore *p7, EPhysicsObjectTypes p8) {
-	BPNode *tree = m_statics->_anon0.m_pStaticsQuadTree;
+	BPNode *tree = dpl_ptr32<BPNode>(m_statics->_anon0.m_pStaticsQuadTree);
 	int result = 0;
 	if (p1 == -1) {
 		if (tree[0].m_level == 0) return (int)AddOverlapNode(0, 0, p3, p4, p5, p6, p8);

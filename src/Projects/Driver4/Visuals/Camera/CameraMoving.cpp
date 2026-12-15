@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x299138(every random trial hits a PS2 FPU special value) 0x2993a8(calls 0x299138)
+// STATUS: PORTED untested: 0x299138(every random trial hits a PS2 FPU special value) 0x2993a8(calls 0x299138) | all untested asm-reviewed line by line 2026-12-12
 // bucket: manual   PS2 file: Projects/Driver4/Visuals/Camera/CameraMoving.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Visuals/Camera/CameraMoving.cpp
 #include "dpl.h"

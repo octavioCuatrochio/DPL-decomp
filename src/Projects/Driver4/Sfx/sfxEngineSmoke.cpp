@@ -209,10 +209,10 @@ CSfxEngineSmoke::CSfxEngineSmoke(struct CAutoPtr_IModelContainer_int_ pModelCont
   CParticlesEmitter *pCVar1;
   
   this->m_fSmokeRatio = 0.0f;
-  pCVar1 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxEngineSmoke.cpp",0x29));
+  pCVar1 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxEngineSmoke.cpp",0x29));
   pCVar1 = new ((void *)(pCVar1)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x19);
   this->m_pSmoke = pCVar1;
-  pCVar1 = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxEngineSmoke.cpp",0x2a));
+  pCVar1 = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxEngineSmoke.cpp",0x2a));
   pCVar1 = new ((void *)(pCVar1)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0004)}, PARTICLES_SPRITE, 0x32);
   this->m_pFire = pCVar1;
   this->SetFixedParameters();

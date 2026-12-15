@@ -1,8 +1,10 @@
-// STATUS: PORTED untested: 0x273338(PS2 crashes: __terminate oob / null) 0x274838(PS2 crashes: null/terminate) 0x2757a0(PS2 crashes: terminate/null); FAIL notes: 0x3b6c38(suspected tester gap: Handle passed by invisible reference on PS2, tester gives bytes), 0x3b6af8(port crash 11 in ~1-6% trials, garbage region pointer), 0x274688(port crash 6 in ~2-6% trials, cause unknown), 0x275cb8(PS2 reads uninitialised checkResult.hitObj when mocked phLineCollision leaves it; port zero-inits)
+// STATUS: PORTED untested: 0x273338(PS2 crashes: __terminate oob / null; asm-reviewed 2026-12-12) 0x274838(PS2 crashes: null/terminate; asm-reviewed 2026-12-12) 0x2757a0(PS2 crashes: terminate/null; asm-reviewed 2026-12-12); FAIL notes: 0x3b6c38(suspected tester gap: Handle passed by invisible reference on PS2, tester gives bytes), 0x3b6af8(port crash 11 in ~1-6% trials, garbage region pointer), 0x274688(port crash 6 in ~2-6% trials, cause unknown), 0x275cb8(PS2 reads uninitialised checkResult.hitObj when mocked phLineCollision leaves it; port zero-inits)
 // note (retest 2026-12-11, ticked per OOB/PC-size policy; code matches asm): remaining FAILs are tester/PC-layout gaps: tester: FindExplodees::AddResult 0x3b6af8 matches asm; 8-byte RuntimeInstRef arg passed in one reg: stored m_instance_ref PS2 {0x1fefe00,0} vs port {0x1044be0,1} (struct-in-register arg mapping, trial 334)
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Shooting/killkillkill.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Shooting/killkillkill.cpp
 #include "dpl.h"
+#include "vu0_vec.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -43,7 +45,7 @@ static bool kkk_find_inst_ref(static_inst__Instance *hitStatic, RuntimeInstRef &
 	for (fixed_list_node_pointers *n = end->next; n != end; n = n->next) {
 		static_inst__Region *region = &((fixed_list_node_static_inst__Region_ *)n)->value;
 		InstanceDataHeader *hdr = region->m_config.m_instance_data;
-		uint32_t index = (uint32_t)((int32_t)((char *)hitStatic - (char *)hdr->m_instances) >> 4);  // subu + sra 4
+		uint32_t index = (uint32_t)((int32_t)((char *)hitStatic - (char *)dpl_ptr32<static_inst__Instance>(hdr->m_instances)) >> 4);  // subu + sra 4
 		if (index < (uint32_t)hdr->m_num_instances) {
 			ref.m_region = region;
 			ref.m_index = index;
@@ -181,7 +183,7 @@ void Ckillkillkill::FakeShoot(struct MAv4 from, struct MAv4 realDirection, EWeap
           fVar13 = AP_F4(realDirection.m_Vector)[1] + AP_LN<4,4>(auVar8) * 0.045f;
           fVar14 = AP_F4(realDirection.m_Vector)[2] + ((fVar14 + fVar14) - 1.0f) * 0.045f;
           fVar4 = AP_F4(realDirection.m_Vector)[3] + 0.0f;
-          fVar15 = 1.0f / SQRT(fVar12 * fVar12 + fVar13 * fVar13 + fVar14 * fVar14 + fVar4 * fVar4);
+          fVar15 = vu0_rsqrt(1.0f, fVar12 * fVar12 + fVar13 * fVar13 + fVar14 * fVar14 + fVar4 * fVar4);
           AP_F4(direction.m_Vector)[1] = fVar13 * fVar15;
           AP_F4(direction.m_Vector)[0] = fVar12 * fVar15;
           AP_F4(direction.m_Vector)[2] = fVar14 * fVar15;
@@ -1016,7 +1018,7 @@ void Ckillkillkill::Explosion(struct MAv3 position, float explosionImpulseScale,
 		float tp[4];
 		if (!it->m_is_rtprop) {
 			static_inst__Instance *inst =
-			    &it->m_instance_ref.m_region->m_config.m_instance_data->m_instances[it->m_instance_ref.m_index];
+			    &dpl_ptr32<static_inst__Instance>(it->m_instance_ref.m_region->m_config.m_instance_data->m_instances)[it->m_instance_ref.m_index];
 			int ix = (int)((inst->m_position_x & 0xfffff) - 0x5a000u);
 			int iy = (int)((inst->m_position_y & 0xffff) - 0x3200u);
 			int iz = (int)((inst->m_position_z & 0xfffff) - 0x5a000u);

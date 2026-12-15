@@ -124,7 +124,7 @@ struct Mock {
 			*q = (U)ps2_to_native(v);
 		} else if constexpr (std::is_arithmetic_v<U> || std::is_enum_v<U>) {
 			memcpy((void *)q, r.bytes, r.n < sizeof(U) ? r.n : sizeof(U));
-		} else if constexpr (std::is_class_v<U>) {
+		} else if constexpr (std::is_class_v<U> || std::is_union_v<U>) {
 			if (tid >= 0) {
 				if (r.v) out_map_push((uint32_t)r.v, r.n, tid, (void *)q, sizeof(U));
 				marshal_in(struct_tr(tid), r.bytes, (void *)q, sizeof(U));
@@ -152,7 +152,7 @@ struct Mock {
 				return (R)f;
 			} else if constexpr (std::is_arithmetic_v<R> || std::is_enum_v<R>) {
 				return (R)(int64_t)r.v;
-			} else if constexpr (std::is_trivially_copyable_v<R> && std::is_class_v<R>) {
+			} else if constexpr (std::is_trivially_copyable_v<R> && (std::is_class_v<R> || std::is_union_v<R>)) {
 				alignas(16) unsigned char buf[sizeof(R)];
 				memset(buf, 0, sizeof buf);
 				if (r.bytes && id >= 0) marshal_in(struct_tr(id), r.bytes, buf, sizeof(R));
@@ -201,7 +201,7 @@ struct Ret {
 			float f = (float)x; uint32_t b; memcpy(&b, &f, 4); kind = 'f'; v = b;
 		} else if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>) {
 			kind = 'i'; v = (uint64_t)(int64_t)x;
-		} else if constexpr (std::is_class_v<T>) {
+		} else if constexpr (std::is_class_v<T> || std::is_union_v<T>) {
 			if (id < 0) unsupported("struct result of a type without layout");
 			const TR *t = struct_tr(id);
 			kind = 'b'; n = t->s;

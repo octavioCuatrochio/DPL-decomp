@@ -78,9 +78,18 @@ pub struct Type {
     pub fields: Vec<Field>,
     /// vtable addresses: "" = the class's own, else keyed by base class (JSON order)
     pub vt: Vec<(String, u32)>,
+    /// the flattened C++ class name in dpl.h (layout "c"): rt.cpp matches it against a native vtable's RTTI name
+    pub c: String,
 }
 
 impl Type {
+    /// raw aligned storage `struct type__N { alignas(16) char a; }` (rt.cpp raw_cell): compared as whole bytes
+    pub fn raw_cell(&self) -> bool {
+        !self.union && self.size > 1 && self.fields.len() == 1 && {
+            let f = &self.fields[0];
+            f.o == 0 && f.bf.is_none() && !f.skip && matches!(f.t, TRef::I { s: 1, .. })
+        }
+    }
     pub fn vt_get(&self, k: &str) -> Option<u32> {
         self.vt.iter().find(|(n, _)| n == k).map(|x| x.1)
     }
@@ -202,6 +211,7 @@ impl Layout {
                 lim: t.get("lim").map(|x| num(Some(x))),
                 fields,
                 vt,
+                c: t.get("c").and_then(|x| x.as_str()).unwrap_or("").to_string(),
             });
         }
         L.types = types;

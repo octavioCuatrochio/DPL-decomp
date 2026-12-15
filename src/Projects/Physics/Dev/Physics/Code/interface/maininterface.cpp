@@ -3,6 +3,7 @@
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/interface/maininterface.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/interface/maininterface.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -148,17 +149,27 @@ void phEngineCreateEx(char *p1, unsigned int p2, int p3, int p4, struct MAv3 *p5
 			eng->field_0x21c[j * 0x10 + i] = 2;
 		}
 	// the line-test proxy object at 0x620: model 0x700 (one box primitive 0x6a0), identity transforms
-	eng->field_0x708 = 1.5f;
-	eng->field_0x700 = 1;
-	eng->field_0x704 = (struct PHprimitive *)eng->field_0x6a0;
-	eng->field_0x6a0[1] = 1.0f;
-	eng->field_0x6a0[0] = 1.0f;
-	memcpy(eng->field_0x6b0, ident, sizeof ident);
-	eng->field_0x6f0 = 0;
-	eng->field_0x6f0 = eng->field_0x6f0 & 0x7fffffff;
-	eng->field_0x6f0 = (eng->field_0x6f0 & 0xffffff00) | 1;
-	eng->field_0x6f0 = eng->field_0x6f0 & 0xffff00ff;
-	eng->field_0x62c = (struct PHcollisionModel *)&eng->field_0x700;
+	// (the code hands (PHbaseObj *)&field_0x620 around: the header fields it reads must line up on the PC too)
+	static_assert(offsetof(PHengine, field_0x620) % 16 == 0, "proxy alignment");
+	// PHbaseObj and OBobject are two views of one object (the code casts between them)
+	static_assert(sizeof(PHbaseObj) == sizeof(OBobject) && offsetof(PHbaseObj, field_0x1d8) == offsetof(OBobject, field_0x1d8) &&
+	              offsetof(PHbaseObj, m_dynamics) == offsetof(OBobject, m_dynamics), "PHbaseObj / OBobject layouts");
+	static_assert(offsetof(PHengine, field_0x62c) - offsetof(PHengine, field_0x620) == offsetof(PHbaseObj, field_0xc), "proxy model");
+	static_assert(offsetof(PHengine, field_0x630) - offsetof(PHengine, field_0x620) == offsetof(PHbaseObj, field_0x10), "proxy transform");
+	static_assert(offsetof(PHengine, field_0x670) - offsetof(PHengine, field_0x620) == offsetof(PHbaseObj, m_boundsMin), "proxy bounds");
+	static_assert(offsetof(PHengine, field_0x680) - offsetof(PHengine, field_0x620) == offsetof(PHbaseObj, m_boundsMax), "proxy bounds");
+	static_assert(offsetof(PHengine, field_0x690) - offsetof(PHengine, field_0x620) == offsetof(PHbaseObj, field_0x70), "proxy group");
+	eng->field_0x700.boundingRadius = 1.5f;
+	eng->field_0x700.count = 1;
+	eng->field_0x700.primitives = dpl_word32(&eng->field_0x6a0);
+	eng->field_0x6a0.as.primitivebox.boxSize[1] = 1.0f;
+	eng->field_0x6a0.as.primitivebox.boxSize[0] = 1.0f;
+	memcpy(&eng->field_0x6a0.transform, ident, sizeof ident);
+	eng->field_0x6a0.flag = 0;
+	eng->field_0x6a0.flag = eng->field_0x6a0.flag & 0x7fffffff;
+	eng->field_0x6a0.flag = (eng->field_0x6a0.flag & 0xffffff00) | 1;
+	eng->field_0x6a0.flag = eng->field_0x6a0.flag & 0xffff00ff;
+	eng->field_0x62c = &eng->field_0x700;
 	memcpy(eng->field_0x630, ident, sizeof ident);
 	eng->field_0x690 = 1;
 	eng->field_0x670 = eng->field_0x674 = eng->field_0x678 = eng->field_0x67c = 0.0f;
@@ -586,12 +597,17 @@ void phEngineRun(PHengine *p1, float p2) {
 		nwords = (usedB->m_numBits >> 5) + 1;
 		for (unsigned int i = 0; i < nwords; i++)
 			usedB->m_words[i] = 0;
-		// DMA the cache's first 0x310 quadwords into the scratchpad copy (SPR channel 9: MADR, SADR, QWC, CHCR)
+		// DMA the cache's first 0x310 quadwords (records 0..0x61, 0x80 bytes each on the PS2) into the scratchpad copy
+		// (SPR channel 9: MADR, SADR, QWC, CHCR)
+#ifdef DPL_PC_BUILD
+		memcpy((void *)cache->m_altObjects, (const void *)cache->m_objects, 0x62 * sizeof(PHbaseObj));   // PC-sized records
+#else
 		dpl_hw_w32(0x1000d410, (uint32_t)(uintptr_t)cache);
 		dpl_hw_w32(0x1000d480, (uint32_t)(uintptr_t)cache->m_altObjects);
 		dpl_hw_w32(0x1000d420, 0x310);
 		dpl_hw_w32(0x1000d400, 0x101);
 		dpl_hw_sync();
+#endif
 		p1->field_0x20c->UpdateAllCollisionDecisions();
 		_phPromotedPairsHandleCollisions(p1, p1->field_0x20c, terrain,
 		                                 (void (*)(struct MAv3 *, struct PHterrainData *))p1->field_0x210);
@@ -882,9 +898,9 @@ void phCharacterCollisionWithWorld(PHengine *p1, struct PHCharacterWorldCollisio
 	PHbaseObj *proxy = (PHbaseObj *)&p1->field_0x620;
 	// the engine's proxy object (0x620) becomes the character's cylinder
 	float h = p2->m_height, r = p2->m_radius;
-	p1->field_0x708 = __builtin_sqrtf(h * (h * 0.25f) + r * r);
-	p1->field_0x6a0[1] = p2->m_height * 0.5f;
-	p1->field_0x6a0[0] = p2->m_radius;
+	p1->field_0x700.boundingRadius = __builtin_sqrtf(h * (h * 0.25f) + r * r);
+	p1->field_0x6a0.as.primitivebox.boxSize[1] = p2->m_height * 0.5f;
+	p1->field_0x6a0.as.primitivebox.boxSize[0] = p2->m_radius;
 	VF pos = vf_ld((const float *)&p2->m_position);
 	VF t;
 	vmuls(t, pos, 1.0f, VXYZW);
@@ -1034,9 +1050,9 @@ int phCylinderCollisionWithWorld(PHengine *p1, struct MAv3 *p2, float p3, float 
 	// the engine's proxy object (0x620) becomes a cylinder of radius p4, height p3 at *p2
 	float half = p3 * 0.5f;
 	float brad = __builtin_sqrtf(p3 * (p3 * 0.25f) + p4 * p4);
-	p1->field_0x6a0[0] = p4;
-	p1->field_0x6a0[1] = half;
-	p1->field_0x708 = brad;
+	p1->field_0x6a0.as.primitivebox.boxSize[0] = p4;
+	p1->field_0x6a0.as.primitivebox.boxSize[1] = half;
+	p1->field_0x700.boundingRadius = brad;
 	VF ext = vf_make(p4, half, p4, 0.0f);
 	VF pos = vf_ld((const float *)p2);
 	VF t;
@@ -1106,9 +1122,9 @@ int phCylinderCollisionWithWorld(PHengine *p1, struct MAv3 *p2, float p3, float 
 void phCylinderCollisionWithWorld(PHengine *p1, struct PHCylinderCollisionParams *p2, struct PHCylinderCollisionResult *p3, struct BPStaticOverlaps *p4, struct BPStaticOverlaps *p5) {
 	PHbaseObj *proxy = (PHbaseObj *)&p1->field_0x620;
 	float h = p2->m_height, r = p2->m_radius;
-	p1->field_0x708 = __builtin_sqrtf(h * (h * 0.25f) + r * r);
-	p1->field_0x6a0[1] = p2->m_height * 0.5f;
-	p1->field_0x6a0[0] = p2->m_radius;
+	p1->field_0x700.boundingRadius = __builtin_sqrtf(h * (h * 0.25f) + r * r);
+	p1->field_0x6a0.as.primitivebox.boxSize[1] = p2->m_height * 0.5f;
+	p1->field_0x6a0.as.primitivebox.boxSize[0] = p2->m_radius;
 	VF pos = vf_ld((const float *)&p2->m_position);
 	VF t;
 	vmuls(t, pos, 1.0f, VXYZW);
@@ -1183,7 +1199,7 @@ int phBoxPrimitiveCollisionWithWorld(PHengine *p1, struct MAm4 *p2, PHbaseObj **
 	// a stand-alone object around the primitive: model {1 primitive}, transform p2, loose bounds
 	PHcollisionModel model;
 	model.count = 1;
-	model.primitives = p5;
+	model.primitives = dpl_word32(p5);
 	VF bs = vf_ld(p5->as.primitivebox.boxSize);
 	bs.v[3] = 0.0f;
 	model.boundingRadius = __builtin_sqrtf(vdot3(bs, bs));
@@ -1880,7 +1896,7 @@ PHint phCMGetCount(struct PHcollisionModel *p1) {
 
 // 0x33f540 phCMGetPrimitive
 struct PHprimitive *phCMGetPrimitive(struct PHcollisionModel *p1, int p2) {
-  return p1->primitives + p2;
+  return dpl_ptr32<struct PHprimitive>(p1->primitives) + p2;
 }
 
 // 0x33f558 phCMPrimitiveGetTransform

@@ -39,7 +39,11 @@ int bank_server(uint32_t fno, const void *send, int ssize, void *recv, int rsize
 }
 }  // namespace
 
+extern "C" bool pc_iop_call(uint32_t sid, uint32_t fno, const void *send, int ssize, void *recv, int rsize);
+
 extern "C" int pc_iop_rpc(uint32_t server, uint32_t fno, const void *send, int ssize, void *recv, int rsize) {
+	// the game's sound module (SOUNDM.IRX) runs in the IOP emulation (iop.cpp); without it, the stand-ins below
+	if (!getenv("DPL_PC_NO_IOP") && pc_iop_call(server, fno, send, ssize, recv, rsize)) return 0;
 	switch (server) {
 	case 0x27f81035: return bank_server(fno, send, ssize, recv, rsize);
 	default:

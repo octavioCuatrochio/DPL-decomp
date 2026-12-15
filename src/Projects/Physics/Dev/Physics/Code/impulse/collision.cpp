@@ -3,6 +3,7 @@
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/impulse/collision.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/impulse/collision.cpp
 #include "dpl.h"
+#include "vu0_vec.h"   // vu0_rsqrt: the PS2 rsqrt rounds the root to a float first
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -15,7 +16,7 @@ void dyCollisionFrameGet(struct PHframe *p1, struct MAv3 *p2) {
 	static const int next[3] = {1, 2, 0}; // 0x44de30
 	float *v = AP_F4(p2->m_Vector);
 	float sum = vu0_add(vu0_add(vu0_mul(v[0], v[0]), vu0_mul(v[1], v[1])), vu0_mul(v[2], v[2]));
-	float q = vu0_t(1.0 / __builtin_sqrt((double)sum)); // vrsqrt Q, vf0w, vf1x
+	float q = vu0_rsqrt(1.0f, sum); // vrsqrt Q, vf0w, vf1x
 	float n[4];
 	for (int k = 0; k < 4; k++) {
 		n[k] = vu0_mul(v[k], q);
@@ -38,7 +39,7 @@ void dyCollisionFrameGet(struct PHframe *p1, struct MAv3 *p2) {
 	u[j] = 1.0f;
 	u[k] = 1.0f;
 	sum = vu0_add(vu0_add(vu0_mul(u[0], u[0]), vu0_mul(u[1], u[1])), vu0_mul(u[2], u[2]));
-	q = vu0_t(1.0 / __builtin_sqrt((double)sum));
+	q = vu0_rsqrt(1.0f, sum);
 	for (int m = 0; m < 4; m++) {
 		u[m] = vu0_mul(u[m], q);
 	}

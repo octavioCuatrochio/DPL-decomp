@@ -1,4 +1,4 @@
-// STATUS: PORTED
+// STATUS: PORTED intended: PC sizes (utMemBlockSizeOf returns the PC header size 0x20, PS2 0x10)
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/utilities/memory.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/utilities/memory.cpp
 #include "dpl.h"
@@ -26,7 +26,9 @@ void utMemTerminateBlock(UTmemoryBlock *p1) {
 
 // 0x350d18 utMemBlockSizeOf
 unsigned int utMemBlockSizeOf() {
-	return utMemAlign(0x10);
+	// PS2: utMemAlign(0x10), the header's three pointers and size. PC sizes (user decision): the same fields
+	// end at 28 bytes on PC, so the pool must start past them or utMemInitialiseBlock's memset clears the header.
+	return utMemAlign((unsigned int)(offsetof(UTmemoryBlock, field_0xc) + sizeof(unsigned int)));
 }
 
 // 0x350d38 utMemAllocate

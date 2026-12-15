@@ -105,7 +105,7 @@ void CLifeNode_HUDBarInitialise::OnEnable(bool &enabled, eNodeFireWire &wireToFi
 		wireToFire = eWire_Success;
 	} else {
 		EFactoryType factoryType = actor->hamsterFactoryType();
-		struct CAutoPtr_ILifeActor_int_ noActor;
+		struct CAutoPtr_ILifeActor_int_ noActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 		noActor.m_pPointer = nullptr;
 		if (factoryType == EFactoryType_LifeActor_Character) {
 			overlay->ActivateAutoUpdateOverlay(this->m_eFillerIndex, this->m_pLinkedActor, noActor);

@@ -16,7 +16,7 @@ void Life__Node__Watch__Alerted__Class::OnInitialise(struct CAutoPtr_CLifeProper
 	// struct ILifeActor *p;
   bool bVar1;
   float fVar2;
-  CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
+  CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
   int flags;
   characterLifeActorPtr.m_pPointer = nullptr;  // uninitialised on the PS2 (stack): stays as-is when GetActor fails
   flags = 0;
@@ -67,7 +67,7 @@ bool Life__Node__Watch__Alerted__Class::StatusCheck() {
   bool isInfeildOfVeiw;
   bool bVar5;
   int iVar6;
-  CAutoPtr_ILifeActor_int_ CVar7;
+  CAutoPtr_ILifeActor_int_ CVar7 = {};   // null: GetActor-style out-params leave it unwritten on a miss
   MAv4 patroler;
   MAv4 target;
   float heading;

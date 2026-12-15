@@ -50,8 +50,8 @@ void CMenuElement_AdvTextbox::Draw(struct CAutoPtr_IViewport_int_ piViewport, un
     values[2] = pValues[2];
     values[3] = pValues[3];
   }
-  // PS2: the print call also passes values[0..3] as extra varargs (the declared Print has none)
-  fontManager->Print(piViewport, specs, m_ExtraData.nStringIndex[values[0]]);
+  // the text's format reads values[0..3] (passed as varargs, as the PS2 call does)
+  fontManager->Print(piViewport, specs, m_ExtraData.nStringIndex[values[0]], values[0], values[1], values[2], values[3]);
 }
 
 // 0x1ea1f8 CMenuElement_AdvTextbox::~CMenuElement_AdvTextbox

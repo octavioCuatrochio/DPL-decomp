@@ -14,8 +14,8 @@ void Life__Node__Character__Face__Class::OnInitialise(struct CAutoPtr_CLifePrope
 	// struct CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
 	// struct CAutoPtr_ILifeActor_int_ targetActor;
 	// struct ILifeActor *p;
-	CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
-	CAutoPtr_ILifeActor_int_ targetActor;
+	CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
+	CAutoPtr_ILifeActor_int_ targetActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	characterLifeActorPtr.m_pPointer = nullptr;
 	targetActor.m_pPointer = nullptr;
 	if (lifePropertyStreamPtr.m_pPointer->GetActor((char *)"Character", characterLifeActorPtr)) {

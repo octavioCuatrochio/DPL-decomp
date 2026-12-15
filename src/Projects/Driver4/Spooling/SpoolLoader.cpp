@@ -65,10 +65,9 @@ SpoolLoader::SpoolLoader(int unused0) {
 	// unused0 is the compiler's "in charge" flag: it sets up the virtual CChunkDataReceiver base
 	// (PS2: pointer at 0xc, base at 0x2538). The vtable pointers and the CFileChunker constructor are
 	// done by the C++ compiler.
-	if (unused0 != 0) {
-		_vb18995 = static_cast<CChunkDataReceiver *>(this);
-		_vb18995->m_nChunkID = 0x504c5353; // 'SSLP'
-	}
+	// asm: the virtual base is set up when __in_chrg ($5) != 0; unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	_vb18995 = static_cast<CChunkDataReceiver *>(this);
+	_vb18995->m_nChunkID = 0x504c5353; // 'SSLP'
 	m_buffers.m_size = 0;
 	for (int i = 0; i < 2; i++) {
 		m_availableBuffers[i].m_size = 0;

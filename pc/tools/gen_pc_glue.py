@@ -25,7 +25,7 @@ BODY = re.compile(r" \{ (?:dpl::ctor_mocked\(this, sizeof\(\*this\)\); )?Mock M_
 #   0x39ffb8 AreYouDoneYet: true                                          0x39bc00 GetChunkID: this->_vb->m_nChunkID
 KNOWN_BODIES = {
     "CreateModule": "CAutoPtr_IChunkDataModule_int_ r; r.m_pPointer = static_cast<IChunkDataModule *>(this); return r;",
-    "DeleteModule": "",
+    "DeleteModule": "(void)this;   /* empty in the PS2 template */",
     "AreYouDoneYet": "return true;",
     "GetChunkID": "return static_cast<CChunkDataReceiver *>(this)->m_nChunkID;",   # _vb points at this base
 }
@@ -57,7 +57,7 @@ def main():
         if l.endswith("{ __builtin_trap(); }"):          # interface virtual without a PS2 body
             qual = l[len("__attribute__((weak)) "):-len(" { __builtin_trap(); }")]
             body = KNOWN_BODIES.get(re.sub(r"^.*::", "", qual.split("(")[0])) if "IChunkDataReceiverTemplate_IChunkDataModule" in qual.split("::")[0] else None
-            out.append(f"__attribute__((weak)) {qual} {{ {body or 'dpl_pc_pure(' + c_str(qual) + ');'} }}")
+            out.append(f"__attribute__((weak)) {qual} {{ {body if body is not None else 'dpl_pc_pure(' + c_str(qual) + ');'} }}")
             n_pure += 1
             continue
         m = BODY.search(l)

@@ -2,6 +2,7 @@
 // bucket: vecmath   PS2 file: Projects/Animation/02.12/Animation/src/animClip.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Animation/02.12/Animation/src/animClip.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -19,7 +20,7 @@ void AnimLib__CAnimClipIndex::SetClip(struct AnimLib__CAnimClip *clip) {
 	// uint8 *bytePtr;
 	// uint32 uiRootJointOffset;
 	this->m_clipId = clip->m_pClipId;
-	this->m_p_Clip = clip;
+	this->m_p_Clip = dpl_word32(clip);   // PS2 in-place 32-bit pointer
 	struct AnimLib__CAnimJoint *wtm_joint = nullptr;
 	if ((clip->m_ClipFlags & 9) == 0) {
 		uint32 remaining = (uint32)clip->m_nJoints - 1;
@@ -264,7 +265,7 @@ uint32 AnimLib__CAnimClip::GetBoneJointMap() {
 
 // 0x37ed00 AnimLib::CAnimClipIndex::Release
 void AnimLib__CAnimClipIndex::Release() {
-  this->m_p_Clip = nullptr;
+  this->m_p_Clip = 0;
   return;
 }
 
@@ -275,19 +276,19 @@ struct AnimLib__Id &AnimLib__CAnimClipIndex::GetClipId() {
 
 // 0x37ed18 AnimLib::CAnimClipIndex::GetClip
 struct AnimLib__CAnimClip *AnimLib__CAnimClipIndex::GetClip() {
-  return this->m_p_Clip;
+  return dpl_ptr32<AnimLib__CAnimClip>(this->m_p_Clip);
 }
 
 // 0x37ed20 AnimLib::CAnimClipIndex::IsValid
 bool AnimLib__CAnimClipIndex::IsValid() {
-  return this->m_p_Clip != nullptr;
+  return this->m_p_Clip != 0;
 }
 
 // 0x37ed38 AnimLib::CAnimClipIndex::GetRootPositions
 void AnimLib__CAnimClipIndex::GetRootPositions(struct MAv4 &start, struct MAv4 &end) {
 	// locals in the PS2 build (incl. inlined callees):
 	// struct AnimLib__CAnimJoint *wtm_joint;
-	struct AnimLib__CAnimJoint *joint = (struct AnimLib__CAnimJoint *)((uint8 *)this->m_p_Clip + this->m_usRootJointOffset);
+	struct AnimLib__CAnimJoint *joint = (struct AnimLib__CAnimJoint *)(dpl_ptr32<uint8>(this->m_p_Clip) + this->m_usRootJointOffset);
 	if (this->m_usRootJointOffset == 0 || joint->GetPositionKeyCount() == 0) {
 		AP_SET4(start.m_Vector, 0.0f, 0.0f, 0.0f, 0.0f);
 		AP_SET4(end.m_Vector, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -306,7 +307,7 @@ void AnimLib__CAnimClipIndex::GetRootPositions(struct MAv4 &start, struct MAv4 &
 void AnimLib__CAnimClipIndex::GetRootRotations(struct MAq &start, struct MAq &end) {
 	// locals in the PS2 build (incl. inlined callees):
 	// struct AnimLib__CAnimJoint *wtm_joint;
-	struct AnimLib__CAnimJoint *joint = (struct AnimLib__CAnimJoint *)((uint8 *)this->m_p_Clip + this->m_usRootJointOffset);
+	struct AnimLib__CAnimJoint *joint = (struct AnimLib__CAnimJoint *)(dpl_ptr32<uint8>(this->m_p_Clip) + this->m_usRootJointOffset);
 	if (this->m_usRootJointOffset == 0 || joint->GetRotationKeyCount() == 0) {
 		AP_SET4(start.m_Quaternion, 0.0f, 0.0f, 0.0f, 1.0f);
 		AP_SET4(end.m_Quaternion, 0.0f, 0.0f, 0.0f, 1.0f);

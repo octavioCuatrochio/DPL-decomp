@@ -6,6 +6,7 @@ description = "Behaviour tester: PS2 (emulated R5900 + VU0) vs native port. run 
 
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 
 [profile.release]
 opt-level = 3

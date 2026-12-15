@@ -11,7 +11,7 @@ void CLifeNode_TamperedVehicle::OnInitialise(struct CAutoPtr_CLifePropertyStream
 	// locals in the PS2 build (incl. inlined callees):
 	// struct CAutoPtr_ILifeActor_int_ pActor;
 	// struct ILifeActor *p;
-  CAutoPtr_ILifeActor_int_ pActor;
+  CAutoPtr_ILifeActor_int_ pActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
   
   ((CLifePropertyStream *)(((propertiesStream)).m_pPointer))->CLifePropertyStream::GetActor((char *)"Vehicle", pActor);
   ((CLifePropertyStream *)(((propertiesStream)).m_pPointer))->CLifePropertyStream::GetBoolean((char *)"Brakes Knackered", *(((bool *)&this->m_brakesKnackered)));

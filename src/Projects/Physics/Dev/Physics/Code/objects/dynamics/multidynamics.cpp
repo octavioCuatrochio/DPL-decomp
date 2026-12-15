@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x34bf80(obAnalyticForce) 0x34c080(obSpringForce) 0x34d7e0(obPIDForce) (PS2 crashed on every input: OBlink.field_0x324 multi never valid)
+// STATUS: PORTED untested: 0x34bf80(obAnalyticForce) 0x34c080(obSpringForce) 0x34d7e0(obPIDForce) (PS2 crashed on every input: OBlink.field_0x324 multi never valid) | all untested asm-reviewed line by line 2026-12-12
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/objects/dynamics/multidynamics.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/objects/dynamics/multidynamics.cpp
 #include "dpl.h"

@@ -56,22 +56,10 @@ code_r0x001fac5c:
 
 // 0x1face0 RaceLamps::RaceLamps
 RaceLamps::RaceLamps(struct COverlays *pcOverlays, int *pIDs, int group) {
-  SGameOverlaySpec *overlay;
-  RaceLamps *pRVar2;
-  int *piVar3;
-  int *piVar4;
-  
-  piVar4 = pIDs + 5;
   this->m_pcOverlays = pcOverlays;
-  piVar3 = pIDs;
-  pRVar2 = this;
-  do {
-    pRVar2 = (RaceLamps *)pRVar2->m_pGraphics;
-    pIDs = pIDs + 1;
-    overlay = pcOverlays->GetOverlay(*piVar3, 1);
-    piVar3 = piVar3 + 1;
-    *(SGameOverlaySpec **)pRVar2 = overlay;
-  } while ((uintptr_t)(pIDs) < (uintptr_t)(piVar4));
+  for (int i = 0; i < 5; i++) {   // m_pGraphics[0..4] (Ghidra: a pointer stepping by the field offset)
+    this->m_pGraphics[i] = pcOverlays->GetOverlay(pIDs[i], 1);
+  }
   ((COverlays *)(this->m_pcOverlays))->EnableGroup(group, false);
 }
 

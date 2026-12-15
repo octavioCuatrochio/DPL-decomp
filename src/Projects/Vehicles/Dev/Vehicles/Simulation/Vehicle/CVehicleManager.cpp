@@ -14,7 +14,7 @@ void SetUpVehicleFactoryObjectBuffers() {
   cVehicleObjectBufferHolder *this_;
   
   if (gpVehicleObjectBufferHolder == (cVehicleObjectBufferHolder *)0x0) {
-    this_ = (cVehicleObjectBufferHolder *)(operator_new(0x78,(char *)"z:/Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicleManager.cpp",0xe1));
+    this_ = (cVehicleObjectBufferHolder *)(operator_new(sizeof(cVehicleObjectBufferHolder),(char *)"z:/Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicleManager.cpp",0xe1));
     (this_->m_HandlingObjectBuffer).m_nobj = 0x20;
     (this_->m_VehicleProxyObjectBuffer).m_nobj = 6;
     (this_->m_SoundSpecificationObjectBuffer).m_nobj = 0xc;
@@ -512,7 +512,7 @@ unsigned int CVehicleManager::GetNearbyVehicles(struct MAv4 &v4Position, struct 
 
 // 0x2fb0b0 CVehicleManager::Step
 void CVehicleManager::Step() {
-	static int stepcount = 0;
+	uint &stepcount = CVehicleManager__Step__stepcount;   // 0x40b66c: the game's static (divu: unsigned)
 	garage_store__SaveModVehicleFelonyToSlot();
 	if (m_vHitlist.m_size != 0) {
 		int attempts = 0x1f;
@@ -535,7 +535,7 @@ void CVehicleManager::Step() {
 	for (size_t i = 0; i != m_vVehicles.m_size; i++) {
 		IVehicle *vehicle = m_vVehicles.m_array[i].piVehicle.m_pPointer;
 		if (vehicle != nullptr) {
-			vehicle->GetPassenger((EVehicleDoor)0);
+			vehicle->Step(0);   // vtable slot 16 (0x80/0x84): CVehicle::Step(uint)
 		}
 	}
 	UpdateSpoolingFun();
@@ -554,7 +554,7 @@ void CVehicleManager::Step() {
 		}
 	}
 	m_pref.Step(0.008333334f);
-	int phase = stepcount % 0x78;
+	uint phase = stepcount % 0x78u;
 	stepcount = stepcount + 1;
 	if (phase == 0) {
 		nCVehicleDebug__UpdateVehicleDebug();
@@ -1746,7 +1746,7 @@ void CVehicleManager::CancelNominatedRelease(uint16_t pendingLoadEntryID, ESpool
     if (lVar2 != 0) {
       this->RemoveFromAllLists((tVehicleModelUID)((uint)(ushort)nominatedEntryID));
       psVar1 = (this->m_Available).list.m_pNext;
-      if (((int)((char *)(psVar1) - (char *)(&this->m_Available))) / 0xc < 0xc) {
+      if ((int)((uint32_t)((char *)(psVar1) - (char *)(&this->m_Available)) / 0xcu) < 0xc) {   // asm 0x2fec54: divu
         psVar1->outgoing = (tVehicleModelUID)(0xc9);
         psVar1->incoming = (tVehicleModelUID)((uint)(ushort)nominatedEntryID);
         psVar1->age = 0.0f;
@@ -1775,7 +1775,7 @@ void CVehicleManager::NowUnregisteringData(uint16_t entryID) {
 void CVehicleManager::RegistrationCompleted(uint16_t pendingLoadEntryID, ESpoolPriority pendingLoadPriority) {
   sChunkRequest *psVar1;
   
-  if ((pendingLoadPriority != ESpoolPriority_Required) && (psVar1 = (this->m_Available).list.m_pNext, ((int)((char *)(psVar1) - (char *)(&this->m_Available))) / 0xc < 0xc )) {
+  if ((pendingLoadPriority != ESpoolPriority_Required) && (psVar1 = (this->m_Available).list.m_pNext, (int)((uint32_t)((char *)(psVar1) - (char *)(&this->m_Available)) / 0xcu) < 0xc )) {   // asm 0x2fed48: divu, then slti
     psVar1->outgoing = (tVehicleModelUID)(0xc9);
     psVar1->incoming = (tVehicleModelUID)((uint)(ushort)pendingLoadEntryID);
     psVar1->age = 0.0f;

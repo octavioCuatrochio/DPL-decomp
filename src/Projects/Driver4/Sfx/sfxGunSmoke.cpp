@@ -12,7 +12,7 @@ CSfxGunSmoke::CSfxGunSmoke(struct CAutoPtr_IModelContainer_int_ pModelContainer)
 	// struct CParticlesEmitter *pSmoke;
   CParticlesEmitter *pSmoke;
   
-  pSmoke = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxGunSmoke.cpp",0x26));
+  pSmoke = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxGunSmoke.cpp",0x26));
   pSmoke = new ((void *)(pSmoke)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0000)}, PARTICLES_SPRITE, 0x32);
   (pSmoke->m_vEmitterPositionVariation).fX = 0.0075f;
   (pSmoke->m_vParticlesAcceleration).fY = 0.0002f;

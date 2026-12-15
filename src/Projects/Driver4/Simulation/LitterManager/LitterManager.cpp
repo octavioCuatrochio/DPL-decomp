@@ -1,8 +1,9 @@
-// STATUS: PORTED untested: 0x287d40(PS2 crashes: g_batch_memory points outside the test world); ctor 0x287018 FAIL = tester gap (pmf __pfn 0xffffffff, virtual-base m_nChunkID at +0x4700)
+// STATUS: PORTED untested: 0x287d40(PS2 crashes: g_batch_memory points outside the test world; compared line by line with the asm 2026-12-12); ctor 0x287018 FAIL = tester gap (pmf __pfn 0xffffffff, virtual-base m_nChunkID at +0x4700)
 // note (retest 2026-12-11, ticked per OOB/PC-size policy): remaining FAILs are tester/PC-layout gaps: tester (retest 2026-12-11): ctor 0x287018 4/40, now the inverse of before: with __in_chrg (arg1) = 0 the asm never stores 'LTDT' (beqz $5 skips the vbase stores), yet the PS2 side reports m_nChunkID = 0x5444544c (port keeps the input value 3): the tester's virtual-base m_nChunkID on the PS2 side is not taken from this trial's input (stale from an earlier trial?). Port matches asm; all other functions PASS, Draw UNTESTED; ctor FAIL only on in_chrg=0 trials: a C++ ctor always builds its virtual base (CChunkDataReceiver), the PS2 not-in-charge ctor leaves it untouched
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/LitterManager/LitterManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/LitterManager/LitterManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -49,8 +50,9 @@ static void erase_moving(moving_litter_container &c, struct moving_litter_type *
 }
 // 0x287018 LitterManager::LitterManager
 LitterManager::LitterManager(int unused0) {
-	// Hand-written from the asm (0x287018). unused0 is the PS2 __in_chrg flag (virtual base CChunkDataReceiver).
-	if (unused0 != 0) this->m_nChunkID = 0x5444544c; // 'LTDT'
+	// Hand-written from the asm (0x287018). The virtual base CChunkDataReceiver is set up when __in_chrg ($5) != 0;
+	// unused0 ($6) is never read. Built most-derived only (PC callers and the PS2 ones): always in charge.
+	this->m_nChunkID = 0x5444544c; // 'LTDT'
 	// PS2 vtable stores have no PC equivalent
 	void_fuz_detail__event__register_receiver_LitterDensityEvent_(static_cast<fuz__event_receiver_LitterManager__LitterDensityEvent_ *>(this)->m_fuz_event_list_entry);
 	{
@@ -505,7 +507,7 @@ void LitterManager::GenerateLitter(struct AI__Atlas__Class &atlas, MAv2ref previ
 	AI__Atlas__SpatialUnit__index2D(litter_generation_centre, spatial_unit_s, spatial_unit_t);
 	if (atlas.validIndex2D(spatial_unit_s, spatial_unit_t)) {
 		unsigned int index = atlas.index(spatial_unit_s, spatial_unit_t);
-		struct AI__Atlas__SpatialUnit__Class *unit = atlas.m_spatialUnitArray + index;
+		struct AI__Atlas__SpatialUnit__Class *unit = dpl_ptr32<struct AI__Atlas__SpatialUnit__Class>(atlas.m_spatialUnitArray) + index;
 		struct AI__Atlas__SpatialUnit__RoadIteratorClass begin;
 		begin.m_ptr = unit;
 		begin.m_index = 0;

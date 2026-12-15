@@ -2,6 +2,7 @@
 // bucket: header   PS2 file: Projects/Driver4/IVirtualVehicle.h
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/IVirtualVehicle.h
 #include "dpl.h"
+#include "vu0_vec.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -49,7 +50,7 @@ struct MAv4 CVirtualVehicle::GetHeadingVector() {
   z = AP_F4(result.m_Vector)[2];
   w = AP_F4(result.m_Vector)[3];
   if (9.9999994e-11f /* 0x2edbe6fe */ <= x * x + y * y + z * z + w * w) {
-    invLength = 1.0f / SQRT(x * x + y * y + z * z + w * w);
+    invLength = vu0_rsqrt(1.0f, x * x + y * y + z * z + w * w);
     AP_F4(result.m_Vector)[1] = y * invLength;
     AP_F4(result.m_Vector)[0] = x * invLength;
     AP_F4(result.m_Vector)[2] = z * invLength;

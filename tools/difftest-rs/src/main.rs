@@ -9,6 +9,7 @@ mod paths;
 mod ps2;
 mod pyfmt;
 mod pyrand;
+mod replay;
 mod tester;
 mod vu0;
 
@@ -16,7 +17,7 @@ use paths::{BUILD, ELF, ROOT, TEST_S};
 use std::process::Command;
 
 fn usage() -> ! {
-    eprintln!("usage: difftest FILE [--trials N] [--seed N] [--func 0xADDR] [-v] | --build-support | --ps2-only | --sweep [--trials N] [--jobs N] [--limit N]");
+    eprintln!("usage: difftest FILE [--trials N] [--seed N] [--func 0xADDR] [-v] [--replay DIR] [--plan FILE] | --build-support | --ps2-only | --sweep [--trials N] [--jobs N] [--limit N]");
     std::process::exit(2);
 }
 
@@ -77,10 +78,11 @@ fn build_support() -> i32 {
 }
 
 fn main() {
-    let mut a = tester::Args { file: String::new(), trials: 40, seed: 1, func: None, verbose: false };
+    let mut a = tester::Args { file: String::new(), trials: 40, seed: 1, func: None, verbose: false, replay: None, plan: None };
     let mut it = std::env::args().skip(1);
     let mut file = None;
     let (mut ps2only, mut sweep, mut jobs, mut limit) = (false, false, 6usize, 0usize);
+    let mut abidump: Option<String> = None;
     while let Some(x) = it.next() {
         let mut val = |name: &str| -> String {
             match x.split_once('=') {
@@ -107,7 +109,10 @@ fn main() {
                 a.func = Some(u32::from_str_radix(v.trim_start_matches("0x"), 16).unwrap_or_else(|_| usage()));
             }
             "-v" | "--verbose" => a.verbose = true,
+            "--replay" => a.replay = Some(val("--replay")),
+            "--plan" => a.plan = Some(val("--plan")),
             "--build-support" => std::process::exit(build_support()),
+            "--abi-dump" => abidump = Some(val("--abi-dump")),
             "-h" | "--help" => usage(),
             _ if x.starts_with('-') => {
                 eprintln!("unknown option {x}");
@@ -118,6 +123,27 @@ fn main() {
     }
     let L: &'static layout::Layout = Box::leak(Box::new(layout::Layout::load(&format!("{}/gen/layout.json", TEST_S.as_str()))));
     let elf = elf::Elf::load(ELF.as_str());
+    if let Some(out) = abidump {
+        // one line per function: "addr ok|why slot slot..."; slot = name:kind:loc (name this|inchrg|vtt|p<param
+        // index>; kind as ps2::SK; loc = register number, or 1000 + stack offset). For the PCSX2 recorder.
+        use std::fmt::Write as _;
+        let mut s = String::new();
+        let mut addrs: Vec<&u32> = L.funcs.keys().collect();
+        addrs.sort();
+        for a in addrs {
+            let f = &L.funcs[a];
+            let abi = ps2::Abi::new(L, f);
+            let _ = write!(s, "{:x} {}", a, if abi.ok { "ok".to_string() } else { abi.why.replace(' ', "_") });
+            for sl in &abi.slots {
+                let n = match sl.name { ps2::SName::This => "this".to_string(), ps2::SName::InChrg => "inchrg".to_string(),
+                    ps2::SName::VttParm => "vtt".to_string(), ps2::SName::Param(i) => format!("p{i}") };
+                let _ = write!(s, " {}:{:?}:{}", n, sl.kind, sl.loc);
+            }
+            s.push('\n');
+        }
+        std::fs::write(&out, s).expect("abi dump");
+        std::process::exit(0);
+    }
     if sweep {
         let t = if a.trials == 40 { 3 } else { a.trials };
         std::process::exit(tester::sweep(L, &elf, t, jobs, limit));

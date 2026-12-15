@@ -222,16 +222,16 @@ void CMenuElement_Textbox::Draw(struct CAutoPtr_IViewport_int_ piViewport, unsig
 		values[2] = pValues[2];
 		values[3] = pValues[3];
 	}
-	// PS2: every Print below also passes values[0..3] as extra varargs (the declared Print has none)
+	// every Print below passes values[0..3] as varargs for the text's format (as the PS2 calls do)
 	bool drawScrollText = false;
 	if (strcmp(this->m_ExtraData.strReqTextMsg, "<NoAction>") != 0) {
 		SMenuTextPair *pMTP = ((IGameMenuLink *)_7hamster_g_aSingletons[ESingletonType_GameMenuLink])->GetMenuText(this->m_ExtraData.strReqTextMsg);
 		if (pMTP->szText != nullptr) {
-			pFonts->Print(piViewport, specs, pMTP->szText);
+			pFonts->Print(piViewport, specs, pMTP->szText, values[0], values[1], values[2], values[3]);
 			return;
 		}
 		if (pMTP->szDebugText != nullptr) {
-			pFonts->Print(piViewport, specs, pMTP->szDebugText);
+			pFonts->Print(piViewport, specs, pMTP->szDebugText, values[0], values[1], values[2], values[3]);
 			return;
 		}
 	}
@@ -240,7 +240,7 @@ void CMenuElement_Textbox::Draw(struct CAutoPtr_IViewport_int_ piViewport, unsig
 		drawScrollText = (specs.w <= v2Dim.m_Vector.v[0]);
 	}
 	if (!drawScrollText) {
-		pFonts->Print(piViewport, specs, (uint32)this->m_ExtraData.nStringIndex);
+		pFonts->Print(piViewport, specs, (uint32)this->m_ExtraData.nStringIndex, values[0], values[1], values[2], values[3]);
 		return;
 	}
 	UTF16 *utfString = this->m_ScrollData.utfString;
@@ -250,7 +250,7 @@ void CMenuElement_Textbox::Draw(struct CAutoPtr_IViewport_int_ piViewport, unsig
 	if (*utfString == 0) {
 		return;
 	}
-	pFonts->Print(piViewport, specs, utfString);
+	pFonts->Print(piViewport, specs, utfString, values[0], values[1], values[2], values[3]);
 }
 
 // 0x1ee0e8 CMenuElement_Textbox::~CMenuElement_Textbox

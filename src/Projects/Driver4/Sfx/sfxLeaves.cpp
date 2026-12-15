@@ -21,7 +21,7 @@ CSfxLeaves::CSfxLeaves(struct CAutoPtr_IModelContainer_int_ pModelContainer) {
   fVar4 = 0.0f;
   fVar5 = 0.0f;
   this->m_pDust = (CParticlesEmitter *)0x0;
-  pDust = (CParticlesEmitter *)(operator_new(0x134,(char *)"z:/Projects/Driver4/Sfx/sfxLeaves.cpp",0x26));
+  pDust = (CParticlesEmitter *)(operator_new(sizeof(CParticlesEmitter),(char *)"z:/Projects/Driver4/Sfx/sfxLeaves.cpp",0x26));
   pDust = new ((void *)(pDust)) CParticlesEmitter(pModelContainer, PI_MATERIAL_HANDLE{(decltype(PI_MATERIAL_HANDLE::handle_m))(0x3b0009)}, PARTICLES_SPRITE, 0x14);
   (pDust->m_vEmitterPositionVariation).fX = 0.0001f;
   pDust->m_fParticlesYaw = 0.2617994f;

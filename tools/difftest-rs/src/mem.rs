@@ -1,7 +1,7 @@
 //! EE address map: main RAM 0..32 MB, scratchpad 0x70000000 (16 KB), VU0/VU1 memory 0x11000000 (64 KB),
 //! DMA/VIF registers 0x10000000 (64 KB). Anything else faults (tools/eecpu.py Region/CPU.region).
 
-pub const RAM_SIZE: u64 = 0x0200_0000;
+pub const RAM_SIZE: u64 = 0x0800_0000;   // 128 MB: the PS2 has 32, but real recorded worlds need more room
 pub const SPR: u32 = 0x7000_0000;
 pub const VUMEM: u32 = 0x1100_0000;
 pub const IO: u32 = 0x1000_0000;

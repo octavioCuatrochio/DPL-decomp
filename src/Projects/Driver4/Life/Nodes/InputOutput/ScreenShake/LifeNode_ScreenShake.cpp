@@ -16,7 +16,7 @@ void CLifeNode_ScreenShake::OnInitialise(struct CAutoPtr_CLifePropertyStream_int
 	this->m_lifeActor_targetPropPtr.m_pPointer = nullptr;
 	int flags = 0;
 	stream->GetFlags((char *)"Flags", flags);
-	CAutoPtr_ILifeActor_int_ prop;
+	CAutoPtr_ILifeActor_int_ prop = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	prop.m_pPointer = nullptr;
 	bool bVar1 = stream->GetActor((char *)"Prop", prop);
 	if (bVar1) {

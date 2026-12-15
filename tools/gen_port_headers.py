@@ -170,7 +170,11 @@ MANUAL_VIRTUALS = {
     # CRuntimeModelModule::Draw 0x2c5c60 passes itself ($5 = this): the implementations are
     # CProjectedMeshManager / CWaterManager::Draw(CAutoPtr<IRuntimeModelModule>) const (their other Draw
     # overloads are not virtual)
-    "IDrawToRuntimeModelModule": [("Draw", "struct CAutoPtr_IRuntimeModelModule_int_ piModule", "void")],
+    "IDrawToRuntimeModelModule": [("Draw", "struct CAutoPtr_const_IRuntimeModelModule_int_ piModule", "void")],   # const: as the implementations
+    # CPS2ModelContainer::Draw(void *) 0x2c6530 passes the model container itself: the implementations are
+    # CRuntimeModelModule / CFlareManager / cBlobShadows / cHeadLights ::Draw(CAutoPtr<IModelContainer>) const
+    # (their Draw(CAutoPtr<IViewport_Draw>) overloads are not virtual)
+    "IDrawToModelContainer": [("Draw", "struct CAutoPtr_IModelContainer_int_ piMC", "void")],
 }
 
 
@@ -197,12 +201,36 @@ PS2_DATA_FIELDS = {
     "SPhysicsDataHeader": {"m_model_list"},                                              # 0x15ecf8
     "SInteriorHeader": {"m_room", "m_instance_indices", "m_portal", "m_camera_box"},     # 0x163888
     "RegionDataHeader": {"m_kd_tree"},                                                   # 0x1634e8
+    # world chunks relocated in place (found bringing up the PC build: an 8-byte pointer overruns the next field)
+    "SuperRegionDataHeader": {"m_model_attractor"}, "ModelAttractor": {"m_attractor"},   # 0x163708
+    "QuadTree": {"m_quad_tree", "m_instance"},                                           # SceneDataModule
+    "BPstaticsHeader": {"m_PhysicsBPstatics", "m_NonPhysicsBPstatics"},                  # RegionPhysicsData
+    "BPstatics": {"m_pStaticsQuadTree", "m_pStaticInstance"},                            # RegionPhysicsData
+    "InstanceDataHeader": {"m_instances"},                                               # InstanceData
+    "Header": {"m_anim_data"},                                                           # AnimatedObjectData
+    # Cities\\AIExport: the AI road network is a raw PS2 memory image relocated in place (Driver4::Class::import)
+    "Driver4::Class": "*", "AI::Atlas::Class": "*", "AI::TrafficLight::Junction::Class": "*",
+    "SSpoolDataHeader": {"pRegionData", "pInteriorsMap"},          # city index chunk (CitySpoolLoader)
+    "SGadgetLookup": {"m_paGadgetLookupData"},                     # gadget chunk, entries follow at +8
+    "AnimLib::CAnimClipIndex": {"m_p_Clip"},
+    "THeader": "*", "TTree": "*",                                  # terrain height data, relocated in place (0x270220)
+    "PHcollisionModel": {"primitives"},                            # phGetModel returns the PS2 16-byte records                       # anim index file, entries from +4 (0x2a79d8)
     # PS2 renderer: model containers, texture containers (TSC) and DMA chains are built / relocated in place in
     # PS2 memory with 32-bit pointers (DMA tags are 16-byte hardware words). "*" = every pointer field, pointer
     # arrays and pointers inside inline structs / unions included.
     "DmaTag": "*", "Model": "*", "Lod": "*", "LodInstance": "*", "SubModel": "*", "PS2ModelContainerData": "*",
     "ShadowModel": "*", "ParticleModel": "*", "RuntimeModel": "*", "Material": "*", "Substance": "*",
     "Texture": "*", "SubstanceReference": "*", "TextureReference": "*",
+    "SGameOverlayText": {"pString"},                               # OVERLAY file records (COverlays::AreYouDoneYet)
+    # SIF RPC data shared with the IOP sound module (PS2 layout, IOP addresses): the music status reply and the
+    # movie's IOP-to-IOP copy request (CMusic::Step, CMovie::Step)
+    "XAStatus": {"pIOPBuffer"}, "RPCMemCopyInfo": {"pSrc", "pDest"},
+}
+
+# Types the PS2 compiler aligned past their fields' alignment (an __attribute__((aligned)) STABS drops), where the
+# PS2 size matters on PC: arrays of them read from files. alignas restores the PS2 sizeof.
+PS2_ALIGN = {
+    "SGameOverlaySpec": 16,                                        # 0x68 of fields, 0x70 per OVERLAY file record
 }
 
 # element type of a converted pointer array: unsigned int (STABS builtin of file 674)
@@ -289,7 +317,9 @@ class Gen:
                              **{"class": "32-bit unsigned integer"}, ps2_inplace=txt)
                     self.log.append(f"ps2 in-place field: {owner}::{keep['name']} ({txt})")
         for owner in PS2_DATA_FIELDS:
-            for i in [i for i, t in enumerate(self.T) if t.get("name") == owner and t.get("descriptor") == "struct"]:
+            # owner: STABS name, or the dpl.h key of a nested type ('Driver4::Class' -> Driver4__Class)
+            for i in [i for i, t in enumerate(self.T) if t.get("descriptor") == "struct" and
+                      (t.get("name") == owner or self.key_of.get(i) in (owner, flat(owner)))]:
                 walk(self.T[i], owner)
 
     MANGLED = re.compile(r"^[~\w]+__(?:\d|Q\d|C\d|F|H\d)")
@@ -630,7 +660,24 @@ class Gen:
                 for n, out in ex.map(run, todo):
                     cache[n] = out
             json.dump(cache, open(path, "w"))
-        return cache
+        return {n: self.const_template_args(n, t) for n, t in cache.items()}
+
+    @staticmethod
+    def const_template_args(mangled, text):
+        """tools/bin/demangle drops the const of a template argument ('t8CAutoPtr2ZC8IVehicleZi' ->
+        'CAutoPtr<IVehicle, int>'): put it back as STABS spells it ('CAutoPtr<const IVehicle, int>'), so an
+        unnamed CAutoPtr<const T> parameter types as CAutoPtr_const_T_int_ like the overriding methods
+        (IVehicle::VehicleIsInsideTrailer / CATrailer)."""
+        if not text:
+            return text
+        for m in re.finditer(r"ZC(\d+)", mangled):
+            ln = int(m.group(1))
+            name = mangled[m.end():m.end() + ln]
+            if len(name) != ln or not re.fullmatch(r"[A-Za-z_]\w*", name):
+                continue
+            text = re.sub(r"(?<=[<,] )" + re.escape(name) + r"(?=[,>])|(?<=<)" + re.escape(name) + r"(?=[,>])",
+                          "const " + name, text)
+        return text
 
     @staticmethod
     def dm_args(text):
@@ -700,6 +747,10 @@ class Gen:
                             if alt:
                                 return {"descriptor": "type_name", "type_name": alt}
                         return {"descriptor": "type_name", "type_name": self.name_key[v]}
+        # a template instance on a const argument STABS never defined (CAutoPtr<const IViewport,int>): the
+        # instance on the plain type has the same layout
+        if "const " in t:
+            return self.dm_node(t.replace("const ", ""))
         # not in STABS (never defined in a file with debug info). Passed by value, so give it its PS2 size:
         # another instance of the same template, or an enum (E...) / 4 bytes.
         name = t.replace(", ", ",")
@@ -960,6 +1011,11 @@ class Gen:
                 # Those hold PC objects (8-byte pointers): a 4-byte cell becomes 8 (storage x2, pointer-aligned)
                 n_al = t["size_bits"] // 8
                 d = f"alignas({8 if n_al == 4 else n_al}) char a"
+                if n_al == 16:
+                    # 16-aligned cells: storage x2 too (alignas(16) char a[17] -> 32-byte cell), or a PC object
+                    # outgrows its PS2-sized buffer: CContainedNonHamsterObject<CVehicleChaseCamera> is 320
+                    # bytes, the PC CVehicleChaseCamera 336, and placement-new overwrote the host's next field
+                    d = "alignas(16) char a[17]"
             if cname is not None and nm == "x" and t.get("size_bits", 0) == 32 and len(t.get("fields", [])) == 1 \
                     and re.match(r"buffer<ri_detail::type_traits::type_with_alignment::impl<4>::type, ?4>$", t.get("name") or ""):
                 # buffer<impl<4>::type,4> (IterStorage): one 4-byte cell that holds a fuz::fixed_list iterator
@@ -1187,6 +1243,26 @@ class Gen:
                         break
                 if impl is None:
                     if nm in have_names or not re.fullmatch(r"\w+", nm):
+                        continue
+                    # a base class already declares this virtual (IChunkDataManager::DeleteModule(CAutoPtr &)):
+                    # the slot is that override, so it takes the base's signature. STABS often lost the
+                    # parameters (DeleteModule() would hide the base virtual instead of overriding it).
+                    base_m = base_cc = None
+                    for b in self.bases_of(key):
+                        for m in self.methods.get(self.cname.get(b, ""), []):
+                            if m.get("sname") == ident(nm) and m["rtype"] == rtype and m["proto"].startswith("virtual "):
+                                base_m, base_cc = m, self.cname[b]; break
+                        if base_m:
+                            break
+                    if base_m and (base_m["sname"], self.canon_ptypes(base_m["ptypes"])) not in have_pt:
+                        have.add((base_m["sname"], base_m["nparams"])); have_names.add(nm)
+                        have_pt.add((base_m["sname"], self.canon_ptypes(base_m["ptypes"])))
+                        qual = base_m["qual"].replace(f"{base_cc}::", f"{cc}::", 1)
+                        self.methods[cc].append(dict(proto=base_m["proto"], short=base_m["short"], ctor=False,
+                                                     nparams=base_m["nparams"], rtype=base_m["rtype"],
+                                                     ptypes=base_m["ptypes"], qual=qual, sname=base_m["sname"]))
+                        self.extra_virtuals.append(dict(cls=cc, qual=qual, rtype=base_m["rtype"]))
+                        self.log.append(f"interface virtual declared from base {base_cc}: {qual} [{mf.get('vtable_index')}]")
                         continue
                     # nothing implements it: declared from the STABS parameter types (no names: p1..pN; the
                     # first parameter is 'this')
@@ -1539,7 +1615,7 @@ class Gen:
                     if bn in self.struct_names and bn != n:
                         bases.append("public " + self.cname[bn]); deps.append((True, bn))
                 body = self.struct_body(t, c, deps, n)
-                kw = t["descriptor"]
+                kw = t["descriptor"] + (f" alignas({PS2_ALIGN[n]})" if n in PS2_ALIGN else "")
                 items[n] = f"{kw} {c}{' : ' + ', '.join(bases) if bases else ''} {{ // {n}, 0x{t.get('size_bits', 0) // 8:x}\n{body}}};\n"
             elif t["descriptor"] == "enum":
                 items[n] = self.enum_text(n, t)
@@ -1620,7 +1696,7 @@ class Gen:
         late_out = []
         for n in order:
             psz, fields = OPAQUE_LAYOUTS[n]
-            body = "".join(f"\t/* 0x{o:x} */ {d};\n" for o, d in fields)
+            body = "".join(f"\t/* 0x{o:x} */ {PL.align16(n, o, d)};\n" for o, d in fields)
             # the methods Ghidra's signatures give a class that has no STABS body (nofile_functions)
             body += "".join(f"\t{m['proto']};\n" for m in self.methods.get(flat(n), []))
             # the size last, like every other struct: autoport reads '// name, 0xSIZE' to find layouts

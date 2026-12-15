@@ -1,4 +1,4 @@
-// STATUS: PORTED intended: PC sizes (~CParticleEffectGFXMemoryManager / BeginModelContainerCreation: operator new of PC-sized objects, 8->24 and 20->40 bytes)
+// STATUS: PORTED intended: PC sizes (~CParticleEffectGFXMemoryManager / BeginModelContainerCreation: operator new of PC-sized objects, 8->24 and 20->40 bytes); untested: 0x217bd8(random inputs: PS2 crashes OOB; real-input replay PASS after 2026-12-13 fix: read m_uiNumParticles, not what[1].m_next)
 // bucket: auto   PS2 file: Projects/Driver4/Sfx/ParticleEffects/ParticleEffectGfxMemoryManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Sfx/ParticleEffects/ParticleEffectGfxMemoryManager.cpp
 #include "dpl.h"
@@ -8,115 +8,32 @@
 
 // 0x2169c0 CParticleEffectGFXMemoryManager::CParticleEffectGFXMemoryManager
 CParticleEffectGFXMemoryManager::CParticleEffectGFXMemoryManager() {
-  link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *this3;
-  link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *this4;
-  SParticleGroupHeader *this2;
-  link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *this5;
-  int iVar5;
-  CEmitterInstance *this_00;
-  CParticleEffectInstance *this_01;
-  
-  iVar5 = 0x3b;
-  this5 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)this->m_Size20QuadBlocks;
-  (this->m_Size20QuadBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size20QuadBlockChain;
-  (this->m_Size50QuadBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size50QuadBlockChain;
-  (this->m_Size100QuadBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size100QuadBlockChain;
-  (this->m_Size250QuadBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size250QuadBlockChain;
-  (this->m_Size20LineBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size20LineBlockChain;
-  (this->m_Size50LineBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size50LineBlockChain;
-  (this->m_Size100LineBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size100LineBlockChain;
-  (this->m_Size250LineBlockChain).m_next =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size250LineBlockChain;
-  (this->m_EmitterInstanceChain).m_next =
-       (link_CEmitterInstance_ri__chain__impl__DefaultGroupId_ *)&this->m_EmitterInstanceChain;
-  (this->m_EffectInstanceChain).m_next =
-       (link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *)&this->m_EffectInstanceChain
-  ;
-  (this->m_Size20QuadBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size20QuadBlockChain;
-  (this->m_Size50QuadBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size50QuadBlockChain;
-  (this->m_Size100QuadBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size100QuadBlockChain;
-  (this->m_Size250QuadBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size250QuadBlockChain;
-  (this->m_Size20LineBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size20LineBlockChain;
-  (this->m_Size50LineBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size50LineBlockChain;
-  (this->m_Size100LineBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size100LineBlockChain;
-  (this->m_Size250LineBlockChain).m_prev =
-       (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this->m_Size250LineBlockChain;
-  (this->m_EmitterInstanceChain).m_prev =
-       (link_CEmitterInstance_ri__chain__impl__DefaultGroupId_ *)&this->m_EmitterInstanceChain;
-  (this->m_EffectInstanceChain).m_prev =
-       (link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *)&this->m_EffectInstanceChain
-  ;
-  this2 = (SParticleGroupHeader *)this5;
-  do {
-    this2->m_prev = this5;
-    iVar5 = iVar5 + -1;
-    this2->m_next = this5;
-    (this2->m_hParticleModel).handle_m = 0xcccccccc;
-    this5 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this5[2].m_prev;
-    this2 = this2 + 1;
-  } while (iVar5 != -1);
-  this5 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)this->m_Size50QuadBlocks;
-  iVar5 = 0x18;
-  this3 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)this->m_Size100QuadBlocks;
-  this4 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)this->m_Size250QuadBlocks;
-  this_00 = this->m_ParticleEmitterInstances;
-  this2 = (SParticleGroupHeader *)this5;
-  do {
-    this2->m_prev = this5;
-    iVar5 = iVar5 + -1;
-    this2->m_next = this5;
-    (this2->m_hParticleModel).handle_m = 0xcccccccc;
-    this5 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this5[2].m_prev;
-    this2 = this2 + 1;
-  } while (iVar5 != -1);
-  iVar5 = 9;
-  this2 = (SParticleGroupHeader *)this3;
-  do {
-    this2->m_prev = this3;
-    iVar5 = iVar5 + -1;
-    this2->m_next = this3;
-    (this2->m_hParticleModel).handle_m = 0xcccccccc;
-    this3 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this3[2].m_prev;
-    this2 = this2 + 1;
-  } while (iVar5 != -1);
-  iVar5 = 3;
-  this2 = (SParticleGroupHeader *)this4;
-  do {
-    this2->m_prev = this4;
-    iVar5 = iVar5 + -1;
-    this2->m_next = this4;
-    (this2->m_hParticleModel).handle_m = 0xcccccccc;
-    this4 = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)&this4[2].m_prev;
-    this2 = this2 + 1;
-  } while (iVar5 != -1);
-  this->m_uiTotalNumParticlesFree = 0;
-  iVar5 = 0x59;
-  do {
-    iVar5 = iVar5 + -1;
-    new ((void *)(this_00)) CEmitterInstance();
-    this_00 = this_00 + 1;
-  } while (iVar5 != -1);
-  iVar5 = 0x2c;
-  this_01 = this->m_ParticleEffectInstances;
-  do {
-    iVar5 = iVar5 + -1;
-    new ((void *)(this_01)) CParticleEffectInstance();
-    this_01 = this_01 + 1;
-  } while (iVar5 != -1);
+	// empty chains (each head links to itself)
+	TParticleEffectBlockChain *blockChains[8] = {&m_Size20QuadBlockChain, &m_Size50QuadBlockChain, &m_Size100QuadBlockChain,
+			&m_Size250QuadBlockChain, &m_Size20LineBlockChain, &m_Size50LineBlockChain, &m_Size100LineBlockChain,
+			&m_Size250LineBlockChain};
+	for (TParticleEffectBlockChain *chain : blockChains)
+		chain->m_next = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)chain;
+	m_EmitterInstanceChain.m_next = (link_CEmitterInstance_ri__chain__impl__DefaultGroupId_ *)&m_EmitterInstanceChain;
+	m_EffectInstanceChain.m_next = (link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *)&m_EffectInstanceChain;
+	for (TParticleEffectBlockChain *chain : blockChains)
+		chain->m_prev = (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)chain;
+	m_EmitterInstanceChain.m_prev = (link_CEmitterInstance_ri__chain__impl__DefaultGroupId_ *)&m_EmitterInstanceChain;
+	m_EffectInstanceChain.m_prev = (link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *)&m_EffectInstanceChain;
+	// every block header: an unlinked link (pointing to itself), model handle 0xcccccccc (one element per step: the
+	// PS2 loops step 0x14 = sizeof(SParticleGroupHeader))
+	struct { SParticleGroupHeader *blocks; int count; } arrays[4] = {
+			{m_Size20QuadBlocks, 60}, {m_Size50QuadBlocks, 25}, {m_Size100QuadBlocks, 10}, {m_Size250QuadBlocks, 4}};
+	for (auto &a : arrays)
+		for (int i = 0; i < a.count; i++) {
+			SParticleGroupHeader *h = &a.blocks[i];
+			h->m_prev = h;
+			h->m_next = h;
+			h->m_hParticleModel.handle_m = 0xcccccccc;
+		}
+	m_uiTotalNumParticlesFree = 0;
+	for (int i = 0; i < 90; i++) new ((void *)&m_ParticleEmitterInstances[i]) CEmitterInstance();
+	for (int i = 0; i < 45; i++) new ((void *)&m_ParticleEffectInstances[i]) CParticleEffectInstance();
 }
 
 // 0x216bb0 CParticleEffectGFXMemoryManager::~CParticleEffectGFXMemoryManager
@@ -581,18 +498,13 @@ struct CAutoPtr_IModelContainer_int_ CParticleEffectGFXMemoryManager::GetModelCo
 void CParticleEffectGFXMemoryManager::CreateParticleEffectInstances() {
 	// locals in the PS2 build (incl. inlined callees):
 	// uint32_t uiCurEffectInst;
-  link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *what;
-  uint uiCurEffectInst;
-  
-  what = (link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *)
-         this->m_ParticleEffectInstances;
-  uiCurEffectInst = 0;
-  do {
-    void_ri__chain__insert_CParticleEffectInstance__ri__chain__impl__DefaultGroupId_(*((link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *) &this->m_EffectInstanceChain), *(what));
-    uiCurEffectInst = uiCurEffectInst + 1;
-    what = what + 0xe;
-  } while (uiCurEffectInst < 0x2d);
-  return;
+	// insert every effect instance (PS2 stride 0x70 = sizeof(CParticleEffectInstance)) into the chain, in array order
+	uint uiCurEffectInst = 0;
+	do {
+		void_ri__chain__insert_CParticleEffectInstance__ri__chain__impl__DefaultGroupId_(*((link_CParticleEffectInstance_ri__chain__impl__DefaultGroupId_ *) &this->m_EffectInstanceChain), this->m_ParticleEffectInstances[uiCurEffectInst]);
+		uiCurEffectInst = uiCurEffectInst + 1;
+	} while (uiCurEffectInst < 0x2d);
+	return;
 }
 
 // 0x217910 CParticleEffectGFXMemoryManager::CreateParticleEmitterInstances
@@ -703,45 +615,26 @@ bool CParticleEffectGFXMemoryManager::AllocateEffectMemory(TEffectInstanceChain 
 
 // 0x217bd8 CParticleEffectGFXMemoryManager::ReleaseParticleGroupBlocks
 void CParticleEffectGFXMemoryManager::ReleaseParticleGroupBlocks(TParticleEffectBlockChain &MemBlockChain) {
-	auto *MemBlockChain__p = &MemBlockChain;
-  link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *what;
-  link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *plVar1;
-  bool bVar2;
-  uint32_t uVar3;
-  
-  while( true ) {
-    what = MemBlockChain__p->m_next;
-    bVar2 = false;
-    if (what == (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)MemBlockChain__p) {
-      bVar2 = (TParticleEffectBlockChain *)MemBlockChain__p->m_prev == MemBlockChain__p;
-    }
-    if (bVar2) break;
-    plVar1 = what[1].m_next;
-    if (plVar1 == (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)0x32) {
-      void_ri__chain__insert_SParticleGroupHeader__ri__chain__impl__DefaultGroupId_(*((link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *) &this->m_Size50QuadBlockChain), *(what));
-      uVar3 = this->m_uiTotalNumParticlesFree + 0x32;
-    }
-    else if (plVar1 < (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)0x33) {
-      if (plVar1 != (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)0x14) {
-        return;
-      }
-      void_ri__chain__insert_SParticleGroupHeader__ri__chain__impl__DefaultGroupId_(*((link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *) &this->m_Size20QuadBlockChain), *(what));
-      uVar3 = this->m_uiTotalNumParticlesFree + 0x14;
-    }
-    else if (plVar1 == (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)0x64) {
-      void_ri__chain__insert_SParticleGroupHeader__ri__chain__impl__DefaultGroupId_(*((link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *) &this->m_Size100QuadBlockChain), *(what));
-      uVar3 = this->m_uiTotalNumParticlesFree + 100;
-    }
-    else {
-      if (plVar1 != (link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *)0xfa) {
-        return;
-      }
-      void_ri__chain__insert_SParticleGroupHeader__ri__chain__impl__DefaultGroupId_(*((link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ *) &this->m_Size250QuadBlockChain), *(what));
-      uVar3 = this->m_uiTotalNumParticlesFree + 0xfa;
-    }
-    this->m_uiTotalNumParticlesFree = uVar3;
-  }
-  return;
+	typedef link_SParticleGroupHeader_ri__chain__impl__DefaultGroupId_ Link;
+	Link *head = (Link *)&MemBlockChain;
+	for (;;) {
+		Link *what = head->m_next;
+		if (what == head && head->m_prev == head) break;   // chain empty
+		// the block's particle count (SParticleGroupHeader::m_uiNumParticles, PS2 +8 behind the link)
+		uint32_t num = ((SParticleGroupHeader *)what)->m_uiNumParticles;
+		Link *dest;
+		if (num == 0x32) dest = (Link *)&this->m_Size50QuadBlockChain;
+		else if (num < 0x33) {
+			if (num != 0x14) return;
+			dest = (Link *)&this->m_Size20QuadBlockChain;
+		} else if (num == 0x64) dest = (Link *)&this->m_Size100QuadBlockChain;
+		else {
+			if (num != 0xfa) return;
+			dest = (Link *)&this->m_Size250QuadBlockChain;
+		}
+		void_ri__chain__insert_SParticleGroupHeader__ri__chain__impl__DefaultGroupId_(*dest, *what);
+		this->m_uiTotalNumParticlesFree = this->m_uiTotalNumParticlesFree + num;
+	}
 }
 
 // 0x217cf0 CParticleEffectGFXMemoryManager::ReleaseEmitterMemory

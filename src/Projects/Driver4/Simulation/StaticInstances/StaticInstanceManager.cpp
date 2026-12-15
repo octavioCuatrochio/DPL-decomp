@@ -3,6 +3,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/StaticInstances/StaticInstanceManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/StaticInstances/StaticInstanceManager.cpp
 #include "dpl.h"
+#include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -124,7 +125,7 @@ void StaticInstanceManager::Initialise() {
 			if (physicsModule->m_physics == nullptr) {
 				continue;
 			}
-			BPstatics *broadphase = physicsModule->m_physics->_anon0.m_PhysicsBPstatics;
+			BPstatics *broadphase = dpl_ptr32<BPstatics>(physicsModule->m_physics->_anon0.m_PhysicsBPstatics);
 			uint32_t physics_id = ((uint32_t)(uint16_t)broadphase->m_IndexZ << 16) | (uint16_t)broadphase->m_IndexX;
 			if (physics_id == region_id) {
 				SpoolEvent physicsEvent;
@@ -220,7 +221,7 @@ void StaticInstanceManager::OnDataEvent(void *event_data, void *observer_user_da
 		// RegionPhysicsDataModule
 		if (event->m_event_type == ESpoolEvent_Registered) {
 			RegionPhysicsDataModule *module = (RegionPhysicsDataModule *)event->m_module.m_pPointer;
-			m_spooling_config.m_physics_broadphase = module->m_physics->_anon0.m_PhysicsBPstatics;
+			m_spooling_config.m_physics_broadphase = dpl_ptr32<BPstatics>(module->m_physics->_anon0.m_PhysicsBPstatics);
 			BPstatics *broadphase = m_spooling_config.m_physics_broadphase;
 			m_spooling_config.m_region_id.xz = ((uint32_t)(uint16_t)broadphase->m_IndexZ << 16) | (uint16_t)broadphase->m_IndexX;
 		}

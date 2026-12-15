@@ -11,7 +11,7 @@ void CActorCreationNode::OnInitialise(struct CAutoPtr_CLifePropertyStream_int_ p
 	// locals in the PS2 build (incl. inlined callees):
 	int nActivate = 0;
 	int nFlags = 0;
-	struct CAutoPtr_ILifeActor_int_ piActor;
+	struct CAutoPtr_ILifeActor_int_ piActor = {};   // null: GetActor-style out-params leave it unwritten on a miss
 	piActor.m_pPointer = nullptr;
 	this->m_eState = EState__222_10480__EState_Invalid;
 	CLifePropertyStream *stream = piStream.m_pPointer;

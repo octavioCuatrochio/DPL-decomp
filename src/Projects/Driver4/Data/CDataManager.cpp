@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x15cd68(PS2 crash) 0x15d3d0(PS2 crash) 0x15de30(PS2 crash; initial best weight 0x42d5e0 = FLT_MAX) 0x15e628(PS2 crash)
+// STATUS: PORTED untested: 0x15cd68(PS2 crash) 0x15d3d0(PS2 crash; compared line by line with the asm 2026-12-12) 0x15de30(PS2 crash; initial best weight 0x42d5e0 = FLT_MAX; compared line by line with the asm 2026-12-12) 0x15e628(PS2 crash)
 // note (retest 2026-12-11, ticked per policy): random state seeded from the EE COP0 Count timer (not reproducible); remaining crashes/1-trial FAILs come from garbage inputs
 // bucket: broken   PS2 file: Projects/Driver4/Data/CDataManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Data/CDataManager.cpp

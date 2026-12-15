@@ -1,4 +1,4 @@
-// STATUS: PORTED untested: 0x34f3a8(dyLinkYaDown: PS2 crashed on every input, OBlink.field_0x32c parent never valid)
+// STATUS: PORTED untested: 0x34f3a8(dyLinkYaDown: PS2 crashed on every input, OBlink.field_0x32c parent never valid) | 0x34f3a8 asm-reviewed line by line 2026-12-12 (fixed tiny() threshold bits 0x2edbe6fe)
 // bucket: physics   PS2 file: Projects/Physics/Dev/Physics/Code/impulse/multiimpulse.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Physics/Dev/Physics/Code/impulse/multiimpulse.cpp
 #include "dpl.h"
@@ -64,7 +64,7 @@ static VF quat_conj(VF q) {
 // |v|^2 < 1e-10 (vmul.xyzw, vaddy.x, vaddz.x, then c.olt.s)
 static bool tiny(const float *p) {
 	VF v = vf_ld(p);
-	return vdot3(v, v) < 1e-10f;
+	return vdot3(v, v) < BITCAST(float, 0x2edbe6feu); // PS2 constant (1e-10f rounds to 0x2edbe6ff)
 }
 
 // element (r, c) of a 6x6 matrix kept as 12 quadwords: column c is quadword c (rows 0..2) / 6 + c (rows 3..5)

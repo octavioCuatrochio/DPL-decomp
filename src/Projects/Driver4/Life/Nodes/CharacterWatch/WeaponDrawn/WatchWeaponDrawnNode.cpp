@@ -20,7 +20,7 @@ void Life__Node__Watch__WeaponDrawn__Class::OnInitialise(struct CAutoPtr_CLifePr
 	// int flags;
 	// struct ILifeActor *p;
   bool bVar1;
-  CAutoPtr_ILifeActor_int_ characterLifeActorPtr;
+  CAutoPtr_ILifeActor_int_ characterLifeActorPtr = {};   // null: GetActor-style out-params leave it unwritten on a miss
   int flags;
   
   bVar1 = ((CLifePropertyStream *)(lifePropertyStreamPtr.m_pPointer))->CLifePropertyStream::GetWireCollection((char *)"pWireCollection", this->m_wires);
