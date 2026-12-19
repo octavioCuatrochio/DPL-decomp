@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/Prop/RuntimeProp.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Prop/RuntimeProp.cpp
 #include "dpl.h"
+#include "vu0_math.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -94,9 +95,10 @@ void prop__RuntimeProp::UpdatePosition(MAm4ref prop_to_world) {
 	m_prop_to_world = prop_to_world;
 	if (m_physics_object != nullptr) {
 		MAv3 position;
-		AP_F4(position.m_Vector)[0] = AP_F4(prop_to_world.m_Matrix.col[3])[0];
-		AP_F4(position.m_Vector)[1] = AP_F4(prop_to_world.m_Matrix.col[3])[1];
-		AP_F4(position.m_Vector)[2] = AP_F4(prop_to_world.m_Matrix.col[3])[2];
+		// vadd vf0+ (asm 0x27b6f0)
+		AP_F4(position.m_Vector)[0] = vu0_add(0.0f, AP_F4(prop_to_world.m_Matrix.col[3])[0]);
+		AP_F4(position.m_Vector)[1] = vu0_add(0.0f, AP_F4(prop_to_world.m_Matrix.col[3])[1]);
+		AP_F4(position.m_Vector)[2] = vu0_add(0.0f, AP_F4(prop_to_world.m_Matrix.col[3])[2]);
 		AP_F4(position.m_Vector)[3] = 0.0f;
 		MAq orientation = MAq::construct(m_prop_to_world);
 		phObjectPositionAndOrientationSet((PHbaseObj *)m_physics_object, &position, &orientation);
@@ -236,16 +238,18 @@ void prop__RuntimeProp::StepNonSmashable() {
 	m_prop_to_world = result;
 	if (m_physics_object != nullptr) {
 		MAv3 position;
-		AP_F4(position.m_Vector)[0] = AP_F4(result.m_Matrix.col[3])[0];
-		AP_F4(position.m_Vector)[1] = AP_F4(result.m_Matrix.col[3])[1];
-		AP_F4(position.m_Vector)[2] = AP_F4(result.m_Matrix.col[3])[2];
+		// vadd vf0+ (asm 0x27bc18)
+		AP_F4(position.m_Vector)[0] = vu0_add(0.0f, AP_F4(result.m_Matrix.col[3])[0]);
+		AP_F4(position.m_Vector)[1] = vu0_add(0.0f, AP_F4(result.m_Matrix.col[3])[1]);
+		AP_F4(position.m_Vector)[2] = vu0_add(0.0f, AP_F4(result.m_Matrix.col[3])[2]);
 		AP_F4(position.m_Vector)[3] = 0.0f;
 		MAq orientation = MAq::construct(m_prop_to_world);
 		MAv3 velocity;
 		MAv3 ang_velocity;
 		for (int i = 0; i < 3; i++) {
-			AP_F4(velocity.m_Vector)[i] = AP_F4(m_velocity.m_Vector)[i] * 120.0f;
-			AP_F4(ang_velocity.m_Vector)[i] = AP_F4(m_ang_velocity.m_Vector)[i] * 120.0f;
+			// vadd vf0+ (asm 0x27bc64, 0x27bc68)
+			AP_F4(velocity.m_Vector)[i] = vu0_add(0.0f, AP_F4(m_velocity.m_Vector)[i] * 120.0f);
+			AP_F4(ang_velocity.m_Vector)[i] = vu0_add(0.0f, AP_F4(m_ang_velocity.m_Vector)[i] * 120.0f);
 		}
 		AP_F4(velocity.m_Vector)[3] = 0.0f;
 		AP_F4(ang_velocity.m_Vector)[3] = 0.0f;

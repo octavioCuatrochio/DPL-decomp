@@ -432,6 +432,8 @@ struct MAv4 CLookAt::LookAt(MAm4ref m, MAv4ref off, MAqref ori, MAqref animOri) 
 				float inv_len = 1.0f / len;
 				for (int l = 0; l < 4; l++)
 					axis[l] = axis[l] * inv_len;
+				for (int l = 0; l < 3; l++)
+					axis[l] = vu0_add(0.0f, axis[l]);   // vadd vf0+ (asm 0x2487c0)
 				axis[3] = 0.0f;
 				float qn = 1.0f / sqrtf(la_dot3(axis, axis));   // vrsqrt
 				for (int l = 0; l < 4; l++)
@@ -472,7 +474,7 @@ struct MAv4 CLookAt::LookAt(MAm4ref m, MAv4ref off, MAqref ori, MAqref animOri) 
 			this->m_lookat = this->m_lookIdleFacing;
 			return this->m_lookat;
 		}
-		float axis2[4] = {axisN[0], axisN[1], axisN[2], 0.0f};
+		float axis2[4] = {vu0_add(0.0f, axisN[0]), vu0_add(0.0f, axisN[1]), vu0_add(0.0f, axisN[2]), 0.0f};   // vadd vf0+ (asm 0x248980)
 		float q2 = 1.0f / sqrtf(la_dot3(axis2, axis2));   // vrsqrt
 		for (int l = 0; l < 4; l++)
 			axis2[l] = axis2[l] * q2;

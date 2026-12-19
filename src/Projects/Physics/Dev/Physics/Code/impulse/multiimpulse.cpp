@@ -211,24 +211,28 @@ void dyLinkCollisionMatrix(struct MAm3 *p1, MAms *p2, OBobject *p3, struct MAm3 
 	VF C2 = cols3(a0, a1, a2, b2, b2.v[3]);
 	VF C0 = cols3(a0, a1, a2, b0, b0.v[3]);
 	VF C1 = cols3(a0, a1, a2, b1, a0.v[3]);
-	VF Ct0 = vf_make(C0.v[0], C1.v[0], C2.v[0], C0.v[3]), Ct1 = vf_make(C0.v[1], C1.v[1], C2.v[1], C1.v[3]),
-	   Ct2 = vf_make(C0.v[2], C1.v[2], C2.v[2], C2.v[3]);
+	// vadd vf0+ off-diagonal (asm 0x34d970-0x34d9a4)
+	VF Ct0 = vf_make(C0.v[0], vu0_add(0.0f, C1.v[0]), vu0_add(0.0f, C2.v[0]), C0.v[3]),
+	   Ct1 = vf_make(vu0_add(0.0f, C0.v[1]), C1.v[1], vu0_add(0.0f, C2.v[1]), C1.v[3]),
+	   Ct2 = vf_make(vu0_add(0.0f, C0.v[2]), vu0_add(0.0f, C1.v[2]), C2.v[2], C2.v[3]);
 	VF r;
 	memcpy(r.v, &p6->m_Vector, 16);
 	// K = the cross-product matrix of s = C^T r, KCt = K C^T
 	VF s = cols3(Ct0, Ct1, Ct2, r, b1.v[3]);
-	VF K0 = vf_make(0.0f, s.v[2], vu0_sub(0.0f, s.v[1]), 0.0f);
-	VF K1 = vf_make(vu0_sub(0.0f, s.v[2]), 0.0f, s.v[0], 0.0f);
-	VF K2 = vf_make(s.v[1], vu0_sub(0.0f, s.v[0]), 0.0f, 0.0f);
+	// vadd vf0+ (asm 0x34d9cc, 0x34d9e0, 0x34da00)
+	VF K0 = vf_make(0.0f, vu0_add(0.0f, s.v[2]), vu0_sub(0.0f, s.v[1]), 0.0f);
+	VF K1 = vf_make(vu0_sub(0.0f, s.v[2]), 0.0f, vu0_add(0.0f, s.v[0]), 0.0f);
+	VF K2 = vf_make(vu0_add(0.0f, s.v[1]), vu0_sub(0.0f, s.v[0]), 0.0f, 0.0f);
 	VF KCt2 = cols3(K0, K1, K2, Ct2, r.v[3]);
 	VF KCt1 = cols3(K0, K1, K2, Ct1, s.v[3]);
 	VF KCt0 = cols3(K0, K1, K2, Ct0, C2.v[3]);
 	// N = the cross-product matrix of -r times C
 	VF nr = vf_zero();                      // w: upper GPR bits on the PS2 (0 here)
 	vmuls(nr, r, -1.0f, VXYZ);
-	VF L0 = vf_make(0.0f, nr.v[2], vu0_sub(0.0f, nr.v[1]), 0.0f);
-	VF L1 = vf_make(vu0_sub(0.0f, nr.v[2]), 0.0f, nr.v[0], 0.0f);
-	VF L2 = vf_make(nr.v[1], vu0_sub(0.0f, nr.v[0]), 0.0f, 0.0f);
+	// vadd vf0+ (asm 0x34db04, 0x34db18, 0x34db3c)
+	VF L0 = vf_make(0.0f, vu0_add(0.0f, nr.v[2]), vu0_sub(0.0f, nr.v[1]), 0.0f);
+	VF L1 = vf_make(vu0_sub(0.0f, nr.v[2]), 0.0f, vu0_add(0.0f, nr.v[0]), 0.0f);
+	VF L2 = vf_make(vu0_add(0.0f, nr.v[1]), vu0_sub(0.0f, nr.v[0]), 0.0f, 0.0f);
 	VF N2 = cols3(L0, L1, L2, C2, nr.v[3]);
 	VF N0 = cols3(L0, L1, L2, C0, 0.0f);
 	VF N1 = cols3(L0, L1, L2, C1, nr.v[3]);
@@ -421,12 +425,16 @@ void dyLinkIaDown(OBobject *p1) {
 	vsub(F0, B0, E0, VXYZW);
 	vsub(F1, B1, E1, VXYZW);
 	vsub(F2, B2, E2, VXYZW);
-	VF Ft0 = vf_make(F0.v[0], F1.v[0], F2.v[0], F0.v[3]), Ft1 = vf_make(F0.v[1], F1.v[1], F2.v[1], F1.v[3]),
-	   Ft2 = vf_make(F0.v[2], F1.v[2], F2.v[2], F2.v[3]);
+	// vadd vf0+ off-diagonal (asm 0x34efc0-0x34eff8)
+	VF Ft0 = vf_make(F0.v[0], vu0_add(0.0f, F1.v[0]), vu0_add(0.0f, F2.v[0]), F0.v[3]),
+	   Ft1 = vf_make(vu0_add(0.0f, F0.v[1]), F1.v[1], vu0_add(0.0f, F2.v[1]), F1.v[3]),
+	   Ft2 = vf_make(vu0_add(0.0f, F0.v[2]), vu0_add(0.0f, F1.v[2]), F2.v[2], F2.v[3]);
 	VF H0 = cols3(K0, K1, K2, B0, B0.v[3]), H1 = cols3(K0, K1, K2, B1, B1.v[3]), H2 = cols3(K0, K1, K2, B2, B2.v[3]);
 	VF J0 = cols3(K0, K1, K2, E0, E0.v[3]), J1 = cols3(K0, K1, K2, E1, E1.v[3]), J2 = cols3(K0, K1, K2, E2, 0.0f);
-	VF Ht0 = vf_make(H0.v[0], H1.v[0], H2.v[0], H0.v[3]), Ht1 = vf_make(H0.v[1], H1.v[1], H2.v[1], H1.v[3]),
-	   Ht2 = vf_make(H0.v[2], H1.v[2], H2.v[2], H2.v[3]);
+	// vadd vf0+ off-diagonal (asm 0x34f0e8-0x34f120)
+	VF Ht0 = vf_make(H0.v[0], vu0_add(0.0f, H1.v[0]), vu0_add(0.0f, H2.v[0]), H0.v[3]),
+	   Ht1 = vf_make(vu0_add(0.0f, H0.v[1]), H1.v[1], vu0_add(0.0f, H2.v[1]), H1.v[3]),
+	   Ht2 = vf_make(vu0_add(0.0f, H0.v[2]), vu0_add(0.0f, H1.v[2]), H2.v[2], H2.v[3]);
 	VF N0, N1, N2;
 	vadd(N0, Ht0, H0, VXYZW);
 	vadd(N1, Ht1, H1, VXYZW);

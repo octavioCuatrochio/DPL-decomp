@@ -4,6 +4,7 @@
 // bucket: broken   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicle.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/CVehicle.cpp
 #include "dpl.h"
+#include "vu0_math.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -941,8 +942,9 @@ PHobject *cDamageSection::DSstatechange(eDSstate newstate, struct CVehicle *pOwn
 		MAv3 rotP, rotA;
 		float *rp = AP_F4(rotP.m_Vector);
 		float *ra = AP_F4(rotA.m_Vector);
-		rp[0] = mpos[0]; rp[1] = mpos[1]; rp[2] = mpos[2]; rp[3] = 0.0f;
-		ra[0] = maxis[0]; ra[1] = maxis[1]; ra[2] = maxis[2]; ra[3] = 0.0f;
+		// vadd.xyz vf0+ copies (-0 -> +0; asm 0x2e586c, 0x2e5880)
+		rp[0] = vu0_add(0.0f, mpos[0]); rp[1] = vu0_add(0.0f, mpos[1]); rp[2] = vu0_add(0.0f, mpos[2]); rp[3] = 0.0f;
+		ra[0] = vu0_add(0.0f, maxis[0]); ra[1] = vu0_add(0.0f, maxis[1]); ra[2] = vu0_add(0.0f, maxis[2]); ra[3] = 0.0f;
 		bool isDoor = currentPart->m_eType == 1 && (uint16)(currentPart->m_eSubType - 0x23) < 2;
 		if (isDoor) {
 			if (this->damage[1] < this->damage[0]) {
@@ -4711,7 +4713,8 @@ void CVehicle::PostCollisionCallBackInternal(PHbaseObj *object, PHbaseObj *colli
 	if (d3 == nullptr) {
 		return;
 	}
-	float r[3] = {wc[0] - c3[0], wc[1] - c3[1], wc[2] - c3[2]};
+	// vadd vf0+ on col3 (asm 0x2f04a0)
+	float r[3] = {wc[0] - vu0_add(0.0f, c3[0]), wc[1] - vu0_add(0.0f, c3[1]), wc[2] - vu0_add(0.0f, c3[2])};
 	float *v = AP_F4(cv.m_Vector);
 	// vopmula/vopmsub: r x cav
 	float kick[3];
@@ -5418,7 +5421,7 @@ void CVehicle::DetachWheel(struct SNewVehicleHierarchyPart &wpart, struct MAm4 &
 		MAq tempq = MAq::construct(temp);
 		MAv3 tempv;
 		for (int r = 0; r < 3; r++) {
-			AP_F4(tempv.m_Vector)[r] = AP_F4(temp.m_Matrix.col[3])[r];
+			AP_F4(tempv.m_Vector)[r] = vu0_add(0.0f, AP_F4(temp.m_Matrix.col[3])[r]);   // vadd vf0+ (asm 0x2f1f94)
 		}
 		AP_F4(tempv.m_Vector)[3] = 0.0f;
 		phObjectCreate(g_physics_engine, model, &tempv, &tempq, &pPhys);
@@ -5441,6 +5444,9 @@ void CVehicle::DetachWheel(struct SNewVehicleHierarchyPart &wpart, struct MAm4 &
 		float r4[4];
 		for (int r = 0; r < 4; r++) {
 			r4[r] = ((AP_F4(noTrans.m_Matrix.col[0])[r] * pr[0] + AP_F4(noTrans.m_Matrix.col[1])[r] * pr[1]) + AP_F4(noTrans.m_Matrix.col[2])[r] * pr[2]) + AP_F4(noTrans.m_Matrix.col[3])[r] * pr[3];
+		}
+		for (int r = 0; r < 3; r++) {
+			r4[r] = vu0_add(0.0f, r4[r]);   // vadd vf0+ (asm 0x2f2068)
 		}
 		r4[3] = 0.0f;
 		float len = (cav[0] * cav[0] + cav[1] * cav[1]) + cav[2] * cav[2];
@@ -5465,7 +5471,9 @@ void CVehicle::DetachWheel(struct SNewVehicleHierarchyPart &wpart, struct MAm4 &
 		}
 		int idx = wheelIndex(wpart.m_eSubType);
 		float push = (idx == 3 || idx == 5 || idx == 2 || idx == 6) ? 2.5f : -2.5f;
-		float *x = AP_F4(m4VehicleMatrix.m_Matrix.col[0]);
+		float *c0 = AP_F4(m4VehicleMatrix.m_Matrix.col[0]);
+		// vadd vf0+ (asm 0x2f21cc/0x2f21e0, 0x2f22e8/0x2f2320)
+		float x[3] = {vu0_add(0.0f, c0[0]), vu0_add(0.0f, c0[1]), vu0_add(0.0f, c0[2])};
 		for (int r = 0; r < 3; r++) {
 			tv[r] = tv[r] + x[r] * push;
 		}
@@ -5623,7 +5631,7 @@ bool CVehicle::RegisterBulletHit(struct MAv4 &contactpos, struct MAv4 &contactno
 	float *ori = AP_F4(colpoint_ori.m_Vector);
 	{
 		const float *cp = AP_F4(contactpos.m_Vector);
-		float v[4] = {cp[0], cp[1], cp[2], 1.0f};
+		float v[4] = {vu0_add(0.0f, cp[0]), vu0_add(0.0f, cp[1]), vu0_add(0.0f, cp[2]), 1.0f};   // vadd vf0+ (asm 0x2f29ec)
 		mulv(m4VehicleInverse, v, ori);
 		ori[3] = 0.0f;
 	}
@@ -6705,6 +6713,9 @@ void CVehicle::GlassShatter(int32 dpid) {
 		}
 		float r[4];
 		xform(pos, r);
+		for (int i = 0; i < 3; i++) {
+			r[i] = vu0_add(0.0f, r[i]);   // vadd vf0+ (asm 0x2f5db0)
+		}
 		r[3] = 0.0f;
 		float rc[3];
 		cross(r, cav, rc);

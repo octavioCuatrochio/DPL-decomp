@@ -85,19 +85,19 @@ creator_function_return_type hamster__CHamsterObjectCreator_AttractorManager__At
 
 // 0x398670 hamster::CHamsterObjectCreator<AttractorSuperRegionDataManager, AttractorSuperRegionDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AttractorSuperRegionDataManager__AttractorSuperRegionDataManager___Create() {
-	AttractorSuperRegionDataManager *object = new AttractorSuperRegionDataManager();
+	AttractorSuperRegionDataManager *object = new (__builtin_new(sizeof(AttractorSuperRegionDataManager))) AttractorSuperRegionDataManager();
 	return object;
 }
 
 // 0x3986a0 hamster::CHamsterObjectCreator<AttractorRegionDataManager, AttractorRegionDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AttractorRegionDataManager__AttractorRegionDataManager___Create() {
-	AttractorRegionDataManager *object = new AttractorRegionDataManager();
+	AttractorRegionDataManager *object = new (__builtin_new(sizeof(AttractorRegionDataManager))) AttractorRegionDataManager();
 	return object;
 }
 
 // 0x398f08 hamster::CHamsterObjectCreator<CDataManager, IDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CDataManager__IDataManager___Create() {
-	CDataManager *object = new CDataManager();
+	CDataManager *object = new (__builtin_new(sizeof(CDataManager))) CDataManager();
 	object->m_lifeEvents.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_lifeEvents;
 	object->m_lifeEvents.m_allocator.m_num_freed = 0;
 	object->m_lifeEvents.m_allocator.m_size = 0;
@@ -108,80 +108,80 @@ creator_function_return_type hamster__CHamsterObjectCreator_CDataManager__IDataM
 
 // 0x398fc0 hamster::CHamsterObjectCreator<RegionPhysicsDataModule, RegionPhysicsDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_RegionPhysicsDataModule__RegionPhysicsDataModule___Create() {
-	RegionPhysicsDataModule *object = new RegionPhysicsDataModule();
+	RegionPhysicsDataModule *object = new (__builtin_new(sizeof(RegionPhysicsDataModule))) RegionPhysicsDataModule();
 	return object;
 }
 
 // 0x398ff0 hamster::CHamsterObjectCreator<RegionPhysicsDataManager, RegionPhysicsDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_RegionPhysicsDataManager__RegionPhysicsDataManager___Create() {
-	RegionPhysicsDataManager *object = new RegionPhysicsDataManager();
+	RegionPhysicsDataManager *object = new (__builtin_new(sizeof(RegionPhysicsDataManager))) RegionPhysicsDataManager();
 	return object;
 }
 
 // 0x3993e0 hamster::CHamsterObjectCreator<SuperRegionPhysicsDataModule, SuperRegionPhysicsDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_SuperRegionPhysicsDataModule__SuperRegionPhysicsDataModule___Create() {
-	SuperRegionPhysicsDataModule *object = new SuperRegionPhysicsDataModule();
+	SuperRegionPhysicsDataModule *object = new (__builtin_new(sizeof(SuperRegionPhysicsDataModule))) SuperRegionPhysicsDataModule();
 	return object;
 }
 
 // 0x399410 hamster::CHamsterObjectCreator<SuperRegionPhysicsDataManager, SuperRegionPhysicsDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_SuperRegionPhysicsDataManager__SuperRegionPhysicsDataManager___Create() {
-	SuperRegionPhysicsDataManager *object = new SuperRegionPhysicsDataManager();
+	SuperRegionPhysicsDataManager *object = new (__builtin_new(sizeof(SuperRegionPhysicsDataManager))) SuperRegionPhysicsDataManager();
 	return object;
 }
 
 // 0x3997c8 hamster::CHamsterObjectCreator<InstanceDataModule, InstanceDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_InstanceDataModule__InstanceDataModule___Create() {
-	InstanceDataModule *object = new InstanceDataModule();
+	InstanceDataModule *object = new (__builtin_new(sizeof(InstanceDataModule))) InstanceDataModule();
 	return object;
 }
 
 // 0x3997f8 hamster::CHamsterObjectCreator<InstanceDataManager, InstanceDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_InstanceDataManager__InstanceDataManager___Create() {
-	InstanceDataManager *object = new InstanceDataManager();
+	InstanceDataManager *object = new (__builtin_new(sizeof(InstanceDataManager))) InstanceDataManager();
 	return object;
 }
 
 // 0x399ba8 hamster::CHamsterObjectCreator<TerrainDataModule, TerrainDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_TerrainDataModule__TerrainDataModule___Create() {
-	TerrainDataModule *object = new TerrainDataModule();
+	TerrainDataModule *object = new (__builtin_new(sizeof(TerrainDataModule))) TerrainDataModule();
 	return object;
 }
 
 // 0x399bd8 hamster::CHamsterObjectCreator<TerrainDataManager, TerrainDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_TerrainDataManager__TerrainDataManager___Create() {
-	TerrainDataManager *object = new TerrainDataManager();
+	TerrainDataManager *object = new (__builtin_new(sizeof(TerrainDataManager))) TerrainDataManager();
 	return object;
 }
 
 // 0x399f38 hamster::CHamsterObjectCreator<CDriveTypeLookup, IDriveTypeLookup>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CDriveTypeLookup__IDriveTypeLookup___Create() {
-	CDriveTypeLookup *object = new CDriveTypeLookup();
+	CDriveTypeLookup *object = new (__builtin_new(sizeof(CDriveTypeLookup))) CDriveTypeLookup();
 	return static_cast<IDriveTypeLookup *>(object);
 }
 
 // 0x39a118 hamster::CHamsterObjectCreator<CRegionRoutefindManager, ICopRoutefindMap>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CRegionRoutefindManager__ICopRoutefindMap___Create() {
-	CRegionRoutefindManager *object = new CRegionRoutefindManager();
+	CRegionRoutefindManager *object = new (__builtin_new(sizeof(CRegionRoutefindManager))) CRegionRoutefindManager();
 	return static_cast<ICopRoutefindMap *>(object);
 }
 
 // 0x39a190 hamster::CHamsterObjectCreator<CRegionRoutefindModule, IChunkDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CRegionRoutefindModule__IChunkDataModule___Create() {
-	CRegionRoutefindModule *object = new CRegionRoutefindModule();
+	CRegionRoutefindModule *object = new (__builtin_new(sizeof(CRegionRoutefindModule))) CRegionRoutefindModule();
 	object->m_piCopRoutefindMap.m_pPointer = (ICopRoutefindMap *)_7hamster_g_aSingletons[0x37];
 	return static_cast<IChunkDataModule *>(object);
 }
 
 // 0x39a298 hamster::CHamsterObjectCreator<PropDataModule, PropDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_PropDataModule__PropDataModule___Create() {
-	PropDataModule *object = new PropDataModule();
+	PropDataModule *object = new (__builtin_new(sizeof(PropDataModule))) PropDataModule();
 	return object;
 }
 
 // 0x39a2c8 hamster::CHamsterObjectCreator<PropDataManager, PropDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_PropDataManager__PropDataManager___Create() {
-	PropDataManager *object = new PropDataManager();
+	PropDataManager *object = new (__builtin_new(sizeof(PropDataManager))) PropDataManager();
 	return object;
 }
 
@@ -196,31 +196,31 @@ creator_function_return_type hamster__CHamsterObjectCreator_CWaterManager__CWate
 
 // 0x39aab8 hamster::CHamsterObjectCreator<AnimatedObjectDataModule, AnimatedObjectDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AnimatedObjectDataModule__AnimatedObjectDataModule___Create() {
-	AnimatedObjectDataModule *object = new AnimatedObjectDataModule();
+	AnimatedObjectDataModule *object = new (__builtin_new(sizeof(AnimatedObjectDataModule))) AnimatedObjectDataModule();
 	return object;
 }
 
 // 0x39aae8 hamster::CHamsterObjectCreator<AnimatedObjectDataManager, AnimatedObjectDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AnimatedObjectDataManager__AnimatedObjectDataManager___Create() {
-	AnimatedObjectDataManager *object = new AnimatedObjectDataManager();
+	AnimatedObjectDataManager *object = new (__builtin_new(sizeof(AnimatedObjectDataManager))) AnimatedObjectDataManager();
 	return object;
 }
 
 // 0x39b1a0 hamster::CHamsterObjectCreator<AttractorRegionDataModule, AttractorRegionDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AttractorRegionDataModule__AttractorRegionDataModule___Create() {
-	AttractorRegionDataModule *object = new AttractorRegionDataModule();
+	AttractorRegionDataModule *object = new (__builtin_new(sizeof(AttractorRegionDataModule))) AttractorRegionDataModule();
 	return object;
 }
 
 // 0x39b338 hamster::CHamsterObjectCreator<AttractorSuperRegionDataModule, AttractorSuperRegionDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AttractorSuperRegionDataModule__AttractorSuperRegionDataModule___Create() {
-	AttractorSuperRegionDataModule *object = new AttractorSuperRegionDataModule();
+	AttractorSuperRegionDataModule *object = new (__builtin_new(sizeof(AttractorSuperRegionDataModule))) AttractorSuperRegionDataModule();
 	return object;
 }
 
 // 0x39b650 hamster::CHamsterObjectCreator<InteriorSceneDataModule, InteriorSceneDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_InteriorSceneDataModule__InteriorSceneDataModule___Create() {
-	InteriorSceneDataModule *object = new InteriorSceneDataModule();
+	InteriorSceneDataModule *object = new (__builtin_new(sizeof(InteriorSceneDataModule))) InteriorSceneDataModule();
 	return object;
 }
 
@@ -237,31 +237,31 @@ creator_function_return_type hamster__CHamsterObjectCreator_SceneDataManager__Sc
 
 // 0x39b788 hamster::CHamsterObjectCreator<SceneDataReceiver, SceneDataReceiver>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_SceneDataReceiver__SceneDataReceiver___Create() {
-	SceneDataReceiver *object = new SceneDataReceiver();
+	SceneDataReceiver *object = new (__builtin_new(sizeof(SceneDataReceiver))) SceneDataReceiver();
 	return object;
 }
 
 // 0x39b7b8 hamster::CHamsterObjectCreator<InteriorSceneDataReceiver, InteriorSceneDataReceiver>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_InteriorSceneDataReceiver__InteriorSceneDataReceiver___Create() {
-	InteriorSceneDataReceiver *object = new InteriorSceneDataReceiver();
+	InteriorSceneDataReceiver *object = new (__builtin_new(sizeof(InteriorSceneDataReceiver))) InteriorSceneDataReceiver();
 	return object;
 }
 
 // 0x39b938 hamster::CHamsterObjectCreator<SceneDataModule, SceneDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_SceneDataModule__SceneDataModule___Create() {
-	SceneDataModule *object = new SceneDataModule();
+	SceneDataModule *object = new (__builtin_new(sizeof(SceneDataModule))) SceneDataModule();
 	return object;
 }
 
 // 0x39b998 hamster::CHamsterObjectCreator<CSpooledVehicleSoundManager, IChunkDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSpooledVehicleSoundManager__IChunkDataManager___Create() {
-	CSpooledVehicleSoundManager *object = new CSpooledVehicleSoundManager();
+	CSpooledVehicleSoundManager *object = new (__builtin_new(sizeof(CSpooledVehicleSoundManager))) CSpooledVehicleSoundManager();
 	return static_cast<IChunkDataManager *>(object);
 }
 
 // 0x39b9c8 hamster::CHamsterObjectCreator<CSpooledVehicleSoundModule, IChunkDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSpooledVehicleSoundModule__IChunkDataModule___Create() {
-	CSpooledVehicleSoundModule *object = new CSpooledVehicleSoundModule();
+	CSpooledVehicleSoundModule *object = new (__builtin_new(sizeof(CSpooledVehicleSoundModule))) CSpooledVehicleSoundModule();
 	CSoundSystem *soundSystem = (CSoundSystem *)_7hamster_g_aSingletons[0x1b];
 	object->m_pVSS = nullptr;
 	object->m_pSBK = nullptr;
@@ -274,7 +274,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CSpooledVehicleSound
 
 // 0x39bb10 hamster::CHamsterObjectCreator<CSpoolableAudioDataCoordinator, IChunkDataCoordinator>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSpoolableAudioDataCoordinator__IChunkDataCoordinator___Create() {
-	CSpoolableAudioDataCoordinator *object = new CSpoolableAudioDataCoordinator();
+	CSpoolableAudioDataCoordinator *object = new (__builtin_new(sizeof(CSpoolableAudioDataCoordinator))) CSpoolableAudioDataCoordinator();
 	object->m_lastEntryID = 0xffff;
 	object->m_bRequired = false;
 	return static_cast<IChunkDataCoordinator *>(object);
@@ -291,32 +291,32 @@ creator_function_return_type hamster__CHamsterObjectCreator_SpooledSoundManager_
 
 // 0x39bc68 hamster::CHamsterObjectCreator<CSpoolableTextDataCoordinator, IChunkDataCoordinator>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSpoolableTextDataCoordinator__IChunkDataCoordinator___Create() {
-	CSpoolableTextDataCoordinator *object = new CSpoolableTextDataCoordinator();
+	CSpoolableTextDataCoordinator *object = new (__builtin_new(sizeof(CSpoolableTextDataCoordinator))) CSpoolableTextDataCoordinator();
 	object->m_lastEntryID = 0xffff;
 	return static_cast<IChunkDataCoordinator *>(object);
 }
 
 // 0x39bca0 hamster::CHamsterObjectCreator<SpoolingTextManager, IChunkDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_SpoolingTextManager__IChunkDataManager___Create() {
-	SpoolingTextManager *object = new SpoolingTextManager();
+	SpoolingTextManager *object = new (__builtin_new(sizeof(SpoolingTextManager))) SpoolingTextManager();
 	return static_cast<IChunkDataManager *>(object);
 }
 
 // 0x39bde0 hamster::CHamsterObjectCreator<ProjectedMeshDataModule, ProjectedMeshDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_ProjectedMeshDataModule__ProjectedMeshDataModule___Create() {
-	ProjectedMeshDataModule *object = new ProjectedMeshDataModule();
+	ProjectedMeshDataModule *object = new (__builtin_new(sizeof(ProjectedMeshDataModule))) ProjectedMeshDataModule();
 	return object;
 }
 
 // 0x39be20 hamster::CHamsterObjectCreator<ProjectedMeshDataManager, ProjectedMeshDataManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_ProjectedMeshDataManager__ProjectedMeshDataManager___Create() {
-	ProjectedMeshDataManager *object = new ProjectedMeshDataManager();
+	ProjectedMeshDataManager *object = new (__builtin_new(sizeof(ProjectedMeshDataManager))) ProjectedMeshDataManager();
 	return object;
 }
 
 // 0x39c190 hamster::CHamsterObjectCreator<CGadgetHandler, CGadgetHandler>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGadgetHandler__CGadgetHandler___Create() {
-	CGadgetHandler *object = new CGadgetHandler();
+	CGadgetHandler *object = new (__builtin_new(sizeof(CGadgetHandler))) CGadgetHandler();
 	object->_vb9594 = static_cast<CChunkDataReceiver *>(object);
 	object->m_nChunkID = 0x5f5f4d45;
 	object->m_bGadgetDataLoaded = false;
@@ -325,7 +325,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGadgetHandler__CGad
 
 // 0x39c248 hamster::CHamsterObjectCreator<CWorldObjectReferencing, CWorldObjectReferencing>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CWorldObjectReferencing__CWorldObjectReferencing___Create() {
-	CWorldObjectReferencing *object = new CWorldObjectReferencing();
+	CWorldObjectReferencing *object = new (__builtin_new(sizeof(CWorldObjectReferencing))) CWorldObjectReferencing();
 	object->_vb9596 = static_cast<CChunkDataReceiver *>(object);
 	object->m_nChunkID = 0x4d524f57;
 	object->m_pWORMSLookup = nullptr;
@@ -334,7 +334,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CWorldObjectReferenc
 
 // 0x39c2a0 hamster::CHamsterObjectCreator<CSpoolableSubtitleDataCoordinator, IChunkDataCoordinator>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSpoolableSubtitleDataCoordinator__IChunkDataCoordinator___Create() {
-	CSpoolableSubtitleDataCoordinator *object = new CSpoolableSubtitleDataCoordinator();
+	CSpoolableSubtitleDataCoordinator *object = new (__builtin_new(sizeof(CSpoolableSubtitleDataCoordinator))) CSpoolableSubtitleDataCoordinator();
 	object->m_lastEntryID = 0xffff;
 	return static_cast<IChunkDataCoordinator *>(object);
 }
@@ -350,13 +350,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CDebugOptions__CDebu
 
 // 0x39c398 hamster::CHamsterObjectCreator<CFrontendMusic, CFrontendMusic>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CFrontendMusic__CFrontendMusic___Create() {
-	CFrontendMusic *object = new CFrontendMusic();
+	CFrontendMusic *object = new (__builtin_new(sizeof(CFrontendMusic))) CFrontendMusic();
 	return object;
 }
 
 // 0x39c430 hamster::CHamsterObjectCreator<CGenericStringManager, CGenericStringManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGenericStringManager__CGenericStringManager___Create() {
-	CGenericStringManager *object = new CGenericStringManager();
+	CGenericStringManager *object = new (__builtin_new(sizeof(CGenericStringManager))) CGenericStringManager();
 	object->m_language = ((ISystemConfig *)_7hamster_g_aSingletons[8])->GetTextLanguage();
 	for (unsigned int i = 0; i < 3; i++) {
 		object->m_textHandles[i].szFilename[0] = 0;
@@ -385,7 +385,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CRendererTextures__I
 
 // 0x39c6a8 hamster::CHamsterObjectCreator<CInGameMovie, CInGameMovie>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CInGameMovie__CInGameMovie___Create() {
-	CInGameMovie *object = new CInGameMovie();
+	CInGameMovie *object = new (__builtin_new(sizeof(CInGameMovie))) CInGameMovie();
 	return object;
 }
 
@@ -409,19 +409,19 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_GameRunning__
 
 // 0x39cf68 hamster::CHamsterObjectCreator<CState_GameStalled, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_GameStalled__IState___Create() {
-	CState_GameStalled *object = new CState_GameStalled();
+	CState_GameStalled *object = new (__builtin_new(sizeof(CState_GameStalled))) CState_GameStalled();
 	return static_cast<IState *>(object);
 }
 
 // 0x39cfc8 hamster::CHamsterObjectCreator<CState_LifeEventLoading, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_LifeEventLoading__IState___Create() {
-	CState_LifeEventLoading *object = new CState_LifeEventLoading();
+	CState_LifeEventLoading *object = new (__builtin_new(sizeof(CState_LifeEventLoading))) CState_LifeEventLoading();
 	return static_cast<IState *>(object);
 }
 
 // 0x39d028 hamster::CHamsterObjectCreator<CState_LoadMission, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_LoadMission__IState___Create() {
-	CState_LoadMission *object = new CState_LoadMission();
+	CState_LoadMission *object = new (__builtin_new(sizeof(CState_LoadMission))) CState_LoadMission();
 	object->m_eMission = (EMS_MissionID)-1;
 	object->m_bMissionLoaded = false;
 	return static_cast<IState *>(object);
@@ -429,7 +429,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_LoadMission__
 
 // 0x39d258 hamster::CHamsterObjectCreator<CState_Release, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Release__IState___Create() {
-	CState_Release *object = new CState_Release();
+	CState_Release *object = new (__builtin_new(sizeof(CState_Release))) CState_Release();
 	void_fuz_detail__event__register_receiver_SReleaseStateEvent_(object->m_fuz_event_list_entry);
 	object->m_fuz_event_list_entry.pmf.__delta = 0;
 	object->m_fuz_event_list_entry.pmf.__index = -1;
@@ -439,7 +439,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_Release__ISta
 
 // 0x39d3f8 hamster::CHamsterObjectCreator<CState_Spooling, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Spooling__IState___Create() {
-	CState_Spooling *object = new CState_Spooling();
+	CState_Spooling *object = new (__builtin_new(sizeof(CState_Spooling))) CState_Spooling();
 	object->m_impl.m_contStates.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_impl.m_contStates;
 	object->m_impl.m_contStates.m_allocator.m_num_freed = 0;
 	object->m_impl.m_contStates.m_allocator.m_size = 0;
@@ -450,13 +450,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_Spooling__ISt
 
 // 0x39d630 hamster::CHamsterObjectCreator<CGameState_Retry, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGameState_Retry__IState___Create() {
-	CGameState_Retry *object = new CGameState_Retry();
+	CGameState_Retry *object = new (__builtin_new(sizeof(CGameState_Retry))) CGameState_Retry();
 	return static_cast<IState *>(object);
 }
 
 // 0x39d880 hamster::CHamsterObjectCreator<CGameState_Teleport, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGameState_Teleport__IState___Create() {
-	CGameState_Teleport *object = new CGameState_Teleport();
+	CGameState_Teleport *object = new (__builtin_new(sizeof(CGameState_Teleport))) CGameState_Teleport();
 	return static_cast<IState *>(object);
 }
 
@@ -471,19 +471,19 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGameState_VEdit__IS
 
 // 0x39f2a0 hamster::CHamsterObjectCreator<CInitialisationData, IInitialisationData>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CInitialisationData__IInitialisationData___Create() {
-	CInitialisationData *object = new CInitialisationData();
+	CInitialisationData *object = new (__builtin_new(sizeof(CInitialisationData))) CInitialisationData();
 	return static_cast<IInitialisationData *>(object);
 }
 
 // 0x39f440 hamster::CHamsterObjectCreator<CLifePlayer, ILifePlayer>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifePlayer__ILifePlayer___Create() {
-	CLifePlayer *object = new CLifePlayer();
+	CLifePlayer *object = new (__builtin_new(sizeof(CLifePlayer))) CLifePlayer();
 	return static_cast<ILifePlayer *>(object);
 }
 
 // 0x39f4f8 hamster::CHamsterObjectCreator<CCollisionWatchList, CCollisionWatchList>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CCollisionWatchList__CCollisionWatchList___Create() {
-	CCollisionWatchList *object = new CCollisionWatchList();
+	CCollisionWatchList *object = new (__builtin_new(sizeof(CCollisionWatchList))) CCollisionWatchList();
 	object->m_watchTargets.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_watchTargets;
 	object->m_watchTargets.m_allocator.m_num_freed = 0;
 	object->m_watchTargets.m_allocator.m_size = 0;
@@ -510,13 +510,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CExtraCreationDataMa
 
 // 0x39f770 hamster::CHamsterObjectCreator<CLifeEnvironment, CLifeEnvironment>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeEnvironment__CLifeEnvironment___Create() {
-	CLifeEnvironment *object = new CLifeEnvironment();
+	CLifeEnvironment *object = new (__builtin_new(sizeof(CLifeEnvironment))) CLifeEnvironment();
 	return object;
 }
 
 // 0x39f978 hamster::CHamsterObjectCreator<CLifeEventCreationData, ILifeEventCreationData_Initialise>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeEventCreationData__ILifeEventCreationData_Initialise___Create() {
-	CLifeEventCreationData *object = new CLifeEventCreationData();
+	CLifeEventCreationData *object = new (__builtin_new(sizeof(CLifeEventCreationData))) CLifeEventCreationData();
 	return static_cast<ILifeEventCreationData_Initialise *>(object);
 }
 
@@ -553,7 +553,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeLogic__CLifeLog
 
 // 0x3a0a18 hamster::CHamsterObjectCreator<CLifeSystem, CLifeSystem>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystem__CLifeSystem___Create() {
-	CLifeSystem *object = new CLifeSystem();
+	CLifeSystem *object = new (__builtin_new(sizeof(CLifeSystem))) CLifeSystem();
 	for (int i = 0; i < 3; i++) {
 		object->m_populationDensity[i].m_overrideDensity = 1.0f;
 		object->m_populationDensity[i].m_density = 1.0f;
@@ -568,7 +568,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystem__CLifeSy
 
 // 0x3a11e0 hamster::CHamsterObjectCreator<CLifeSystemCommentLog, CLifeSystemCommentLog>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystemCommentLog__CLifeSystemCommentLog___Create() {
-	CLifeSystemCommentLog *object = new CLifeSystemCommentLog();
+	CLifeSystemCommentLog *object = new (__builtin_new(sizeof(CLifeSystemCommentLog))) CLifeSystemCommentLog();
 	object->m_MissionComments.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_MissionComments;
 	object->m_MissionComments.m_allocator.m_num_freed = 0;
 	object->m_MissionComments.m_allocator.m_size = 0;
@@ -596,13 +596,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystemSpoolCent
 
 // 0x3a1310 hamster::CHamsterObjectCreator<CLifeVisuals, CLifeVisuals>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeVisuals__CLifeVisuals___Create() {
-	CLifeVisuals *object = new CLifeVisuals();
+	CLifeVisuals *object = new (__builtin_new(sizeof(CLifeVisuals))) CLifeVisuals();
 	return object;
 }
 
 // 0x3a13e0 hamster::CHamsterObjectCreator<CTargetManager, CTargetManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CTargetManager__CTargetManager___Create() {
-	CTargetManager *object = new CTargetManager();
+	CTargetManager *object = new (__builtin_new(sizeof(CTargetManager))) CTargetManager();
 	return object;
 }
 
@@ -634,7 +634,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeActorFactory__C
 // 0x3a4690 hamster::CHamsterObjectCreator<CLifeEntityManager, CLifeEntityManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLifeEntityManager__CLifeEntityManager___Create() {
 	// PS2: raw 0x814-byte block (no ctor), zeroed flags and the four fixed_vector sizes
-	CLifeEntityManager *pObj = (CLifeEntityManager *)::operator new(sizeof(CLifeEntityManager));
+	CLifeEntityManager *pObj = (CLifeEntityManager *)__builtin_new(sizeof(CLifeEntityManager));
 	pObj->m_bUpdating = false;
 	pObj->m_bRendering = false;
 	pObj->m_UpdatedEntities.m_size = 0;
@@ -759,7 +759,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CPlayerDriverBehavio
 
 // 0x3a8708 hamster::CHamsterObjectCreator<LifeAcquirableVehicleManagerClass, LifeAcquirableVehicleManagerClass>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_LifeAcquirableVehicleManagerClass__LifeAcquirableVehicleManagerClass___Create() {
-	LifeAcquirableVehicleManagerClass *object = new LifeAcquirableVehicleManagerClass();
+	LifeAcquirableVehicleManagerClass *object = new (__builtin_new(sizeof(LifeAcquirableVehicleManagerClass))) LifeAcquirableVehicleManagerClass();
 	object->m_lVehicles.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_lVehicles;
 	object->m_lVehicles.m_allocator.m_num_freed = 0;
 	object->m_lVehicles.m_allocator.m_size = 0;
@@ -779,7 +779,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLifeSystem_AIChaseC
 
 // 0x3a8fe0 hamster::CHamsterObjectCreator<CCollectableManager, CCollectableManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CCollectableManager__CCollectableManager___Create() {
-	CCollectableManager *object = new CCollectableManager();
+	CCollectableManager *object = new (__builtin_new(sizeof(CCollectableManager))) CCollectableManager();
 	object->m_collectableObjects.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_collectableObjects;
 	object->m_collectableObjects.m_allocator.m_num_freed = 0;
 	object->m_collectableObjects.m_allocator.m_size = 0;
@@ -808,7 +808,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CControllerStateTree
 
 // 0x3a91a8 hamster::CHamsterObjectCreator<CLoadState, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLoadState__IState___Create() {
-	CLoadState *object = new CLoadState();
+	CLoadState *object = new (__builtin_new(sizeof(CLoadState))) CLoadState();
 	return static_cast<IState *>(object);
 }
 
@@ -823,7 +823,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_ChooseCity__I
 
 // 0x3a9550 hamster::CHamsterObjectCreator<CState_Controller, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Controller__IState___Create() {
-	CState_Controller *object = new CState_Controller();
+	CState_Controller *object = new (__builtin_new(sizeof(CState_Controller))) CState_Controller();
 	return static_cast<IState *>(object);
 }
 
@@ -838,31 +838,31 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_Frontend__ISt
 
 // 0x3a9710 hamster::CHamsterObjectCreator<CState_FrontendLoader, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_FrontendLoader__IState___Create() {
-	CState_FrontendLoader *object = new CState_FrontendLoader();
+	CState_FrontendLoader *object = new (__builtin_new(sizeof(CState_FrontendLoader))) CState_FrontendLoader();
 	return static_cast<IState *>(object);
 }
 
 // 0x3a97a8 hamster::CHamsterObjectCreator<CState_GameAssets, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_GameAssets__IState___Create() {
-	CState_GameAssets *object = new CState_GameAssets();
+	CState_GameAssets *object = new (__builtin_new(sizeof(CState_GameAssets))) CState_GameAssets();
 	return static_cast<IState *>(object);
 }
 
 // 0x3a9810 hamster::CHamsterObjectCreator<CState_Intro, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Intro__IState___Create() {
-	CState_Intro *object = new CState_Intro();
+	CState_Intro *object = new (__builtin_new(sizeof(CState_Intro))) CState_Intro();
 	return static_cast<IState *>(object);
 }
 
 // 0x3a9870 hamster::CHamsterObjectCreator<CState_LoadEssentials, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_LoadEssentials__IState___Create() {
-	CState_LoadEssentials *object = new CState_LoadEssentials();
+	CState_LoadEssentials *object = new (__builtin_new(sizeof(CState_LoadEssentials))) CState_LoadEssentials();
 	return static_cast<IState *>(object);
 }
 
 // 0x3a98a0 hamster::CHamsterObjectCreator<CState_Main, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Main__IState___Create() {
-	CState_Main *object = new CState_Main();
+	CState_Main *object = new (__builtin_new(sizeof(CState_Main))) CState_Main();
 	object->m_impl.m_contStates.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_impl.m_contStates;
 	object->m_impl.m_contStates.m_allocator.m_num_freed = 0;
 	object->m_impl.m_contStates.m_allocator.m_size = 0;
@@ -873,19 +873,19 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_Main__IState_
 
 // 0x3aa960 hamster::CHamsterObjectCreator<CState_Movie, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Movie__IState___Create() {
-	CState_Movie *object = new CState_Movie();
+	CState_Movie *object = new (__builtin_new(sizeof(CState_Movie))) CState_Movie();
 	return static_cast<IState *>(object);
 }
 
 // 0x3aa9c0 hamster::CHamsterObjectCreator<CState_Reload, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_Reload__IState___Create() {
-	CState_Reload *object = new CState_Reload();
+	CState_Reload *object = new (__builtin_new(sizeof(CState_Reload))) CState_Reload();
 	return static_cast<IState *>(object);
 }
 
 // 0x3aacf0 hamster::CHamsterObjectCreator<CState_MULoadSaveProfile, IState>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CState_MULoadSaveProfile__IState___Create() {
-	CState_MULoadSaveProfile *object = new CState_MULoadSaveProfile();
+	CState_MULoadSaveProfile *object = new (__builtin_new(sizeof(CState_MULoadSaveProfile))) CState_MULoadSaveProfile();
 	_7hamster_g_aSingletons[0xbc] = hamster__CreateObject(ESingletonType_MULoadSaveProfileFlow);
 	object->m_piFlow.m_pPointer = (IMemoryUnitFlow *)_7hamster_g_aSingletons[0xbc];
 	return static_cast<IState *>(object);
@@ -902,7 +902,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CAutoSaveHandler__CA
 
 // 0x3aafa0 hamster::CHamsterObjectCreator<CMUAutoSave, IAutoSave>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CMUAutoSave__IAutoSave___Create() {
-	CMUAutoSave *object = new CMUAutoSave();
+	CMUAutoSave *object = new (__builtin_new(sizeof(CMUAutoSave))) CMUAutoSave();
 	object->SetAutoSaveFile();
 	return static_cast<IAutoSave *>(object);
 }
@@ -926,20 +926,20 @@ creator_function_return_type hamster__CHamsterObjectCreator_CState_MUBootup__ISt
 
 // 0x3ab080 hamster::CHamsterObjectCreator<CMUBootupFlow, IMemoryUnitFlow>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CMUBootupFlow__IMemoryUnitFlow___Create() {
-	CMUBootupFlow *object = new CMUBootupFlow();
+	CMUBootupFlow *object = new (__builtin_new(sizeof(CMUBootupFlow))) CMUBootupFlow();
 	_7hamster_g_aSingletons[0xbf] = hamster__CreateObject(ESingletonType_MemoryCardIconPS2);
 	return static_cast<IMemoryUnitFlow *>(object);
 }
 
 // 0x3ab178 hamster::CHamsterObjectCreator<CMULoadSaveProfileFlow, IMemoryUnitFlow>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CMULoadSaveProfileFlow__IMemoryUnitFlow___Create() {
-	CMULoadSaveProfileFlow *object = new CMULoadSaveProfileFlow();
+	CMULoadSaveProfileFlow *object = new (__builtin_new(sizeof(CMULoadSaveProfileFlow))) CMULoadSaveProfileFlow();
 	return static_cast<IMemoryUnitFlow *>(object);
 }
 
 // 0x3ab210 hamster::CHamsterObjectCreator<CGameMenuLink, IGameMenuLink>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGameMenuLink__IGameMenuLink___Create() {
-	CGameMenuLink *object = new CGameMenuLink();
+	CGameMenuLink *object = new (__builtin_new(sizeof(CGameMenuLink))) CGameMenuLink();
 	return static_cast<IGameMenuLink *>(object);
 }
 
@@ -963,13 +963,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CMenuManager__IMenuM
 
 // 0x3ac468 hamster::CHamsterObjectCreator<CMenuMovie, IMenuMovie>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CMenuMovie__IMenuMovie___Create() {
-	CMenuMovie *object = new CMenuMovie();
+	CMenuMovie *object = new (__builtin_new(sizeof(CMenuMovie))) CMenuMovie();
 	return static_cast<IMenuMovie *>(object);
 }
 
 // 0x3ac498 hamster::CHamsterObjectCreator<CMenuMovieReleaser, ITask>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CMenuMovieReleaser__ITask___Create() {
-	CMenuMovieReleaser *object = new CMenuMovieReleaser();
+	CMenuMovieReleaser *object = new (__builtin_new(sizeof(CMenuMovieReleaser))) CMenuMovieReleaser();
 	return static_cast<ITask *>(object);
 }
 
@@ -1028,7 +1028,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGameOverlay__CGameO
 
 // 0x3acb38 hamster::CHamsterObjectCreator<CGameOverlayManager, CGameOverlayManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGameOverlayManager__CGameOverlayManager___Create() {
-	CGameOverlayManager *object = new CGameOverlayManager();
+	CGameOverlayManager *object = new (__builtin_new(sizeof(CGameOverlayManager))) CGameOverlayManager();
 	return object;
 }
 
@@ -1061,7 +1061,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CProfileSettings__CP
 
 // 0x3ad060 hamster::CHamsterObjectCreator<CFlareManager, IFlareManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CFlareManager__IFlareManager___Create() {
-	CFlareManager *object = new CFlareManager();
+	CFlareManager *object = new (__builtin_new(sizeof(CFlareManager))) CFlareManager();
 	object->m_pI = object;
 	return static_cast<IFlareManager *>(object);
 }
@@ -1077,7 +1077,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CSFXServer__ISFXServ
 
 // 0x3afe88 hamster::CHamsterObjectCreator<CProjectedMeshManager, CProjectedMeshManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CProjectedMeshManager__CProjectedMeshManager___Create() {
-	CProjectedMeshManager *object = new CProjectedMeshManager();
+	CProjectedMeshManager *object = new (__builtin_new(sizeof(CProjectedMeshManager))) CProjectedMeshManager();
 	object->m_fTreeShadowOpacity = 1.0f;
 	object->m_fStreetLampOpacity = 1.0f;
 	object->m_fStreetLampSizeXModifier = 1.0f;
@@ -1114,7 +1114,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CParticleEffectSearc
 
 // 0x3b13a8 hamster::CHamsterObjectCreator<CParticleEffectManager, CParticleEffectManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CParticleEffectManager__CParticleEffectManager___Create() {
-	CParticleEffectManager *object = new CParticleEffectManager();
+	CParticleEffectManager *object = new (__builtin_new(sizeof(CParticleEffectManager))) CParticleEffectManager();
 	object->_vb17649 = static_cast<CChunkDataReceiver *>(object);
 	object->m_nChunkID = 0x54445450;
 	object->m_EffectsDrawChain.m_next = &object->m_EffectsDrawChain;
@@ -1125,7 +1125,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CParticleEffectManag
 // 0x3b1570 hamster::CHamsterObjectCreator<CParticleEffectTest, CParticleEffectTest>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CParticleEffectTest__CParticleEffectTest___Create() {
 	// PS2: raw 0x18-byte block (no ctor): flags, counter and both effect handles zeroed
-	CParticleEffectTest *pObj = (CParticleEffectTest *)::operator new(sizeof(CParticleEffectTest));
+	CParticleEffectTest *pObj = (CParticleEffectTest *)__builtin_new(sizeof(CParticleEffectTest));
 	pObj->m_bStepCalled = false;
 	pObj->m_bEffectsActive = false;
 	pObj->m_uiCounter = 0;
@@ -1136,7 +1136,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CParticleEffectTest_
 
 // 0x3b2408 hamster::CHamsterObjectCreator<CSimulation, ISimulation>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSimulation__ISimulation___Create() {
-	CSimulation *object = new CSimulation();
+	CSimulation *object = new (__builtin_new(sizeof(CSimulation))) CSimulation();
 	object->m_constructionTime.time_ = (int32)AP_COP0_COUNT();   // mfc0 $2, $9 (COP0 Count), not the host TSC
 	return static_cast<ISimulation *>(object);
 }
@@ -1152,11 +1152,11 @@ creator_function_return_type hamster__CHamsterObjectCreator_CAmbientSoundManager
 
 // 0x3b2ae8 hamster::CHamsterObjectCreator<CCharacterSoundManager, CCharacterSoundManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CCharacterSoundManager__CCharacterSoundManager___Create() {
-	CCharacterSoundManager *object = new CCharacterSoundManager();
+	CCharacterSoundManager *object = new (__builtin_new(sizeof(CCharacterSoundManager))) CCharacterSoundManager();
 	object->m_bInitialised = false;
 	object->m_cLoader.Initialise((char *)"AUDIO:SOUNDS\\CHRSOUND.DAT");
 	for (int i = 0; i < 4; i++) {
-		object->m_pcCharacterSoundModules[i] = new CharacterSoundModule(&object->m_cLoader, 0x15c + i);
+		object->m_pcCharacterSoundModules[i] = new (operator_new(sizeof(CharacterSoundModule), (char *)"z:/Projects/Driver4/Simulation/Audio/CharacterSoundManager.cpp", 0x28)) CharacterSoundModule(&object->m_cLoader, 0x15c + i);
 	}
 	return object;
 }
@@ -1250,7 +1250,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CVehicleSoundManager
 
 // 0x3b3920 hamster::CHamsterObjectCreator<CVehicleSoundSpecManager, IVehicleSoundSpecManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CVehicleSoundSpecManager__IVehicleSoundSpecManager___Create() {
-	CVehicleSoundSpecManager *object = new CVehicleSoundSpecManager();
+	CVehicleSoundSpecManager *object = new (__builtin_new(sizeof(CVehicleSoundSpecManager))) CVehicleSoundSpecManager();
 	return static_cast<IVehicleSoundSpecManager *>(object);
 }
 
@@ -1310,19 +1310,19 @@ creator_function_return_type hamster__CHamsterObjectCreator_CWeaponsStore__IWeap
 
 // 0x3b58a8 hamster::CHamsterObjectCreator<FrontendInputManager, IInputManager_detail>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_FrontendInputManager__IInputManager_detail___Create() {
-	FrontendInputManager *object = new FrontendInputManager();
+	FrontendInputManager *object = new (__builtin_new(sizeof(FrontendInputManager))) FrontendInputManager();
 	return static_cast<IInputManager_detail *>(object);
 }
 
 // 0x3b5990 hamster::CHamsterObjectCreator<SimulationInputManager, IInputManager_detail>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_SimulationInputManager__IInputManager_detail___Create() {
-	SimulationInputManager *object = new SimulationInputManager();
+	SimulationInputManager *object = new (__builtin_new(sizeof(SimulationInputManager))) SimulationInputManager();
 	return static_cast<IInputManager_detail *>(object);
 }
 
 // 0x3b5a18 hamster::CHamsterObjectCreator<VisualsInputManager, IInputManager_detail>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_VisualsInputManager__IInputManager_detail___Create() {
-	VisualsInputManager *object = new VisualsInputManager();
+	VisualsInputManager *object = new (__builtin_new(sizeof(VisualsInputManager))) VisualsInputManager();
 	return static_cast<IInputManager_detail *>(object);
 }
 
@@ -1337,7 +1337,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_ResidentAreaClass__R
 
 // 0x3b63a0 hamster::CHamsterObjectCreator<StaticInstanceManager, StaticInstanceManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_StaticInstanceManager__StaticInstanceManager___Create() {
-	StaticInstanceManager *object = new StaticInstanceManager();
+	StaticInstanceManager *object = new (__builtin_new(sizeof(StaticInstanceManager))) StaticInstanceManager();
 	object->m_region.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_region;
 	object->m_region.m_allocator.m_num_freed = 0;
 	object->m_region.m_allocator.m_size = 0;
@@ -1357,26 +1357,26 @@ creator_function_return_type hamster__CHamsterObjectCreator_CTerrainSearch__CTer
 
 // 0x3b67f8 hamster::CHamsterObjectCreator<CVehicleSoundSpec, IVehicleSoundSpecification>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CVehicleSoundSpec__IVehicleSoundSpecification___Create() {
-	CVehicleSoundSpec *object = new CVehicleSoundSpec();
+	CVehicleSoundSpec *object = new (__builtin_new(sizeof(CVehicleSoundSpec))) CVehicleSoundSpec();
 	return static_cast<IVehicleSoundSpecification *>(object);
 }
 
 // 0x3b6d60 hamster::CHamsterObjectCreator<Ckillkillkill, Ikillkillkill>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_Ckillkillkill__Ikillkillkill___Create() {
-	Ckillkillkill *object = new Ckillkillkill();
+	Ckillkillkill *object = new (__builtin_new(sizeof(Ckillkillkill))) Ckillkillkill();
 	object->m_piRandomNumberGenerator.seed(0x1e22b);
 	return static_cast<Ikillkillkill *>(object);
 }
 
 // 0x3b6e70 hamster::CHamsterObjectCreator<VehicleAcquisitionClass, VehicleAcquisitionClass>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_VehicleAcquisitionClass__VehicleAcquisitionClass___Create() {
-	VehicleAcquisitionClass *object = new VehicleAcquisitionClass();
+	VehicleAcquisitionClass *object = new (__builtin_new(sizeof(VehicleAcquisitionClass))) VehicleAcquisitionClass();
 	return object;
 }
 
 // 0x3b7658 hamster::CHamsterObjectCreator<MovingObjectManagerClass, MovingObjectManagerClass>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_MovingObjectManagerClass__MovingObjectManagerClass___Create() {
-	MovingObjectManagerClass *object = new MovingObjectManagerClass();
+	MovingObjectManagerClass *object = new (__builtin_new(sizeof(MovingObjectManagerClass))) MovingObjectManagerClass();
 	object->m_elementList.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_elementList;
 	object->m_elementList.m_allocator.m_num_freed = 0;
 	object->m_elementList.m_allocator.m_size = 0;
@@ -1404,7 +1404,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_PropManager__PropMan
 
 // 0x3b9710 hamster::CHamsterObjectCreator<FragmentManager, FragmentManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_FragmentManager__FragmentManager___Create() {
-	void_FragmentManager *object = new void_FragmentManager();
+	void_FragmentManager *object = new (__builtin_new(sizeof(void_FragmentManager))) void_FragmentManager();
 	return object;
 }
 
@@ -1419,7 +1419,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CSkyManager__CSkyMan
 
 // 0x3b9980 hamster::CHamsterObjectCreator<AnimatedObjectManager, AnimatedObjectManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_AnimatedObjectManager__AnimatedObjectManager___Create() {
-	AnimatedObjectManager *object = new AnimatedObjectManager();
+	AnimatedObjectManager *object = new (__builtin_new(sizeof(AnimatedObjectManager))) AnimatedObjectManager();
 	object->m_free_anim_objects.m_next = &object->m_free_anim_objects;
 	object->m_free_anim_objects.m_prev = &object->m_free_anim_objects;
 	object->m_used_anim_objects.m_next = &object->m_used_anim_objects;
@@ -1450,7 +1450,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_LitterManager__Litte
 
 // 0x3bdad0 hamster::CHamsterObjectCreator<CDriver4, IGame>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CDriver4__IGame___Create() {
-	CDriver4 *object = new CDriver4();
+	CDriver4 *object = new (__builtin_new(sizeof(CDriver4))) CDriver4();
 	link_ITimeFrame_ri__chain__impl__DefaultGroupId_ *timeFrameLink = object;
 	timeFrameLink->m_next = timeFrameLink;
 	timeFrameLink->m_prev = timeFrameLink;
@@ -1459,7 +1459,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CDriver4__IGame___Cr
 
 // 0x3be720 hamster::CHamsterObjectCreator<CGameRepository, IGameRepository>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CGameRepository__IGameRepository___Create() {
-	CGameRepository *object = new CGameRepository();
+	CGameRepository *object = new (__builtin_new(sizeof(CGameRepository))) CGameRepository();
 	return static_cast<IGameRepository *>(object);
 }
 
@@ -1523,7 +1523,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGenericViewport__IG
 
 // 0x3c3248 hamster::CHamsterObjectCreator<CFPSCamera, IFPSCamera>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CFPSCamera__IFPSCamera___Create() {
-	CFPSCamera *object = new CFPSCamera();
+	CFPSCamera *object = new (__builtin_new(sizeof(CFPSCamera))) CFPSCamera();
 	return static_cast<IFPSCamera *>(object);
 }
 
@@ -1559,7 +1559,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CAnimClipsManager__C
 
 // 0x3c6628 hamster::CHamsterObjectCreator<CAnimClipsModule, CAnimClipsModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CAnimClipsModule__CAnimClipsModule___Create() {
-	CAnimClipsModule *object = new CAnimClipsModule();
+	CAnimClipsModule *object = new (__builtin_new(sizeof(CAnimClipsModule))) CAnimClipsModule();
 	object->m_uiEntryID = 0xffff;
 	object->m_bDataRegistered = false;
 	return object;
@@ -1567,13 +1567,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CAnimClipsModule__CA
 
 // 0x3c6668 hamster::CHamsterObjectCreator<CAnimIndexManager, CAnimIndexManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CAnimIndexManager__CAnimIndexManager___Create() {
-	CAnimIndexManager *object = new CAnimIndexManager();
+	CAnimIndexManager *object = new (__builtin_new(sizeof(CAnimIndexManager))) CAnimIndexManager();
 	return object;
 }
 
 // 0x3c66b0 hamster::CHamsterObjectCreator<CSkeleton, CSkeleton>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSkeleton__CSkeleton___Create() {
-	CSkeleton *object = new CSkeleton();
+	CSkeleton *object = new (__builtin_new(sizeof(CSkeleton))) CSkeleton();
 	return object;
 }
 
@@ -1587,13 +1587,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CPropLocator__CPropL
 
 // 0x3c6700 hamster::CHamsterObjectCreator<CPropLocatorManager, CPropLocatorManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CPropLocatorManager__CPropLocatorManager___Create() {
-	CPropLocatorManager *object = new CPropLocatorManager();
+	CPropLocatorManager *object = new (__builtin_new(sizeof(CPropLocatorManager))) CPropLocatorManager();
 	return object;
 }
 
 // 0x3c6730 hamster::CHamsterObjectCreator<CSkeletonManager, CSkeletonManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CSkeletonManager__CSkeletonManager___Create() {
-	CSkeletonManager *object = new CSkeletonManager();
+	CSkeletonManager *object = new (__builtin_new(sizeof(CSkeletonManager))) CSkeletonManager();
 	object->_vb9811 = static_cast<CChunkDataReceiver *>(object);
 	object->m_nChunkID = 0x42435055;
 	return object;
@@ -1665,7 +1665,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGamepad__CGamepad__
 
 // 0x3c7080 hamster::CHamsterObjectCreator<CMemoryUnitPS2, IMemoryUnit>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CMemoryUnitPS2__IMemoryUnit___Create() {
-	CMemoryUnitPS2 *object = new CMemoryUnitPS2();
+	CMemoryUnitPS2 *object = new (__builtin_new(sizeof(CMemoryUnitPS2))) CMemoryUnitPS2();
 	return static_cast<IMemoryUnit *>(object);
 }
 
@@ -1714,20 +1714,20 @@ creator_function_return_type hamster__CHamsterObjectCreator_CFontManager__IFontM
 
 // 0x3c85a8 hamster::CHamsterObjectCreator<CTextManager, ITextManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CTextManager__ITextManager___Create() {
-	CTextManager *object = new CTextManager();
+	CTextManager *object = new (__builtin_new(sizeof(CTextManager))) CTextManager();
 	hamster__CreateCageObject(ECageType_TextStrings, 10);
 	return static_cast<ITextManager *>(object);
 }
 
 // 0x3c9480 hamster::CHamsterObjectCreator<CUserCommandProxy, IUserCommandProxy>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CUserCommandProxy__IUserCommandProxy___Create() {
-	CUserCommandProxy *object = new CUserCommandProxy();
+	CUserCommandProxy *object = new (__builtin_new(sizeof(CUserCommandProxy))) CUserCommandProxy();
 	return static_cast<IUserCommandProxy *>(object);
 }
 
 // 0x3c94b0 hamster::CHamsterObjectCreator<CTaskManager, ITaskManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CTaskManager__ITaskManager___Create() {
-	CTaskManager *object = new CTaskManager();
+	CTaskManager *object = new (__builtin_new(sizeof(CTaskManager))) CTaskManager();
 	object->m_tasks._M_c.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_tasks._M_c;
 	object->m_tasks._M_c.m_allocator.m_num_freed = 0;
 	object->m_tasks._M_c.m_allocator.m_size = 0;
@@ -1738,7 +1738,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CTaskManager__ITaskM
 
 // 0x3c9500 hamster::CHamsterObjectCreator<CLoop, CLoop>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CLoop__CLoop___Create() {
-	CLoop *object = new CLoop();
+	CLoop *object = new (__builtin_new(sizeof(CLoop))) CLoop();
 	object->m_timeframes.m_next = &object->m_timeframes;
 	object->m_timeframes.m_prev = &object->m_timeframes;
 	return object;
@@ -1746,25 +1746,25 @@ creator_function_return_type hamster__CHamsterObjectCreator_CLoop__CLoop___Creat
 
 // 0x3c9528 hamster::CHamsterObjectCreator<CStatusText, IStatusText>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CStatusText__IStatusText___Create() {
-	CStatusText *object = new CStatusText();
+	CStatusText *object = new (__builtin_new(sizeof(CStatusText))) CStatusText();
 	return static_cast<IStatusText *>(object);
 }
 
 // 0x3c9558 hamster::CHamsterObjectCreator<mouse_control_detail::CMouseControl, IMouseControl>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_mouse_control_detail__CMouseControl__IMouseControl___Create() {
-	mouse_control_detail__CMouseControl *object = new mouse_control_detail__CMouseControl();
+	mouse_control_detail__CMouseControl *object = new (__builtin_new(sizeof(mouse_control_detail__CMouseControl))) mouse_control_detail__CMouseControl();
 	return static_cast<IMouseControl *>(object);
 }
 
 // 0x3c9588 hamster::CHamsterObjectCreator<CUserMenu_Main, IUserMenu>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CUserMenu_Main__IUserMenu___Create() {
-	CUserMenu_Main *object = new CUserMenu_Main();
+	CUserMenu_Main *object = new (__builtin_new(sizeof(CUserMenu_Main))) CUserMenu_Main();
 	return static_cast<IUserMenu *>(object);
 }
 
 // 0x3c95b8 hamster::CHamsterObjectCreator<CUserMenu_Sub, IUserMenu>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CUserMenu_Sub__IUserMenu___Create() {
-	CUserMenu_Sub *object = new CUserMenu_Sub();
+	CUserMenu_Sub *object = new (__builtin_new(sizeof(CUserMenu_Sub))) CUserMenu_Sub();
 	return static_cast<IUserMenu *>(object);
 }
 
@@ -1775,7 +1775,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CFramework_PS2__IFra
 
 // 0x3c9608 hamster::CHamsterObjectCreator<CHamsterInitialisation, IInterface>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CHamsterInitialisation__IInterface___Create() {
-	CHamsterInitialisation *object = new CHamsterInitialisation();
+	CHamsterInitialisation *object = new (__builtin_new(sizeof(CHamsterInitialisation))) CHamsterInitialisation();
 	return static_cast<IInterface *>(object);
 }
 
@@ -1789,13 +1789,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_HAnimSystem__HAnimSy
 
 // 0x3caa20 hamster::CHamsterObjectCreator<COSControl, IOSControl>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_COSControl__IOSControl___Create() {
-	COSControl *object = new COSControl();
+	COSControl *object = new (__builtin_new(sizeof(COSControl))) COSControl();
 	return static_cast<IOSControl *>(object);
 }
 
 // 0x3caa80 hamster::CHamsterObjectCreator<Cd3phys, Id3phys>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_Cd3phys__Id3phys___Create() {
-	Cd3phys *object = new Cd3phys();
+	Cd3phys *object = new (__builtin_new(sizeof(Cd3phys))) Cd3phys();
 	return static_cast<Id3phys *>(object);
 }
 
@@ -1819,7 +1819,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CRendererHandler__IR
 
 // 0x3cb030 hamster::CHamsterObjectCreator<DebugModel, IDebugModel>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_DebugModel__IDebugModel___Create() {
-	DebugModel *object = new DebugModel();
+	DebugModel *object = new (__builtin_new(sizeof(DebugModel))) DebugModel();
 	return static_cast<IDebugModel *>(object);
 }
 
@@ -1834,19 +1834,19 @@ creator_function_return_type hamster__CHamsterObjectCreator_COccluderManager__IO
 
 // 0x3cb088 hamster::CHamsterObjectCreator<COccluderModule, IOccluderModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_COccluderModule__IOccluderModule___Create() {
-	COccluderModule *object = new COccluderModule();
+	COccluderModule *object = new (__builtin_new(sizeof(COccluderModule))) COccluderModule();
 	return static_cast<IOccluderModule *>(object);
 }
 
 // 0x3cb0c0 hamster::CHamsterObjectCreator<CRuntimeModelManager, IRuntimeModelManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CRuntimeModelManager__IRuntimeModelManager___Create() {
-	CRuntimeModelManager *object = new CRuntimeModelManager();
+	CRuntimeModelManager *object = new (__builtin_new(sizeof(CRuntimeModelManager))) CRuntimeModelManager();
 	return static_cast<IRuntimeModelManager *>(object);
 }
 
 // 0x3cb138 hamster::CHamsterObjectCreator<CRuntimeModelModule, IRuntimeModelModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CRuntimeModelModule__IRuntimeModelModule___Create() {
-	CRuntimeModelModule *object = new CRuntimeModelModule();
+	CRuntimeModelModule *object = new (__builtin_new(sizeof(CRuntimeModelModule))) CRuntimeModelModule();
 	object->m_modelContainer.m_pPointer = nullptr;
 	object->m_piDrawToModule.m_pPointer = nullptr;
 	object->m_containerID = -1;
@@ -1867,7 +1867,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CPS2Renderer__IRende
 
 // 0x3cb908 hamster::CHamsterObjectCreator<CRoadData, IRoadData>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CRoadData__IRoadData___Create() {
-	CRoadData *object = new CRoadData();
+	CRoadData *object = new (__builtin_new(sizeof(CRoadData))) CRoadData();
 	return static_cast<IRoadData *>(object);
 }
 
@@ -1890,7 +1890,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CGameTime__CGameTime
 
 // 0x3cb9b8 hamster::CHamsterObjectCreator<CFPSCounter, IFPSCounter>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CFPSCounter__IFPSCounter___Create() {
-	CFPSCounter *object = new CFPSCounter();
+	CFPSCounter *object = new (__builtin_new(sizeof(CFPSCounter))) CFPSCounter();
 	return static_cast<IFPSCounter *>(object);
 }
 
@@ -1915,13 +1915,13 @@ creator_function_return_type hamster__CHamsterObjectCreator_CVO3Manager__CVO3Man
 
 // 0x3cf688 hamster::CHamsterObjectCreator<CVO3Module, IChunkDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CVO3Module__IChunkDataModule___Create() {
-	CVO3Module *object = new CVO3Module();
+	CVO3Module *object = new (__builtin_new(sizeof(CVO3Module))) CVO3Module();
 	return static_cast<IChunkDataModule *>(object);
 }
 
 // 0x3cf6b8 hamster::CHamsterObjectCreator<CVSCTManager, CVSCTManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CVSCTManager__CVSCTManager___Create() {
-	CVSCTManager *object = new CVSCTManager();
+	CVSCTManager *object = new (__builtin_new(sizeof(CVSCTManager))) CVSCTManager();
 	object->m_lModules.m_allocator.m_next_free = (fixed_list_node_pointers *)&object->m_lModules;
 	object->m_lModules.m_allocator.m_num_freed = 0;
 	object->m_lModules.m_allocator.m_size = 0;
@@ -1934,7 +1934,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CVSCTManager__CVSCTM
 
 // 0x3cf718 hamster::CHamsterObjectCreator<CVSCTModule, IChunkDataModule>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CVSCTModule__IChunkDataModule___Create() {
-	CVSCTModule *object = new CVSCTModule();
+	CVSCTModule *object = new (__builtin_new(sizeof(CVSCTModule))) CVSCTModule();
 	return static_cast<IChunkDataModule *>(object);
 }
 
@@ -2001,7 +2001,7 @@ creator_function_return_type hamster__CHamsterObjectCreator_CVehicle__IVehicle__
 
 // 0x3d8768 hamster::CHamsterObjectCreator<CVehicleManager, IVehicleManager>::Create
 creator_function_return_type hamster__CHamsterObjectCreator_CVehicleManager__IVehicleManager___Create() {
-	CVehicleManager *object = new CVehicleManager();
+	CVehicleManager *object = new (__builtin_new(sizeof(CVehicleManager))) CVehicleManager();
 	return static_cast<IVehicleManager *>(object);
 }
 

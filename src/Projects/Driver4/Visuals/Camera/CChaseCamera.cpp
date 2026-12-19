@@ -29,12 +29,14 @@ struct CAutoPtr_IChaseCamera_int_ CChaseCamera_WithOffset::Initialise(struct CAu
 	this->m_piVehicle.m_pPointer = pVehicle;
 	MAm4 vehicleMatrix = pVehicle->GetMatrix();
 	float *heading = AP_F4(vehicleMatrix.m_Matrix.col[2]);
-	float *catchUp = (float *)&this->m_thetaCatchUp;  // NDriver3Utilities::CCatchUp<MAv4>: x[0], x[1], rate
+	// NDriver3Utilities::CCatchUp<MAv4>: m_value [0..3] (+0x0), m_target [4..7] (+0x10), m_fFactor [8] (+0x20)
+	// (asm 0x299d1c sq 16($16), 0x299d24 sq 32($16), 0x299d20 swc1 0x30($16))
+	float *catchUp = (float *)&this->m_thetaCatchUp;
 	for (int i = 0; i < 4; i++) {
 		catchUp[i] = heading[i];
-		catchUp[8 + i] = heading[i];
+		catchUp[4 + i] = heading[i];
 	}
-	catchUp[0xc] = vu0_from_bits(0x3d06594bu);
+	catchUp[8] = vu0_from_bits(0x3d06594bu);
 	SChaseCameraSettings settings;
 	float *offset = AP_F4(v4Offset.m_Vector);
 	settings.fHeight = offset[1];
@@ -86,15 +88,16 @@ void CChaseCamera_WithOffset::Step() {
 		acc = vu0_add(acc, vu0_mul(AP_F4(matRotate.m_Matrix.col[2])[i], c2[2]));
 		rotated[i] = vu0_add(acc, vu0_mul(AP_F4(matRotate.m_Matrix.col[3])[i], c2[3]));
 	}
-	float *catchUp = (float *)&this->m_thetaCatchUp;  // NDriver3Utilities::CCatchUp<MAv4>: x[0], x[1], rate
-	float rate = catchUp[0xc];
+	// CCatchUp<MAv4>: m_value [0..3], m_target [4..7], m_fFactor [8] (asm 0x299f54 lwc1 0x30($16), 0x299f6c sqc2 32($16))
+	float *catchUp = (float *)&this->m_thetaCatchUp;
+	float rate = catchUp[8];
 	float blended[4];
 	for (int i = 0; i < 4; i++) {
 		float diff = vu0_sub(catchUp[i], rotated[i]);
 		blended[i] = vu0_sub(catchUp[i], vu0_mul(diff, rate));
 	}
 	for (int i = 0; i < 4; i++) {
-		catchUp[8 + i] = rotated[i];
+		catchUp[4 + i] = rotated[i];
 		catchUp[i] = blended[i];
 	}
 	MAv4 position = this->m_piVehicle.m_pPointer->GetPosition();

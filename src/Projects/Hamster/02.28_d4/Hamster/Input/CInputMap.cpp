@@ -73,13 +73,13 @@ void CInputMap::Step() {
 struct SButton CInputMap::GetButton(EInputAction eAction) {
 	EInputAction key = eAction;
 	SButton result;
-	auto er = this->m_mButtons.equal_range__c(key);
+	auto er = this->m_mButtons.equal_range(key);
 	struct fixed_list_node_pointers *it = (er.first.debug.ptr == er.second.debug.ptr) ? &this->m_mButtons.m_list.m_end : er.first.debug.ptr;
 	if (it != &this->m_mButtons.m_list.m_end) {
 		using Node = fuz_inline::node_t<decltype(this->m_mButtons.m_list)>;
 		return fuz_inline::value<Node>(it).second;
 	}
-	auto eg = this->m_mGeneric.equal_range__c(key);
+	auto eg = this->m_mGeneric.equal_range(key);
 	IInput *input;
 	if (eg.first.debug.ptr == eg.second.debug.ptr) {
 		// PS2: the end sentinel's +0xc is the m_piDefine word
@@ -97,21 +97,21 @@ struct SButton CInputMap::GetButton(EInputAction eAction) {
 struct CAutoPtr_const_IInput_int_ CInputMap::GetInput(EInputAction eAction) {
 	EInputAction key = eAction;
 	CAutoPtr_const_IInput_int_ result;
-	auto es = this->m_mSticks.equal_range__c(key);
+	auto es = this->m_mSticks.equal_range(key);
 	struct fixed_list_node_pointers *it = (es.first.debug.ptr == es.second.debug.ptr) ? &this->m_mSticks.m_list.m_end : es.first.debug.ptr;
 	if (it != &this->m_mSticks.m_list.m_end) {
 		using Node = fuz_inline::node_t<decltype(this->m_mSticks.m_list)>;
 		result.m_pPointer = fuz_inline::value<Node>(it).second.m_pPointer;
 		return result;
 	}
-	auto eb = this->m_mButtons.equal_range__c(key);
+	auto eb = this->m_mButtons.equal_range(key);
 	it = (eb.first.debug.ptr == eb.second.debug.ptr) ? &this->m_mButtons.m_list.m_end : eb.first.debug.ptr;
 	if (it != &this->m_mButtons.m_list.m_end) {
 		using Node = fuz_inline::node_t<decltype(this->m_mButtons.m_list)>;
 		result.m_pPointer = fuz_inline::value<Node>(it).second.piInput.m_pPointer;
 		return result;
 	}
-	auto eg = this->m_mGeneric.equal_range__c(key);
+	auto eg = this->m_mGeneric.equal_range(key);
 	if (eg.first.debug.ptr == eg.second.debug.ptr) {
 		// PS2: the end sentinel's +0xc is the m_piDefine word
 		result.m_pPointer = reinterpret_cast<IInput *>(this->m_piDefine.m_pPointer);

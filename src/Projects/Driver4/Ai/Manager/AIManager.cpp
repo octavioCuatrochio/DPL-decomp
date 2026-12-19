@@ -699,8 +699,9 @@ void AIManagerClass::step(VehicleSpecificationAutoPtrVectorClass &vehicleSpecifi
 		AP_F4(m_malarkeyPosition.m_Vector)[2] = 0.0f;
 		AP_F4(m_malarkeyPosition.m_Vector)[3] = 1.0f;
 		float smallestAICopCarAIToAIChaseTargetDirectionLengthSquared = BITCAST(float, 0x7f7fffffu);
-		ICopCarAIManager *copCarAIManager = (ICopCarAIManager *)_7hamster_g_aSingletons[0x2a];
 		for (unsigned int theAIChaseManagerIndex = 0; theAIChaseManagerIndex < 3; theAIChaseManagerIndex++) {
+			// PS2 re-reads the singleton on every iteration (asm 0x10a854)
+			ICopCarAIManager *copCarAIManager = (ICopCarAIManager *)_7hamster_g_aSingletons[0x2a];
 			AIChaseManagerClass *AIChaseManagerPtr = copCarAIManager->AIChaseManagerPtr(theAIChaseManagerIndex);
 			if (AIChaseManagerPtr == nullptr) {
 				continue;
@@ -837,7 +838,7 @@ void AIManagerClass::draw(struct CAutoPtr_IViewport_Draw_int_ viewportDrawAutoPt
 		fixed_list_node_pointers *listEnd = &m_AIVehicleList[vehicleTypeIndex].m_end;
 		for (fixed_list_node_pointers *node = listEnd->next; node != listEnd; node = node->next) {
 			AIVehicleClass &aiVehicle = static_cast<fixed_node_AIVehicleClass_fuz__fixed_list_node_pointers_ *>(node)->value;
-			if (aiVehicle.vehicleAutoPtr().m_pPointer != nullptr) {
+			if (aiVehicle.vehicleAutoPtr__c().m_pPointer != nullptr) {
 				continue;
 			}
 			MAv4 vehiclePosition = aiVehicle.position();

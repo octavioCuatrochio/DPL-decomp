@@ -971,7 +971,7 @@ void PropManager::SmashBreakDislodge(struct SmashData &smash_data, struct prop__
 		struct fragment__Physical *frag = smash_data.m_fragment;
 		float ip[4];
 		memcpy(ip, &frag->m_initial_position.m_Vector, sizeof(ip));
-		float p3[4] = {ip[0], ip[1], ip[2], 0.0f};
+		float p3[4] = {vu0_add(0.0f, ip[0]), vu0_add(0.0f, ip[1]), vu0_add(0.0f, ip[2]), 0.0f};   // vadd.xyz vf0+ (asm 0x279b14)
 		struct MAv3 pos3;
 		memcpy(&pos3.m_Vector, p3, sizeof(p3));
 		initial_prop_to_world.initFromQandV3(frag->m_initial_orientation, pos3);
@@ -1011,6 +1011,9 @@ void PropManager::SmashBreakDislodge(struct SmashData &smash_data, struct prop__
 	float axis[4];
 	for (int k = 0; k < 4; ++k) {
 		axis[k] = tq[k] * inv;
+	}
+	for (int k = 0; k < 3; ++k) {
+		axis[k] = vu0_add(0.0f, axis[k]);   // vadd.xyz vf0+ (asm 0x279ca4)
 	}
 	axis[3] = 0.0f;
 	float q = 1.0f / sqrtf((axis[0] * axis[0] + axis[1] * axis[1]) + axis[2] * axis[2]);   // vrsqrt
@@ -1064,17 +1067,20 @@ void PropManager::SmashBreakDislodge(struct SmashData &smash_data, struct prop__
 	memcpy(&orientation.m_Quaternion, A, sizeof(A));
 	struct MAq new_orientation = orientation.slerp(original, t);
 	struct MAv3 ms_pivot;
-	float pv3[4] = {pivot[0], pivot[1], pivot[2], 0.0f};
+	float pv3[4] = {vu0_add(0.0f, pivot[0]), vu0_add(0.0f, pivot[1]), vu0_add(0.0f, pivot[2]), 0.0f};   // vadd.xyz vf0+ (asm 0x279ee0)
 	memcpy(&ms_pivot.m_Vector, pv3, sizeof(pv3));
 	float ws_initial_pivot[4];
 	for (int k = 0; k < 4; ++k) {
 		ws_initial_pivot[k] = M[0][k] * pivot[0] + M[1][k] * pivot[1] + M[2][k] * pivot[2] + M[3][k] * pivot[3];
 	}
+	for (int k = 0; k < 3; ++k) {
+		ws_initial_pivot[k] = vu0_add(0.0f, ws_initial_pivot[k]);   // vadd.xyz vf0+ (asm 0x279f10)
+	}
 	ws_initial_pivot[3] = 0.0f;
 	struct MAv3 rotated = ms_pivot.rotate(new_orientation);
 	float rot[4];
 	memcpy(rot, &rotated.m_Vector, sizeof(rot));
-	float np[4] = {M[3][0], M[3][1], M[3][2], 0.0f};
+	float np[4] = {vu0_add(0.0f, M[3][0]), vu0_add(0.0f, M[3][1]), vu0_add(0.0f, M[3][2]), 0.0f};   // vadd.xyz vf0+ (asm 0x279f38)
 	for (int k = 0; k < 4; ++k) {
 		np[k] = (np[k] + ws_initial_pivot[k]) - rot[k];
 	}

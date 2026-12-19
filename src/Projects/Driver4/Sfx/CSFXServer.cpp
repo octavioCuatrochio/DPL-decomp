@@ -20,7 +20,7 @@ void CSFXServer::Initialise() {
 		freeStack.m_pNext = freeStack.m_pNext + 1;
 	};
 
-	cHeadLights *headLights = new (__builtin_new(sizeof(cHeadLights))) cHeadLights();
+	cHeadLights *headLights = new (operator_new(sizeof(cHeadLights), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x199)) cHeadLights();
 	headLights->m_HLReq.m_pNext = headLights->m_HLReq.m_Stack;
 	headLights->m_cachemaxL = 3.4028234663852886e+38f;
 	headLights->m_bHaveValidCamera = false;
@@ -30,10 +30,10 @@ void CSFXServer::Initialise() {
 	this->m_pHeadLights = headLights;
 	this->m_pHeadLights->Initialise();
 
-	this->m_pNewHeadLights = new (__builtin_new(sizeof(CNewHeadLights))) CNewHeadLights();
+	this->m_pNewHeadLights = new (operator_new(sizeof(CNewHeadLights), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1a1)) CNewHeadLights();
 	this->m_pNewHeadLights->Initialise();
 
-	cBlobShadows *blobShadows = new (__builtin_new(sizeof(cBlobShadows))) cBlobShadows();
+	cBlobShadows *blobShadows = new (operator_new(sizeof(cBlobShadows), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1a9)) cBlobShadows();
 	blobShadows->m_piRTMMC.m_pPointer = nullptr;
 	blobShadows->m_pBucket = nullptr;
 	blobShadows->m_pCarBucket = nullptr;
@@ -41,10 +41,10 @@ void CSFXServer::Initialise() {
 	this->m_pBlobShadows = blobShadows;
 	this->m_pBlobShadows->Initialise();
 
-	this->m_pTracers = new (__builtin_new(sizeof(CSfxTracer))) CSfxTracer();
+	this->m_pTracers = new (operator_new(sizeof(CSfxTracer), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1ad)) CSfxTracer();
 	this->m_pTracers->Initialise();
 
-	this->m_pReticule = new (__builtin_new(sizeof(CSfxReticule))) CSfxReticule();
+	this->m_pReticule = new (operator_new(sizeof(CSfxReticule), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1b3)) CSfxReticule();
 	this->m_pReticule->Initialise();
 
 	// line particles (sparks)
@@ -52,7 +52,7 @@ void CSFXServer::Initialise() {
 	if (this->m_piParticlesLineMC.m_pPointer != nullptr) {
 		this->m_piParticlesLineMC.m_pPointer->BeginParticleGroupCreation();
 		for (int n = 0; n < 16; n++) {
-			pushFree(this->m_FreeSFXSparks, new (__builtin_new(sizeof(CSfxSparks))) CSfxSparks(this->m_piParticlesLineMC));
+			pushFree(this->m_FreeSFXSparks, new (operator_new(sizeof(CSfxSparks), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1c6)) CSfxSparks(this->m_piParticlesLineMC));
 		}
 		this->m_piParticlesLineMC.m_pPointer->EndParticleGroupCreation();
 	}
@@ -62,51 +62,51 @@ void CSFXServer::Initialise() {
 	if (this->m_piParticlesMC.m_pPointer != nullptr) {
 		this->m_piParticlesMC.m_pPointer->BeginParticleGroupCreation();
 		for (int n = 0; n < 6; n++) {
-			pushFree(this->m_FreeSFXDust, new (__builtin_new(sizeof(CSfxWheelDust))) CSfxWheelDust(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXDust, new (operator_new(sizeof(CSfxWheelDust), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1d4)) CSfxWheelDust(this->m_piParticlesMC));
 		}
 		if ((int)((IInitialisationData *)_7hamster_g_aSingletons[0x4e])->GetEra() == 1) {
 			for (int n = 0; n < 6; n++) {
-				pushFree(this->m_FreeSFXLeaves, new (__builtin_new(sizeof(CSfxLeaves))) CSfxLeaves(this->m_piParticlesMC));
+				pushFree(this->m_FreeSFXLeaves, new (operator_new(sizeof(CSfxLeaves), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1e0)) CSfxLeaves(this->m_piParticlesMC));
 			}
 		}
 		for (int n = 0; n < 3; n++) {
-			pushFree(this->m_FreeSFXEngineSmoke, new (__builtin_new(sizeof(CSfxEngineSmoke))) CSfxEngineSmoke(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXEngineSmoke, new (operator_new(sizeof(CSfxEngineSmoke), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1e8)) CSfxEngineSmoke(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 6; n++) {
-			pushFree(this->m_FreeSFXExhaustSmoke, new (__builtin_new(sizeof(CSfxExhaustSmoke))) CSfxExhaustSmoke(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXExhaustSmoke, new (operator_new(sizeof(CSfxExhaustSmoke), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1eb)) CSfxExhaustSmoke(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 6; n++) {
-			pushFree(this->m_FreeSFXWheelSmoke, new (__builtin_new(sizeof(CSfxWheelSmoke))) CSfxWheelSmoke(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXWheelSmoke, new (operator_new(sizeof(CSfxWheelSmoke), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1ee)) CSfxWheelSmoke(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 4; n++) {
-			pushFree(this->m_FreeSFXSplash, new (__builtin_new(sizeof(CSfxSplash))) CSfxSplash(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXSplash, new (operator_new(sizeof(CSfxSplash), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1f1)) CSfxSplash(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 16; n++) {
-			pushFree(this->m_FreeSFXBulletImpact, new (__builtin_new(sizeof(CSfxBulletImpact))) CSfxBulletImpact(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXBulletImpact, new (operator_new(sizeof(CSfxBulletImpact), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1f4)) CSfxBulletImpact(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 6; n++) {
-			pushFree(this->m_FreeSFXExplosion, new (__builtin_new(sizeof(CSfxExplosion))) CSfxExplosion(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXExplosion, new (operator_new(sizeof(CSfxExplosion), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1f7)) CSfxExplosion(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 16; n++) {
-			pushFree(this->m_FreeSFXGunFire, new (__builtin_new(sizeof(CSfxGunSmoke))) CSfxGunSmoke(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXGunFire, new (operator_new(sizeof(CSfxGunSmoke), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1fa)) CSfxGunSmoke(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 4; n++) {
-			pushFree(this->m_FreeSFXDebris, new (__builtin_new(sizeof(CSfxDebris))) CSfxDebris(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXDebris, new (operator_new(sizeof(CSfxDebris), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x1fd)) CSfxDebris(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 1; n++) {
-			pushFree(this->m_FreeSFXDebrisSmoke, new (__builtin_new(sizeof(CSfxDebrisSmoke))) CSfxDebrisSmoke(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXDebrisSmoke, new (operator_new(sizeof(CSfxDebrisSmoke), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x200)) CSfxDebrisSmoke(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 8; n++) {
-			pushFree(this->m_FreeSFXGlassSmash, new (__builtin_new(sizeof(CSfxDebrisGlass))) CSfxDebrisGlass(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXGlassSmash, new (operator_new(sizeof(CSfxDebrisGlass), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x203)) CSfxDebrisGlass(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 1; n++) {
-			pushFree(this->m_FreeSFXSeaSparkles, new (__builtin_new(sizeof(CSfxSeaSparkles))) CSfxSeaSparkles(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXSeaSparkles, new (operator_new(sizeof(CSfxSeaSparkles), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x206)) CSfxSeaSparkles(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 16; n++) {
-			pushFree(this->m_FreeSFXBulletShell, new (__builtin_new(sizeof(CSfxBulletShell))) CSfxBulletShell(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXBulletShell, new (operator_new(sizeof(CSfxBulletShell), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x209)) CSfxBulletShell(this->m_piParticlesMC));
 		}
 		for (int n = 0; n < 1; n++) {
-			pushFree(this->m_FreeSFXHelicopterSmoke, new (__builtin_new(sizeof(CSfxHelicopterSmoke))) CSfxHelicopterSmoke(this->m_piParticlesMC));
+			pushFree(this->m_FreeSFXHelicopterSmoke, new (operator_new(sizeof(CSfxHelicopterSmoke), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x20d)) CSfxHelicopterSmoke(this->m_piParticlesMC));
 		}
 		this->m_piParticlesMC.m_pPointer->EndParticleGroupCreation();
 	}
@@ -123,7 +123,7 @@ void CSFXServer::Initialise() {
 		for (unsigned int id = 3; id != 0xffffffff; id--) {
 			PI_MODEL_HANDLE modelHandle;
 			modelHandle.handle_m = id | 0x43f0000;
-			pushFree(this->m_FreeSFXSkidmark, new (__builtin_new(sizeof(CVSkidmark))) CVSkidmark(modelHandle, createmodel.hMaterial, this->m_piVRTMMC));
+			pushFree(this->m_FreeSFXSkidmark, new (operator_new(sizeof(CVSkidmark), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x222)) CVSkidmark(modelHandle, createmodel.hMaterial, this->m_piVRTMMC));
 		}
 	}
 
@@ -376,7 +376,7 @@ CSFXServer::~CSFXServer() {
 	ShutdownFnFFXPool__H2Z15CSfxBulletShelli16__12nSFXServerFXRt11cFixedStack2ZPviY11T1_v(this->m_FreeSFXBulletShell, this->m_UsedSFXBulletShell);
 	void_nSFXServerFX_ShutdownKeeperFXPool_CSfxHelicopterSmoke__1_(this->m_FreeSFXHelicopterSmoke, this->m_UsedSFXHelicopterSmoke);
 	if (this->m_piParticlesLineMC.m_pPointer != nullptr) {
-		CDeleteRuntimeModelContainer *task = new (__builtin_new(sizeof(CDeleteRuntimeModelContainer))) CDeleteRuntimeModelContainer();
+		CDeleteRuntimeModelContainer *task = new (operator_new(sizeof(CDeleteRuntimeModelContainer), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x49b)) CDeleteRuntimeModelContainer();
 		IModelContainer *container = this->m_piParticlesLineMC.m_pPointer;
 		task->m_piContainer.m_pPointer = container;
 		container->UnRegisterData();
@@ -384,7 +384,7 @@ CSFXServer::~CSFXServer() {
 		this->m_piParticlesLineMC.m_pPointer = nullptr;
 	}
 	if (this->m_piParticlesMC.m_pPointer != nullptr) {
-		CDeleteRuntimeModelContainer *task = new (__builtin_new(sizeof(CDeleteRuntimeModelContainer))) CDeleteRuntimeModelContainer();
+		CDeleteRuntimeModelContainer *task = new (operator_new(sizeof(CDeleteRuntimeModelContainer), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x4a4)) CDeleteRuntimeModelContainer();
 		IModelContainer *container = this->m_piParticlesMC.m_pPointer;
 		task->m_piContainer.m_pPointer = container;
 		container->UnRegisterData();
@@ -392,7 +392,7 @@ CSFXServer::~CSFXServer() {
 		this->m_piParticlesMC.m_pPointer = nullptr;
 	}
 	if (this->m_piVRTMMC.m_pPointer != nullptr) {
-		CDeleteRuntimeModelContainer *task = new (__builtin_new(sizeof(CDeleteRuntimeModelContainer))) CDeleteRuntimeModelContainer();
+		CDeleteRuntimeModelContainer *task = new (operator_new(sizeof(CDeleteRuntimeModelContainer), (char *)"z:/Projects/Driver4/Sfx/CSFXServer.cpp", 0x4b2)) CDeleteRuntimeModelContainer();
 		IModelContainer *container = this->m_piVRTMMC.m_pPointer;
 		task->m_piContainer.m_pPointer = container;
 		container->UnRegisterData();

@@ -21,6 +21,7 @@ static VF rot3(VF r0, VF r1, VF r2, VF v) {
 // obSpringForce 0x34c080): the parent's (angular, linear) velocity, first into the parent's own frame when the
 // parent is the free base (its link 0xc0..0xe0 rows), then by p1's link 0xc0..0xe0 rows; linear += t x angular
 // with t = the link's 0xf0 translation. No parent: both zero.
+static VF xyz0(VF v);
 static void link_parent_vel(OBobject *p1, VF &ang, VF &lin) {
 	OBobject *parent = p1->field_0x1d8->field_0x32c;
 	if (parent == nullptr) {
@@ -43,8 +44,7 @@ static void link_parent_vel(OBobject *p1, VF &ang, VF &lin) {
 	VF r0 = vf_ld(L->field_0xc0), r1 = vf_ld(L->field_0xd0), r2 = vf_ld(L->field_0xe0);
 	ang = rot3(r0, r1, r2, pw);
 	lin = rot3(r0, r1, r2, pv);
-	VF t = vf_ld(L->field_0xf0);
-	t.v[3] = 0.0f;
+	VF t = xyz0(vf_ld(L->field_0xf0));   // vadd.xyz vf0+ (asm 0x34c1a8 obSpringForce, 0x34a9bc obLinkVelocity), w = 0
 	VF c = t;
 	vcross(c, t, ang);
 	c.v[3] = 0.0f;
@@ -179,9 +179,9 @@ void obLinkPosition(OBobject *p1) {
 		memcpy(m + 12, L->field_0x130, 16);
 	}
 	// position = the translation row (w 0)
-	dyn->field_0x0 = m[12];
-	dyn->field_0x4 = m[13];
-	dyn->field_0x8 = m[14];
+	dyn->field_0x0 = vu0_add(0.0f, m[12]);   // vadd vf0+ (asm 0x34a56c)
+	dyn->field_0x4 = vu0_add(0.0f, m[13]);
+	dyn->field_0x8 = vu0_add(0.0f, m[14]);
 	dyn->field_0xc = 0.0f;
 	_dyWakeUp(dyn);
 	// orientation = the quaternion of the rotation rows, normalised (FPU rsqrt.s), then its matrix

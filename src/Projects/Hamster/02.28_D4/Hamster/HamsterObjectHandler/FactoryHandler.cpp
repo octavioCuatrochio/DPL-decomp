@@ -20,7 +20,8 @@ creator_function_return_type hamster__CreateObject(EFactoryType eFactoryID) {
 	auto &handler = ri__singleton_hamster__CWrappableObjectHandler_hamster__EFactoryType__0__334_____get();
 	creators_type *creators = &handler.m_creators[eFactoryID];
 	void *result = (void *)creators->leaf();
-	for (size_t i = 0; i < creators->wrappers.m_size; i++) {
+	size_t count = creators->wrappers.m_size;   // PS2 computes the end pointer once, after leaf() (asm 0x2a5234)
+	for (size_t i = 0; i < count; i++) {
 		result = ((void *(*)(void *))creators->wrappers.m_array[i])(result);
 	}
 	memorylogging_closetag();

@@ -5357,9 +5357,10 @@ void OnFootStateMachine::EnterVehicleMode() {
 		const float *c1 = AP_F4(vehicleM.m_Matrix.col[1]);
 		const float *c2 = AP_F4(vehicleM.m_Matrix.col[2]);
 		const float *c3 = AP_F4(vehicleM.m_Matrix.col[3]);
-		float t0[4] = {c0[0], c1[0], c2[0], c0[3]};
-		float t1[4] = {c0[1], c1[1], c2[1], c1[3]};
-		float t2[4] = {c0[2], c1[2], c2[2], c2[3]};
+		// transpose off-diagonal is vadd vf0+ (asm 0x256a0c-0x256a5c)
+		float t0[4] = {c0[0], vu0_add(0.0f, c1[0]), vu0_add(0.0f, c2[0]), c0[3]};
+		float t1[4] = {vu0_add(0.0f, c0[1]), c1[1], vu0_add(0.0f, c2[1]), c1[3]};
+		float t2[4] = {vu0_add(0.0f, c0[2]), vu0_add(0.0f, c1[2]), c2[2], c2[3]};
 		CharacterData *data = this->m_data;
 		float d[4];
 		for (int i = 0; i < 4; i++) {
@@ -6677,9 +6678,10 @@ void OnFootStateMachine::SetExitVehicleMode() {
 			const float *c1 = AP_F4(m.m_Matrix.col[1]);
 			const float *c2 = AP_F4(m.m_Matrix.col[2]);
 			const float *c3 = AP_F4(m.m_Matrix.col[3]);
-			float t0[4] = {c0[0], c1[0], c2[0], c0[3]};
-			float t1[4] = {c0[1], c1[1], c2[1], c1[3]};
-			float t2[4] = {c0[2], c1[2], c2[2], c2[3]};
+			// transpose off-diagonal is vadd vf0+ (asm 0x2592a4-0x25933c)
+			float t0[4] = {c0[0], vu0_add(0.0f, c1[0]), vu0_add(0.0f, c2[0]), c0[3]};
+			float t1[4] = {vu0_add(0.0f, c0[1]), c1[1], vu0_add(0.0f, c2[1]), c1[3]};
+			float t2[4] = {vu0_add(0.0f, c0[2]), vu0_add(0.0f, c1[2]), c2[2], c2[3]};
 			for (int i = 0; i < 4; i++) {
 				AP_F4(data->m_requestedOffset.m_Vector)[i] = ((t0[i] * w[0] + t1[i] * w[1]) + t2[i] * w[2]) + c3[i] * w[3];
 			}

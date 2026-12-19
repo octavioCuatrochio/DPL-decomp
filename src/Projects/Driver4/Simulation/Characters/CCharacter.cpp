@@ -1304,8 +1304,9 @@ void CCharacter::DrawCrossHair(struct CAutoPtr_IViewport_Draw_int_ piViewport, M
 			CAutoPtr_IHandling_int_ handling = m_data.m_vehicle.m_pPointer->GetHandling();
 			exclude = static_cast<IHandlingInternal *>(handling.m_pPointer)->GetPhysicsObject();
 		}
-		AP_SET4(checkParams.point.m_Vector, AP_F4(basePosition.m_Vector)[0], AP_F4(basePosition.m_Vector)[1], AP_F4(basePosition.m_Vector)[2], 0.0f);
-		AP_SET4(checkParams.direction.m_Vector, AP_F4(direction.m_Vector)[0], AP_F4(direction.m_Vector)[1], AP_F4(direction.m_Vector)[2], 0.0f);
+		// vadd vf0+ (asm 0x227e84, 0x227e94)
+		AP_SET4(checkParams.point.m_Vector, vu0_add(0.0f, AP_F4(basePosition.m_Vector)[0]), vu0_add(0.0f, AP_F4(basePosition.m_Vector)[1]), vu0_add(0.0f, AP_F4(basePosition.m_Vector)[2]), 0.0f);
+		AP_SET4(checkParams.direction.m_Vector, vu0_add(0.0f, AP_F4(direction.m_Vector)[0]), vu0_add(0.0f, AP_F4(direction.m_Vector)[1]), vu0_add(0.0f, AP_F4(direction.m_Vector)[2]), 0.0f);
 		checkParams.exclude = exclude;
 		if (0.0f < range) {
 			checkParams.length = range;
@@ -2858,7 +2859,8 @@ void CCharacter::SubtractDamage(float amount, bool useArmour) {
 			memset(&collision_result, 0, sizeof(collision_result));
 			PHLineCollisionParameters params;
 			memset(&params, 0, sizeof(params));
-			AP_SET4(params.point.m_Vector, AP_F4(mat.m_Matrix.col[3])[0], AP_F4(mat.m_Matrix.col[3])[1], AP_F4(mat.m_Matrix.col[3])[2], 0.0f);
+			// vadd vf0+ (asm 0x22b42c)
+			AP_SET4(params.point.m_Vector, vu0_add(0.0f, AP_F4(mat.m_Matrix.col[3])[0]), vu0_add(0.0f, AP_F4(mat.m_Matrix.col[3])[1]), vu0_add(0.0f, AP_F4(mat.m_Matrix.col[3])[2]), 0.0f);
 			AP_SET4(params.direction.m_Vector, 0.0f, -1.0f, 0.0f, 0.0f);
 			params.length = 10.0f;
 			params.lineCheck = 0x20;
@@ -3218,7 +3220,8 @@ struct MAm4 CCharacter::GetAnimatedAttachedMatrix(MAreal sf, MAreal tsf) {
 		AP_SET4(qAnimatedRootOffset.m_Quaternion, q[0] * invLen, q[1] * invLen, q[2] * invLen, q[3] * invLen);
 		if (m_data.m_bAnimateRootInWorld == true) {
 			MAv3 v;
-			AP_SET4(v.m_Vector, AP_F4(m4Matrix.m_Matrix.col[3])[0], AP_F4(m4Matrix.m_Matrix.col[3])[1], AP_F4(m4Matrix.m_Matrix.col[3])[2], 0.0f);
+			// vadd vf0+ (asm 0x22bf64)
+			AP_SET4(v.m_Vector, vu0_add(0.0f, AP_F4(m4Matrix.m_Matrix.col[3])[0]), vu0_add(0.0f, AP_F4(m4Matrix.m_Matrix.col[3])[1]), vu0_add(0.0f, AP_F4(m4Matrix.m_Matrix.col[3])[2]), 0.0f);
 			MAm4 result;
 			memset(&result, 0, sizeof(result));
 			result.initFromQandV3(qAnimatedRootOffset, v);
@@ -3708,7 +3711,8 @@ void CCharacter::PlayerToPhysicsCollisions() {
 			params.m_collision_params.m_object_types = ePHOTAll;
 			AP_F4(params.m_collision_params.m_position.m_Vector)[1] = cp[1] + 1.05f;
 			AP_F4(params.m_collision_params.m_position.m_Vector)[2] = cp[2];
-			AP_SET4(params.m_collision_params.m_in.point.m_Vector, cp[0], cp[1], cp[2], 0.0f);
+			// vadd vf0+ (asm 0x22d264)
+			AP_SET4(params.m_collision_params.m_in.point.m_Vector, vu0_add(0.0f, cp[0]), vu0_add(0.0f, cp[1]), vu0_add(0.0f, cp[2]), 0.0f);
 			params.m_collision_params.m_in.exclude = pExclude;
 			params.m_collision_params.m_height = 1.3f;
 			params.m_collision_params.m_exclude = pExclude;
@@ -3813,9 +3817,10 @@ void CCharacter::PlayerToPhysicsCollisions() {
 		AP_F4(params.m_collision_params.m_position.m_Vector)[0] = ccp[0];
 		AP_F4(params.m_collision_params.m_position.m_Vector)[1] = ccp[1] + 1.05f;
 		AP_F4(params.m_collision_params.m_position.m_Vector)[2] = ccp[2];
-		AP_SET4(params.m_position.m_Vector, ccp[0], ccp[1], ccp[2], 0.0f);
-		AP_SET4(params.m_velocity.m_Vector, step[0], step[1], step[2], 0.0f);
-		AP_SET4(params.m_collision_params.m_in.point.m_Vector, ccp[0], ccp[1], ccp[2], 0.0f);
+		// vadd vf0+ (asm 0x22d668 ccp, 0x22d628 step)
+		AP_SET4(params.m_position.m_Vector, vu0_add(0.0f, ccp[0]), vu0_add(0.0f, ccp[1]), vu0_add(0.0f, ccp[2]), 0.0f);
+		AP_SET4(params.m_velocity.m_Vector, vu0_add(0.0f, step[0]), vu0_add(0.0f, step[1]), vu0_add(0.0f, step[2]), 0.0f);
+		AP_SET4(params.m_collision_params.m_in.point.m_Vector, vu0_add(0.0f, ccp[0]), vu0_add(0.0f, ccp[1]), vu0_add(0.0f, ccp[2]), 0.0f);
 		characterGroundCollided = this->DoCollisions(params, characterWorldCollisionResult, i == 0); // vtable[77]
 		if (!bResolved) {
 			if (params.m_collision_type == ccmOBJECT_COLLISION_ONLY) {
@@ -3977,7 +3982,8 @@ void CCharacter::PlebsToPhysicsCollisions() {
 		params.m_fBallistic_collision_elasticity = kPlebBallisticElasticity;
 		params.m_collision_params.m_collision_quality = eCheapCollision;
 		AP_F4(params.m_collision_params.m_position.m_Vector)[1] = cp[1] + 1.05f;
-		AP_SET4(params.m_collision_params.m_in.point.m_Vector, cp[0], cp[1], cp[2], 0.0f);
+		// vadd vf0+ (asm 0x22dd7c)
+		AP_SET4(params.m_collision_params.m_in.point.m_Vector, vu0_add(0.0f, cp[0]), vu0_add(0.0f, cp[1]), vu0_add(0.0f, cp[2]), 0.0f);
 		AP_F4(params.m_collision_params.m_position.m_Vector)[2] = cp[2];
 		params.m_collision_params.m_height = 1.3f;
 		params.m_collision_params.m_radius = 0.4f;

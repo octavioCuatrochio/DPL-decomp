@@ -10,7 +10,8 @@ void CLifeNodeFactory::CreateNodes() {
 	// raw_data<SNodeDefinitionsHeader, NodeEntry>: int count header, then 12-byte entries
 	char *base = (char *)this->m_pData;
 	struct NodeEntry *entry = (struct NodeEntry *)(base + 4);
-	while (entry != (struct NodeEntry *)((char *)this->m_pData + *(int *)this->m_pData * 12 + 4)) {
+	// PS2 keeps the m_pData pointer read once (stack 0x0) and re-reads only the count each pass (asm 0x1a5354)
+	while (entry != (struct NodeEntry *)(base + *(int *)base * 12 + 4)) {
 		this->CreateNode(*entry);
 		entry = entry + 1;
 	}

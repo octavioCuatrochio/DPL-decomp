@@ -720,7 +720,7 @@ struct CAutoPtr_IVehicle_int_ CVehicleManager::CreateVehicle(tVehicleModelUID eT
 	memcpy(pos, AP_F4(position.m_Vector), sizeof(pos));
 	MAq q;
 	float *qf = AP_F4(q.m_Quaternion);
-	qf[0] = 0.0f; qf[1] = s; qf[2] = 0.0f; qf[3] = c;
+	qf[0] = 0.0f; qf[1] = vu0_add(0.0f, s); qf[2] = 0.0f; qf[3] = c;   // vaddx.y vf0+ (asm 0x2fb9e4)
 	auto axisQuat = [&](const float axis[4]) {
 		float l2 = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];
 		float rs = 1.0f / __builtin_sqrtf(l2);   // vrsqrt
@@ -760,8 +760,8 @@ struct CAutoPtr_IVehicle_int_ CVehicleManager::CreateVehicle(tVehicleModelUID eT
 		float fWaterHeight = 0.0f;
 		float seaLevel = 0.0f;
 		MAv2 at;
-		at.m_Vector.v[0] = pos[0];
-		at.m_Vector.v[1] = pos[2];
+		at.m_Vector.v[0] = vu0_add(0.0f, pos[0]);   // vadd vf0+ (asm 0x2fba5c)
+		at.m_Vector.v[1] = vu0_add(0.0f, pos[2]);
 		CWaterManager *water = (CWaterManager *)_7hamster_g_aSingletons[0x41];
 		if (water->IsWaterPresent(at, fWaterHeight)) {
 			seaLevel = ((CWaterManager *)_7hamster_g_aSingletons[0x41])->GetSeaLevel();
@@ -783,7 +783,7 @@ struct CAutoPtr_IVehicle_int_ CVehicleManager::CreateVehicle(tVehicleModelUID eT
 			for (int k = 0; k < 4; k++) {
 				pos[k] = pos[k] + nrm[k] * rh;
 			}
-			float axis[4] = {nrm[0], nrm[1], nrm[2], 0.0f};
+			float axis[4] = {vu0_add(0.0f, nrm[0]), vu0_add(0.0f, nrm[1]), vu0_add(0.0f, nrm[2]), 0.0f};   // vadd vf0+ (asm 0x2fbb84)
 			axisQuat(axis);
 			snapPhysics = false;
 		}
@@ -793,7 +793,8 @@ struct CAutoPtr_IVehicle_int_ CVehicleManager::CreateVehicle(tVehicleModelUID eT
 		memset(&params, 0, sizeof(params));
 		params.exclude = nullptr;
 		float *pt = AP_F4(params.point.m_Vector);
-		pt[0] = pos[0]; pt[1] = pos[1] + 1.0f; pt[2] = pos[2]; pt[3] = 0.0f;
+		// vadd vf0+ (asm 0x2fbc30)
+		pt[0] = vu0_add(0.0f, pos[0]); pt[1] = pos[1] + 1.0f; pt[2] = vu0_add(0.0f, pos[2]); pt[3] = 0.0f;
 		float *dir = AP_F4(params.direction.m_Vector);
 		dir[0] = 0.0f; dir[1] = -1.0f; dir[2] = 0.0f; dir[3] = 0.0f;
 		params.length = 6.0f;

@@ -42,8 +42,8 @@ NitroOverlay::NitroOverlay(struct COverlays *pcOverlays, int *pIDs, float fScala
 	this->m_bEnabled = false;
 	this->m_nOverlays = count;
 	this->m_pLED = led;
-	this->m_pOverlays = new SGameOverlayGraphic *[(unsigned int)count];
-	MAv4 *colours = new MAv4[(unsigned int)count];
+	this->m_pOverlays = (SGameOverlayGraphic **)operator_new___((unsigned int)count * sizeof(SGameOverlayGraphic *), (char *)"z:/Projects/Driver4/Overlays/NitroOverlay.cpp", 0x24);
+	MAv4 *colours = (MAv4 *)operator_new___((unsigned int)count * sizeof(MAv4), (char *)"z:/Projects/Driver4/Overlays/NitroOverlay.cpp", 0x26);
 	this->m_pColours = colours;
 	if (0 < count) {
 		for (int i = 0; i < count; ++i) {
@@ -89,10 +89,10 @@ void NitroOverlay::Update() {
 // 0x1f9110 NitroOverlay::~NitroOverlay
 NitroOverlay::~NitroOverlay() {
   if (this->m_pColours != nullptr) {
-    delete[] this->m_pColours;
+    __builtin_vec_delete(this->m_pColours);
   }
   if (this->m_pOverlays != nullptr) {
-    delete[] this->m_pOverlays;
+    __builtin_vec_delete(this->m_pOverlays);
   }
   if (this->m_pcValue != nullptr) {
     delete (this->m_pcValue);

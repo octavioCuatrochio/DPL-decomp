@@ -275,6 +275,8 @@ void CCarHandling::SendManipulationPacket(struct SVehicleManipulationPacket &rPa
 		thrust = thrust * scale;
 	}
 	float fAutoBurnout = 0.0f;
+	// dpl.h limit: PS2 VehicleCannotBurnout returns the raw tweak byte 0xca (lbu) and this site tests it with xori 1
+	// (asm 0x2d6ba4: "!= 1"); the bool return here makes a byte >= 2 mean "cannot burnout" instead of "can".
 	if (IsAIPriority(hd.mypri) && fabsf(burnout) < 1e-05f && !this->m_piSpecification.m_pPointer->VehicleCannotBurnout()) {
 		bool rev = false;
 		if (this->GetSpeed() < 0.0f) { // virtual (vtable slot 7)

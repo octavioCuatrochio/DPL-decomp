@@ -259,12 +259,28 @@ void CWaterManager::Initialise() {
 		AP_SET4(colour.m_Vector, r, g, b, a);
 	};
 
-	this->m_WaterVisibilityBoundingBoxes[0] = DebugBox(152.0f, 15.317f, 18.0f);
+	{
+		// PS2: the DebugBox ctor is inlined here (fields + SetVerts on a stack temporary), then copied in
+		DebugBox box;
+		box.m_fXWidth = 152.0f;
+		box.m_fYHeight = 15.317f;
+		box.m_fZLength = 18.0f;
+		box.SetVerts(152.0f, 15.317f, 18.0f);
+		this->m_WaterVisibilityBoundingBoxes[0] = box;
+	}
 	setIdentity(this->m_m4WaterVisibilityBoundingBoxTransforms[0]);
 	AP_SET4(this->m_m4WaterVisibilityBoundingBoxTransforms[0].m_Matrix.col[3], -300.0f, -2.0f, 144.0f, 1.0f);
 	setColour(this->m_v4WaterVisibilityBoxColours[0], 1.0f, 0.0f, 0.0f, 1.0f);
 
-	this->m_WaterVisibilityBoundingBoxes[1] = DebugBox(32.998f, 7.0f, 55.245f);
+	{
+		// PS2: the DebugBox ctor is inlined here (fields + SetVerts on a stack temporary), then copied in
+		DebugBox box;
+		box.m_fXWidth = 32.998f;
+		box.m_fYHeight = 7.0f;
+		box.m_fZLength = 55.245f;
+		box.SetVerts(32.998f, 7.0f, 55.245f);
+		this->m_WaterVisibilityBoundingBoxes[1] = box;
+	}
 	setIdentity(this->m_m4WaterVisibilityBoundingBoxTransforms[1]);
 	AP_SET4(this->m_m4WaterVisibilityBoundingBoxTransforms[1].m_Matrix.col[3], -352.001f, -3.5f, 1559.0f, 1.0f);
 	setColour(this->m_v4WaterVisibilityBoxColours[1], 1.0f, 0.0f, 0.0f, 1.0f);

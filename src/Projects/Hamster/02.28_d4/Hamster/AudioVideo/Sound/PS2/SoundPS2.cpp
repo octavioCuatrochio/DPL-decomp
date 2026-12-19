@@ -303,11 +303,11 @@ LAB_002add84:
   pCVar6 = &this->m_cCmdPacket;
   volOverride = false;
   iVar10 = 0;
-  // the four output volumes (asm 0x2add84): cvt.w(m_volumes[k] (* the volume factor for 0 and 2) * 32767)
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020000, sndCvtW(this->m_volumes[0] * (this->m_fVolumeFactor).value * 32767.0f));
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020001, sndCvtW(this->m_volumes[1] * 32767.0f));
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020002, sndCvtW(this->m_volumes[2] * (this->m_fVolumeFactor).value * 32767.0f));
-  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020003, sndCvtW(this->m_volumes[3] * 32767.0f));
+  // the four output volumes (asm 0x2add84): cvt.w(m_volumes[k] (* the volume factor for 0 and 2) * 16383; constant 0x467ffc00 at asm 0x2add8c)
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020000, sndCvtW(this->m_volumes[0] * (this->m_fVolumeFactor).value * 16383.0f));
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020001, sndCvtW(this->m_volumes[1] * 16383.0f));
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020002, sndCvtW(this->m_volumes[2] * (this->m_fVolumeFactor).value * 16383.0f));
+  ((CCmdPacket *)(pCVar6))->CCmdPacket::AddCommand(0xc020003, sndCvtW(this->m_volumes[3] * 16383.0f));
   for (iVar10 = 0; iVar10 < 0x96; iVar10++) {
     this_00 = &this->m_cnl[iVar10];
     if (this_00->m_flags != 0) {
@@ -343,21 +343,21 @@ bool CSound::SetReverb(EReverbMode mode, float fDepth, float fDelay, float fFeed
   if (this->m_bInitialised == false) {
     return false;
   }
-  iVar2 = (int)(fDepth * 16383.0f);
+  iVar2 = sndCvtW(fDepth * 16383.0f);   // cvt.w.s saturates (PS2)
   if (iVar2 < 0) {
     iVar2 = 0;
   }
   else if (0x3fff < iVar2) {
     iVar2 = 0x3fff;
   }
-  iVar3 = (int)(fDelay * 127.0f);
+  iVar3 = sndCvtW(fDelay * 127.0f);
   if (iVar3 < 0) {
     iVar3 = 0;
   }
   else if (0x7f < iVar3) {
     iVar3 = 0x7f;
   }
-  iVar4 = (int)(fFeedback * 127.0f);
+  iVar4 = sndCvtW(fFeedback * 127.0f);
   if (iVar4 < 0) {
     iVar4 = 0;
   }

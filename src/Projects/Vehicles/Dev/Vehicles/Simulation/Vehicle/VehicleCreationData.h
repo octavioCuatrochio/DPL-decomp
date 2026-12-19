@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/VehicleCreationData.h
 // Bodies: python3 -I tools/agent.py body Projects/Vehicles/Dev/Vehicles/Simulation/Vehicle/VehicleCreationData.h
 #include "dpl.h"
+#include "vu0_math.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -13,9 +14,10 @@ static void svc_angular_momentum_from_velocity(PHobject *pObj, const float *av, 
 	float *c1 = AP_F4(M.m_Matrix.col[1]);
 	float *c2 = AP_F4(M.m_Matrix.col[2]);
 	MAm3 RoT;
-	AP_SET4(RoT.m_Matrix.col[0], c0[0], c1[0], c2[0], c0[3]);
-	AP_SET4(RoT.m_Matrix.col[1], c0[1], c1[1], c2[1], c1[3]);
-	AP_SET4(RoT.m_Matrix.col[2], c0[2], c1[2], c2[2], c2[3]);
+	// transpose off-diagonal is vadd vf0+ (asm 0x3d06c0-0x3d0700 Set, 0x3d1044-0x3d1084 Get)
+	AP_SET4(RoT.m_Matrix.col[0], c0[0], vu0_add(0.0f, c1[0]), vu0_add(0.0f, c2[0]), c0[3]);
+	AP_SET4(RoT.m_Matrix.col[1], vu0_add(0.0f, c0[1]), c1[1], vu0_add(0.0f, c2[1]), c1[3]);
+	AP_SET4(RoT.m_Matrix.col[2], vu0_add(0.0f, c0[2]), vu0_add(0.0f, c1[2]), c2[2], c2[3]);
 	MAm3 Ro = M;
 	float *tensor = phObjectMassTensor(pObj);
 	MAm3 IT;

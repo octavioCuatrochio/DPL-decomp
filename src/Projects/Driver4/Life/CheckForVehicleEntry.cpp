@@ -30,7 +30,8 @@ bool CheckVehicleEntryTargetByCylinder(struct CAutoPtr_const_ICharacter_int_ piC
 		struct PHCylinderCollisionParams cylinderParams;
 		struct PHCylinderCollisionResult cylinderResult;
 		cylinderParams.m_objects_types = (EPhysicsObjectTypes)7;
-		AP_SET4(cylinderParams.m_position.m_Vector, target[0], target[1], target[2], 0.0f);
+		// vadd vf0+ (asm 0x1809a0)
+		AP_SET4(cylinderParams.m_position.m_Vector, vu0_add(0.0f, target[0]), vu0_add(0.0f, target[1]), vu0_add(0.0f, target[2]), 0.0f);
 		cylinderParams.m_height = BITCAST(float, 0x3f266666u);   // 0.65
 		cylinderParams.m_radius = BITCAST(float, 0x3ecccccdu);   // 0.4
 		cylinderParams.m_collision = cylinderCollisionResult;
@@ -70,8 +71,9 @@ bool CheckVehicleEntryTargetByCylinder(struct CAutoPtr_const_ICharacter_int_ piC
 	}
 	struct MAv3 cylinderCentre;
 	struct PHWorlCollisionResult cylinderResult;
-	AP_SET4(cylinderCentre.m_Vector, target[0], target[1], target[2], 0.0f);
-	AP_SET4(cylinderResult.position.m_Vector, target[0], target[1], target[2], 0.0f);   // PS2: w lane is stale vf1.w
+	// vadd vf0+ (asm 0x180b78)
+	AP_SET4(cylinderCentre.m_Vector, vu0_add(0.0f, target[0]), vu0_add(0.0f, target[1]), vu0_add(0.0f, target[2]), 0.0f);
+	AP_SET4(cylinderResult.position.m_Vector, vu0_add(0.0f, target[0]), vu0_add(0.0f, target[1]), vu0_add(0.0f, target[2]), 0.0f);   // PS2: w lane is stale vf1.w
 	AP_F4(cylinderCentre.m_Vector)[1] = AP_F4(cylinderCentre.m_Vector)[1] + BITCAST(float, 0x3f866666u);   // + 1.05
 	BPStaticOverlaps *overlaps = piCharacter.m_pPointer->GetBPStaticOverlaps();
 	if (phCylinderCollisionWithWorld(g_physics_engine, &cylinderCentre, BITCAST(float, 0x3f266666u), BITCAST(float, 0x3ecccccdu),

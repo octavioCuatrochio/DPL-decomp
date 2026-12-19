@@ -1027,6 +1027,7 @@ void AIPedestrianManager::step() {
 	}
 	CAutoPtr_IPlayer_int_ m_piPlayer;
 	m_piPlayer.m_pPointer = nullptr;
+	lifeSystem = (CLifeSystem *)_7hamster_g_aSingletons[0xa8];  // PS2 re-reads the singleton here (asm 0x151cc4)
 	if (lifeSystem->GetNumberOfPlayers() != 0) {
 		m_piPlayer.m_pPointer = lifeSystem->GetPlayer((EPlayer)0);
 		if (m_piPlayer.m_pPointer != nullptr) {

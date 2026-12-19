@@ -2,6 +2,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Life/LifePostCollisionCallback.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Life/LifePostCollisionCallback.cpp
 #include "dpl.h"
+#include "vu0_math.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -205,7 +206,7 @@ void PostCollisionCB(PHbaseObj *object, PHbaseObj *collidedObject, PHcollisionFr
 	for (int k = 0; k < 4; k++) d[k] = d[k] * q;
 	alignas(16) struct MAv3 posArg, dirArg;
 	{
-		float pa[4] = {pos[0], pos[1], pos[2], 0.0f};
+		float pa[4] = {vu0_add(0.0f, pos[0]), vu0_add(0.0f, pos[1]), vu0_add(0.0f, pos[2]), 0.0f};   // vadd.xyz vf0+ (asm 0x188d2c)
 		memcpy(&posArg, pa, 16);
 		memcpy(&dirArg, d, 16);
 	}

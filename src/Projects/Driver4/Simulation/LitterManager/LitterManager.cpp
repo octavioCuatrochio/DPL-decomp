@@ -3,6 +3,7 @@
 // bucket: manual   PS2 file: Projects/Driver4/Simulation/LitterManager/LitterManager.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/LitterManager/LitterManager.cpp
 #include "dpl.h"
+#include "vu0_math.h"
 #include "ps2_data.h"
 #include "autoport.h"
 #include "autoport_extra.h"
@@ -405,7 +406,8 @@ void LitterManager::Draw(struct CAutoPtr_IViewport_Draw_int_ piViewport, MAm4ref
 		inst->hModel = litter.model->handle;
 		const float *v = AP_F4(litter.velocity);
 		struct MAv3 pos;
-		AP_SET4(pos, p[0] - v[0] * one_minus_step_fraction, p[1] - v[1] * one_minus_step_fraction, p[2] - v[2] * one_minus_step_fraction, 0.0f);
+		// vadd.xyz vf0+ after the subtraction (-0 -> +0; asm 0x288190)
+		AP_SET4(pos, vu0_add(0.0f, p[0] - v[0] * one_minus_step_fraction), vu0_add(0.0f, p[1] - v[1] * one_minus_step_fraction), vu0_add(0.0f, p[2] - v[2] * one_minus_step_fraction), 0.0f);
 		struct MAm4 result;
 		memset(&result, 0, sizeof(result));
 		result.initFromQandV3(litter.rotation, pos);

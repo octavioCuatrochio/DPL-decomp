@@ -13,10 +13,11 @@ static void obSetSpatial(MAvs *sv, const float *lin, const float *ang) {
 	memcpy(sv, lin, 16);
 	memcpy((unsigned char *)sv + 16, ang, 16);
 }
-// d.xyz = col0 * v.x + col1 * v.y + col2 * v.z (VU ACC chain starting at 0)
+// d.xyz = col0 * v.x + col1 * v.y + col2 * v.z: vsuba ACC=0 is dead, vmulax overwrites ACC, so no 0+ term
+// (asm 0x3592b0, 0x359494)
 static void obMulCols(float *d, const float *c0, const float *c1, const float *c2, const float *v) {
 	for (int i = 0; i < 3; i++) {
-		d[i] = vu0_add(vu0_add(vu0_add(0.0f, vu0_mul(c0[i], v[0])), vu0_mul(c1[i], v[1])), vu0_mul(c2[i], v[2]));
+		d[i] = vu0_add(vu0_add(vu0_mul(c0[i], v[0]), vu0_mul(c1[i], v[1])), vu0_mul(c2[i], v[2]));
 	}
 }
 static bool obIsMultiBody(OBobject *o) {
@@ -82,9 +83,10 @@ void obApplyImpulse(OBobject *p1, struct MAv3 *p2, struct MAv3 *p3) {
 		const float *r0 = &dyn->field_0x70;
 		const float *r1 = &dyn->field_0x80;
 		const float *r2 = &dyn->field_0x90;
-		const float c0[4] = {r0[0], r1[0], r2[0], r0[3]};
-		const float c1[4] = {r0[1], r1[1], r2[1], r1[3]};
-		const float c2[4] = {r0[2], r1[2], r2[2], r2[3]};
+		// transpose: the off-diagonal moves are vadd/vaddx vf0+ (-0 -> +0; asm 0x359438-0x359484)
+		const float c0[4] = {r0[0], vu0_add(0.0f, r1[0]), vu0_add(0.0f, r2[0]), r0[3]};
+		const float c1[4] = {vu0_add(0.0f, r0[1]), r1[1], vu0_add(0.0f, r2[1]), r1[3]};
+		const float c2[4] = {vu0_add(0.0f, r0[2]), vu0_add(0.0f, r1[2]), r2[2], r2[3]};
 		float lin[4], ang[4];
 		obMulCols(lin, c0, c1, c2, imp);
 		lin[3] = imp[3];

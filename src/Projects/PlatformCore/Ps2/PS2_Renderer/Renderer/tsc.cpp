@@ -916,7 +916,7 @@ struct DmaEntry *Texture::addVQ2(struct DmaBuffer *buffer, struct DmaEntry *geom
 		uint32_t tbw = wk >> 7;
 		uint64 t = tscSx((tscLoadAddr(this, k) << 5) + vram6) | ((uint64)(uint32_t)tscMaxW(2, (int32_t)tbw) << 14) | 0x1300000
 			| (tscSx((uint32_t)(tt & 0xf) - prev - 2) << 26) | (tscSx((uint32_t)(tt >> 4) - prev - 2) << 30)
-			| (1ull << 34) | (1ull << 35) | thField | (1ull << 61);
+			| (1ull << 34) | (1ull << 35) | (tscSx(cbp) << 37) | (1ull << 61);   // CBP: $11 = $5 = sx(cbp) << 37 (asm 0x31c86c, 0x31c8b8)
 		uint64 mip = (uint64)(uint32_t)tscMaxW(1, (int32_t)tbw) << 16;
 		wk >>= 1;
 		tscW64(out, 0, t);

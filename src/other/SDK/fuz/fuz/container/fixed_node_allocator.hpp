@@ -265,7 +265,12 @@ struct fixed_list_node_pointers *fuz__fixed_node_allocator_AI__Civilian__Journey
 	// struct AI__Civilian__Journey__RoadNormalLaneSegmentClass &val;
 	// struct AI__Civilian__Journey__RoadNormalLaneSegmentClass &_ctor_arg;
 	// struct SegmentClass &_ctor_arg;
-	// Hand-written from the asm (0x3d9ad0): copy-construct the value into the node.
+	// Hand-written from the asm (0x3d9ad0): full (16 nodes) -> the PS2 halts in a break 0,1 loop; else copy-construct.
+	if (this->m_size == 16) {
+		do {
+			__builtin_trap() /* break 1 */;
+		} while (true);
+	}
 	return FNA_COPY(struct AI__Civilian__Journey__RoadNormalLaneSegmentClass);
 }
 
@@ -280,7 +285,12 @@ struct fixed_list_node_pointers *fuz__fixed_node_allocator_AI__Civilian__Journey
 	// struct AI__Civilian__Journey__RoadNormalLaneJunctionExitSegmentClass &val;
 	// struct AI__Civilian__Journey__RoadNormalLaneJunctionExitSegmentClass &_ctor_arg;
 	// struct SegmentClass &_ctor_arg;
-	// Hand-written from the asm (0x3d9c58): copy-construct the value into the node.
+	// Hand-written from the asm (0x3d9c58): full (16 nodes) -> the PS2 halts in a break 0,1 loop; else copy-construct.
+	if (this->m_size == 16) {
+		do {
+			__builtin_trap() /* break 1 */;
+		} while (true);
+	}
 	return FNA_COPY(struct AI__Civilian__Journey__RoadNormalLaneJunctionExitSegmentClass);
 }
 

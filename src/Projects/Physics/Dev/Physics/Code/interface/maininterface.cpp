@@ -1237,7 +1237,8 @@ int phBoxPrimitiveCollisionWithWorld(PHengine *p1, struct MAm4 *p2, PHbaseObj **
 				mmCollisionDetection(&obj, objB, &cp);
 				if (*(const int *)&cp->field_0x34 != 0 && (int)cp->field_0x44 != p1->field_0x218) {
 					memcpy(&res->normal, &cp->field_0x20, 16);
-					VF pos = vf_make(trans[0], trans[1], trans[2], 0.0f);
+					// vadd vf0+ (asm 0x33e324)
+					VF pos = vf_make(vu0_add(0.0f, trans[0]), vu0_add(0.0f, trans[1]), vu0_add(0.0f, trans[2]), 0.0f);
 					vadd(pos, pos, vf_ld(&cp->field_0x0), VXYZW);
 					vf_st((float *)&res->position, pos);
 					if ((pair->m_pairFlags & 3) != 2) {
@@ -1267,7 +1268,8 @@ int phBoxPrimitiveCollisionWithWorld(PHengine *p1, struct MAm4 *p2, PHbaseObj **
 	                                        &tcp) != 5)
 		return count;
 	memcpy(&res->normal, &tcp.field_0x20, 16);
-	VF pos = vf_make(trans[0], trans[1], trans[2], 0.0f);
+	// vadd vf0+ (asm 0x33e3c8)
+	VF pos = vf_make(vu0_add(0.0f, trans[0]), vu0_add(0.0f, trans[1]), vu0_add(0.0f, trans[2]), 0.0f);
 	vadd(pos, pos, vf_ld(&tcp.field_0x0), VXYZW);
 	res->collisionStatic = nullptr;
 	res->collisionObject = nullptr;

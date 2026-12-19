@@ -265,6 +265,7 @@ void fuz__fixed_list_AICopCarCoordinatorBehaviourStepClass__6__ri__fuz_container
 
 // 0x393650 fuz::fixed_list<EWeapons, 5, ri::fuz_container_failure_policy>::remove
 void fuz__fixed_list_EWeapons__5__ri__fuz_container_failure_policy_::remove(EWeapons &val) {
+	using Node = fuz_inline::node_t<std::remove_reference_t<decltype(*this)>>;
 	// locals in the PS2 build (incl. inlined callees):
 	// struct fixed_list_iterator_fuz__fixed_node_allocator_EWeapons_5_fuz__fixed_list_node_pointers_ri__fuz_container_failure_policy___ i;
 	// struct fixed_list_node_pointers *ptrs;
@@ -277,9 +278,8 @@ void fuz__fixed_list_EWeapons__5__ri__fuz_container_failure_policy_::remove(EWea
   
   pfVar4 = (this->m_end).next;
   if (pfVar4 != &this->m_end) {
-    pfVar3 = pfVar4[1].prev;
     while( true ) {
-      if (pfVar3 == (fixed_list_node_pointers *)*(&val)) {
+      if (fuz_inline::value<Node>(pfVar4) == val) {   // PS2 compares the 4-byte value (lw 0x8 / lw 0x0)
         pfVar3 = pfVar4->prev;
         next2 = pfVar4->next;
         next3 = pfVar4->next;
@@ -295,7 +295,6 @@ void fuz__fixed_list_EWeapons__5__ri__fuz_container_failure_policy_::remove(EWea
         pfVar4 = pfVar4->next;
       }
       if (pfVar4 == &this->m_end) break;
-      pfVar3 = pfVar4[1].prev;
     }
   }
   return;
@@ -327,6 +326,7 @@ struct fixed_list_iterator_fuz__fixed_node_allocator_pair_const_hamster__CAutoPt
 
 // 0x395150 fuz::fixed_list<d4::assets::character::type, 5, ri::fuz_container_failure_policy>::remove
 void fuz__fixed_list_d4__assets__character__type__5__ri__fuz_container_failure_policy_::remove(ECharacterType &val) {
+	using Node = fuz_inline::node_t<std::remove_reference_t<decltype(*this)>>;
 	// locals in the PS2 build (incl. inlined callees):
 	// struct fixed_list_iterator_fuz__fixed_node_allocator_d4__assets__character__type_5_fuz__fixed_list_node_pointers_ri__fuz_container_failure_policy___ i;
 	// struct fixed_list_node_pointers *ptrs;
@@ -339,9 +339,8 @@ void fuz__fixed_list_d4__assets__character__type__5__ri__fuz_container_failure_p
   
   pfVar4 = (this->m_end).next;
   if (pfVar4 != &this->m_end) {
-    pfVar3 = pfVar4[1].prev;
     while( true ) {
-      if (pfVar3 == (fixed_list_node_pointers *)*(&val)) {
+      if (fuz_inline::value<Node>(pfVar4) == val) {   // PS2 compares the 4-byte value (lw 0x8 / lw 0x0)
         pfVar3 = pfVar4->prev;
         next2 = pfVar4->next;
         next3 = pfVar4->next;
@@ -357,7 +356,6 @@ void fuz__fixed_list_d4__assets__character__type__5__ri__fuz_container_failure_p
         pfVar4 = pfVar4->next;
       }
       if (pfVar4 == &this->m_end) break;
-      pfVar3 = pfVar4[1].prev;
     }
   }
   return;
@@ -365,6 +363,7 @@ void fuz__fixed_list_d4__assets__character__type__5__ri__fuz_container_failure_p
 
 // 0x3951c8 fuz::fixed_list<int, 5, ri::fuz_container_failure_policy>::remove
 void fuz__fixed_list_int__5__ri__fuz_container_failure_policy_::remove(int32 &val) {
+	using Node = fuz_inline::node_t<std::remove_reference_t<decltype(*this)>>;
 	// locals in the PS2 build (incl. inlined callees):
 	// struct fixed_list_iterator_fuz__fixed_node_allocator_int_5_fuz__fixed_list_node_pointers_ri__fuz_container_failure_policy___ i;
 	// struct fixed_list_node_pointers *ptrs;
@@ -377,9 +376,8 @@ void fuz__fixed_list_int__5__ri__fuz_container_failure_policy_::remove(int32 &va
   
   pfVar4 = (this->m_end).next;
   if (pfVar4 != &this->m_end) {
-    pfVar3 = pfVar4[1].prev;
     while( true ) {
-      if (pfVar3 == (fixed_list_node_pointers *)*(&val)) {
+      if (fuz_inline::value<Node>(pfVar4) == val) {   // PS2 compares the 4-byte value (lw 0x8 / lw 0x0)
         pfVar3 = pfVar4->prev;
         next2 = pfVar4->next;
         next3 = pfVar4->next;
@@ -395,7 +393,6 @@ void fuz__fixed_list_int__5__ri__fuz_container_failure_policy_::remove(int32 &va
         pfVar4 = pfVar4->next;
       }
       if (pfVar4 == &this->m_end) break;
-      pfVar3 = pfVar4[1].prev;
     }
   }
   return;
@@ -403,6 +400,7 @@ void fuz__fixed_list_int__5__ri__fuz_container_failure_policy_::remove(int32 &va
 
 // 0x395240 fuz::fixed_list<tVehicleModelUID, 5, ri::fuz_container_failure_policy>::remove
 void fuz__fixed_list_tVehicleModelUID__5__ri__fuz_container_failure_policy_::remove(tVehicleModelUID &val) {
+	using Node = fuz_inline::node_t<std::remove_reference_t<decltype(*this)>>;
 	// locals in the PS2 build (incl. inlined callees):
 	// struct fixed_list_iterator_fuz__fixed_node_allocator_tVehicleModelUID_5_fuz__fixed_list_node_pointers_ri__fuz_container_failure_policy___ i;
 	// struct fixed_list_node_pointers *ptrs;
@@ -415,9 +413,8 @@ void fuz__fixed_list_tVehicleModelUID__5__ri__fuz_container_failure_policy_::rem
   
   pfVar4 = (this->m_end).next;
   if (pfVar4 != &this->m_end) {
-    pfVar3 = pfVar4[1].prev;
     while( true ) {
-      if (pfVar3 == (fixed_list_node_pointers *)*(&val)) {
+      if (fuz_inline::value<Node>(pfVar4) == val) {   // PS2 compares the 4-byte value (lw 0x8 / lw 0x0)
         pfVar3 = pfVar4->prev;
         next2 = pfVar4->next;
         next3 = pfVar4->next;
@@ -433,7 +430,6 @@ void fuz__fixed_list_tVehicleModelUID__5__ri__fuz_container_failure_policy_::rem
         pfVar4 = pfVar4->next;
       }
       if (pfVar4 == &this->m_end) break;
-      pfVar3 = pfVar4[1].prev;
     }
   }
   return;

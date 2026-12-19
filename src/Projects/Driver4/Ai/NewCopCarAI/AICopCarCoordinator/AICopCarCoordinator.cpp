@@ -523,8 +523,8 @@ void AICopCarCoordinatorClass::Update() {
 	} else if (eTargetType < 2) {
 		if (eTargetType == 0) {
 			bool mobile = false;
-			if (target->m_piTargetCharacter.m_pPointer->GetVehicle().m_pPointer != nullptr) {
-				IVehicle *vehicle = m_theChaseTargetPtr.m_pPointer->m_piTargetCharacter.m_pPointer->GetVehicle().m_pPointer;
+			if (target->m_piTargetCharacter.m_pPointer->GetVehicle__c().m_pPointer != nullptr) {
+				IVehicle *vehicle = m_theChaseTargetPtr.m_pPointer->m_piTargetCharacter.m_pPointer->GetVehicle__c().m_pPointer;
 				mobile = !vehicle->IsImmobilised();
 			}
 			target = m_theChaseTargetPtr.m_pPointer;

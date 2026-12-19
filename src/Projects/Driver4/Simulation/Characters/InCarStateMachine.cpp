@@ -2,6 +2,7 @@
 // bucket: broken   PS2 file: Projects/Driver4/Simulation/Characters/InCarStateMachine.cpp
 // Bodies: python3 -I tools/agent.py body Projects/Driver4/Simulation/Characters/InCarStateMachine.cpp
 #include "dpl.h"
+#include "vu0_math.h"
 #include "autoport.h"
 #include "autoport_extra.h"
 #include "ps2_stub.h"
@@ -3639,8 +3640,9 @@ bool InCarStateMachine::ExitVehicleDoorGetUpRelative(struct CAutoPtr_const_IVehi
 	memset(&checkResult, 0, sizeof(checkResult));
 	lineParams.exclude = ((IHandlingInternal *)handling.m_pPointer)->GetPhysicsObject();
 	lineParams.length = AP_F4(vehicleSize.m_Vector)[1] + 0.3f;
-	AP_SET4(lineParams.point.m_Vector, AP_F4(doorPosition.m_Vector)[0], AP_F4(doorPosition.m_Vector)[1] + 0.15f,
-	        AP_F4(doorPosition.m_Vector)[2], 0.0f);
+	// vadd vf0+ (asm 0x242394; y += 0.15 happens before it)
+	AP_SET4(lineParams.point.m_Vector, vu0_add(0.0f, AP_F4(doorPosition.m_Vector)[0]),
+	        vu0_add(0.0f, AP_F4(doorPosition.m_Vector)[1] + 0.15f), vu0_add(0.0f, AP_F4(doorPosition.m_Vector)[2]), 0.0f);
 	lineParams.lineCheck = 0xcf;
 	AP_F4(lineParams.direction.m_Vector)[0] = 0.0f;
 	AP_F4(lineParams.direction.m_Vector)[1] = -1.0f;
@@ -3660,18 +3662,18 @@ bool InCarStateMachine::ExitVehicleDoorGetUpRelative(struct CAutoPtr_const_IVehi
 			memcpy(&staticM, transform, sizeof(staticM));
 		}
 		MAm3 staticRot = MAm3::construct(staticM);
-		for (int i = 0; i < 3; i++) {
-			AP_F4(vVehicleUp.m_Vector)[i] = staticRot.m_Matrix.f[1][0] * AP_F4(vehicleM.m_Matrix.col[i])[0] +
-			                                 staticRot.m_Matrix.f[1][1] * AP_F4(vehicleM.m_Matrix.col[i])[1] +
-			                                 staticRot.m_Matrix.f[1][2] * AP_F4(vehicleM.m_Matrix.col[i])[2];
+		for (int i = 0; i < 3; i++) {   // vadd vf0+ on the columns (asm 0x242460, 0x242468, 0x24248c)
+			AP_F4(vVehicleUp.m_Vector)[i] = staticRot.m_Matrix.f[1][0] * vu0_add(0.0f, AP_F4(vehicleM.m_Matrix.col[i])[0]) +
+			                                 staticRot.m_Matrix.f[1][1] * vu0_add(0.0f, AP_F4(vehicleM.m_Matrix.col[i])[1]) +
+			                                 staticRot.m_Matrix.f[1][2] * vu0_add(0.0f, AP_F4(vehicleM.m_Matrix.col[i])[2]);
 		}
 		AP_F4(vVehicleUp.m_Vector)[3] = AP_F4(vUp.m_Vector)[3];
 		return true;
 	}
-	for (int i = 0; i < 3; i++) {
-		AP_F4(vUp.m_Vector)[i] = AP_F4(checkResult.normal.m_Vector)[0] * AP_F4(vehicleM.m_Matrix.col[i])[0] +
-		                         AP_F4(checkResult.normal.m_Vector)[1] * AP_F4(vehicleM.m_Matrix.col[i])[1] +
-		                         AP_F4(checkResult.normal.m_Vector)[2] * AP_F4(vehicleM.m_Matrix.col[i])[2];
+	for (int i = 0; i < 3; i++) {   // vadd vf0+ on the columns (asm 0x2424fc, 0x242508, 0x242554)
+		AP_F4(vUp.m_Vector)[i] = AP_F4(checkResult.normal.m_Vector)[0] * vu0_add(0.0f, AP_F4(vehicleM.m_Matrix.col[i])[0]) +
+		                         AP_F4(checkResult.normal.m_Vector)[1] * vu0_add(0.0f, AP_F4(vehicleM.m_Matrix.col[i])[1]) +
+		                         AP_F4(checkResult.normal.m_Vector)[2] * vu0_add(0.0f, AP_F4(vehicleM.m_Matrix.col[i])[2]);
 	}
 	AP_SET4(vVehicleUp.m_Vector, AP_F4(vUp.m_Vector)[0], AP_F4(vUp.m_Vector)[1], AP_F4(vUp.m_Vector)[2], AP_F4(vUp.m_Vector)[3]);
 	return true;
@@ -3726,8 +3728,9 @@ bool InCarStateMachine::ExitVehicleDoorGetFloor(struct CAutoPtr_const_IVehicle_i
 	memset(&lineParams, 0, sizeof(lineParams));
 	memset(&checkResult, 0, sizeof(checkResult));
 	lineParams.exclude = ((IHandlingInternal *)piVehicle.m_pPointer->GetHandling().m_pPointer)->GetPhysicsObject();
-	AP_SET4(lineParams.point.m_Vector, AP_F4(exitDoorPosition.m_Vector)[0], AP_F4(exitDoorPosition.m_Vector)[1],
-	        AP_F4(exitDoorPosition.m_Vector)[2], 0.0f);
+	// vadd vf0+ (asm 0x242874)
+	AP_SET4(lineParams.point.m_Vector, vu0_add(0.0f, AP_F4(exitDoorPosition.m_Vector)[0]),
+	        vu0_add(0.0f, AP_F4(exitDoorPosition.m_Vector)[1]), vu0_add(0.0f, AP_F4(exitDoorPosition.m_Vector)[2]), 0.0f);
 	AP_SET4(lineParams.direction.m_Vector, 0.0f, -1.0f, 0.0f, 0.0f);
 	lineParams.length = halfReach + 1.3f + 0.3f;
 	lineParams.lineCheck = 0x20;
@@ -3756,10 +3759,11 @@ bool InCarStateMachine::ExitVehicleDoorGetFloor(struct CAutoPtr_const_IVehicle_i
 	// second line: from the seat to the floor point, to see whether something is in the way
 	lineParams.exclude = ((IHandlingInternal *)piVehicle.m_pPointer->GetHandling().m_pPointer)->GetPhysicsObject();
 	float inverseToFloor = 1.0f / toFloorLength;
-	AP_SET4(lineParams.point.m_Vector, AP_F4(exitStartPosition.m_Vector)[0], AP_F4(exitStartPosition.m_Vector)[1],
-	        AP_F4(exitStartPosition.m_Vector)[2], 0.0f);
-	AP_SET4(lineParams.direction.m_Vector, toFloor[0] * inverseToFloor, toFloor[1] * inverseToFloor,
-	        toFloor[2] * inverseToFloor, 0.0f);
+	// vadd vf0+ (asm 0x2429d4 point, 0x2429e4 direction)
+	AP_SET4(lineParams.point.m_Vector, vu0_add(0.0f, AP_F4(exitStartPosition.m_Vector)[0]),
+	        vu0_add(0.0f, AP_F4(exitStartPosition.m_Vector)[1]), vu0_add(0.0f, AP_F4(exitStartPosition.m_Vector)[2]), 0.0f);
+	AP_SET4(lineParams.direction.m_Vector, vu0_add(0.0f, toFloor[0] * inverseToFloor),
+	        vu0_add(0.0f, toFloor[1] * inverseToFloor), vu0_add(0.0f, toFloor[2] * inverseToFloor), 0.0f);
 	lineParams.length = halfReach + 0.4f + 0.02f;
 	lineParams.lineCheck = 0x1ff;
 	phLineCollision(g_physics_engine, &lineParams, &checkResult, 1, 0.0f, nullptr, nullptr, 4);
@@ -4715,9 +4719,10 @@ MAreal InCarStateMachine::GetClipTimeFromTarget(struct MAm4 &m, MAv4ref target, 
 		diff[i] = t[i] - r3[i];
 	}
 	float local[4];
-	local[0] = (r0[0] * diff[0] + r0[1] * diff[1] + r0[2] * diff[2] + r3[0] * diff[3]) - o[0];
-	local[1] = (r1[0] * diff[0] + r1[1] * diff[1] + r1[2] * diff[2] + r3[1] * diff[3]) - o[1];
-	local[2] = (r2[0] * diff[0] + r2[1] * diff[1] + r2[2] * diff[2] + r3[2] * diff[3]) - o[2];
+	// transpose off-diagonal is vadd vf0+ (asm 0x245154-0x24519c)
+	local[0] = (r0[0] * diff[0] + vu0_add(0.0f, r0[1]) * diff[1] + vu0_add(0.0f, r0[2]) * diff[2] + r3[0] * diff[3]) - o[0];
+	local[1] = (vu0_add(0.0f, r1[0]) * diff[0] + r1[1] * diff[1] + vu0_add(0.0f, r1[2]) * diff[2] + r3[1] * diff[3]) - o[1];
+	local[2] = (vu0_add(0.0f, r2[0]) * diff[0] + vu0_add(0.0f, r2[1]) * diff[1] + r2[2] * diff[2] + r3[2] * diff[3]) - o[2];
 	local[3] = (r0[3] * diff[0] + r1[3] * diff[1] + r2[3] * diff[2] + r3[3] * diff[3]) - o[3];
 	if (local[0] * local[0] + local[1] * local[1] + local[2] * local[2] + local[3] * local[3] < 9.9999994e-11f) {
 		return defaultTime;

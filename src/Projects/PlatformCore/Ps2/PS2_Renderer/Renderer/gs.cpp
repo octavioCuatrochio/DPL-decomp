@@ -328,10 +328,14 @@ void sendToGS(struct GifPacket *packet) {
 	// unsigned int flg;
 	// unsigned int nloop;
 	// unsigned int nreg;
+	// PS2 order (asm 0x334884-0x3348b0): Count, first D2_CHCR read, Count (= now), then the wait loop
 	uint32_t startTime = AP_COP0_COUNT();
-	while ((dpl_hw_r32(0x1000a000) & 0x100) != 0) {   // D2_CHCR.STR: wait for the GIF channel
-	}
+	uint32_t chcr = dpl_hw_r32(0x1000a000);
 	uint32_t now = AP_COP0_COUNT();
+	if ((chcr & 0x100) != 0) {
+		while ((dpl_hw_r32(0x1000a000) & 0x100) != 0) {   // D2_CHCR.STR: wait for the GIF channel
+		}
+	}
 	dpl_hw_w64(0x12001000, 1);                          // CSR: clear SIGNAL/FINISH
 	// GifPacket::getSizeInQW (inlined)
 	uint64 tag = (uint64)packet->tag_m;

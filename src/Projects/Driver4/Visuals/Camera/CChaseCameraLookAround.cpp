@@ -17,7 +17,9 @@ static inline CCatchUp_float_ *la_periscope(CChaseCamera_LookAround *t) { return
 static inline CLookAround *la_look(CChaseCamera_LookAround *t) { return reinterpret_cast<CLookAround *>(&t->m_lookaround); }
 static inline CCameraCollision *la_coll(CChaseCamera_LookAround *t) { return reinterpret_cast<CCameraCollision *>(&t->m_cCollision); }
 // VU0: (v.xyz, 0) * rsqrt(x*x + y*y + z*z)
-static inline void la_axis(const float *v, float *out) {
+static inline void la_axis(const float *vin, float *out) {
+	// PS2 copies the axis with vadd.xyz vf0+v first (-0 -> +0; asm 0x29a760, 0x29a8a0, 0x29a8c0)
+	const float v[3] = {vu0_add(0.0f, vin[0]), vu0_add(0.0f, vin[1]), vu0_add(0.0f, vin[2])};
 	float s = (v[0] * v[0] + v[1] * v[1]) + v[2] * v[2];
 	float q = 1.0f / sqrtf(fabsf(s));
 	out[0] = v[0] * q;
@@ -211,6 +213,8 @@ void CChaseCamera_LookAround::Step() {
 		struct MAm4 V = static_cast<IMovingObject *>(chase->m_piInterest.m_pPointer)->GetMatrix();
 		float lap[4], P[4], d[4], r[4];
 		memcpy(lap, AP_F4(msg.data.LAPoffset.m_Vector), 16);
+		for (int l = 0; l < 3; l++)
+			lap[l] = vu0_add(0.0f, lap[l]);   // vadd.xyz vf0+ (asm 0x29aa50)
 		lap[3] = 1.0f;
 		la_mulv(V, lap, P);
 		P[3] = 1.0f;
@@ -231,7 +235,7 @@ void CChaseCamera_LookAround::Step() {
 		CChaseCamera_LookAround__Step__periscopevalidcounter = 0;
 		struct MAm4 vm = static_cast<IMovingObject *>(chase->m_piInterest.m_pPointer)->GetMatrix();
 		const float *vp = AP_F4(vm.m_Matrix.col[3]);
-		AP_SET4(params.point.m_Vector, vp[0], vp[1], vp[2], 0.0f);
+		AP_SET4(params.point.m_Vector, vu0_add(0.0f, vp[0]), vu0_add(0.0f, vp[1]), vu0_add(0.0f, vp[2]), 0.0f);   // vadd.xyz vf0+ (asm 0x29ab48)
 		struct PHLineCollisionResult results[6];
 		phLineCollision(g_physics_engine, &params, results, 6, BITCAST(float, 0x3e4ccccdu), nullptr, nullptr, 4);
 		CChaseCamera_LookAround__Step__periscopevalid = !(results[0].result == 2);
@@ -248,6 +252,8 @@ void CChaseCamera_LookAround::Step() {
 		struct MAv4 velocity = static_cast<IMovingObject *>(interest)->GetVelocity();
 		float vel[4];
 		memcpy(vel, AP_F4(velocity.m_Vector), 16);
+		for (int l = 0; l < 3; l++)
+			vel[l] = vu0_add(0.0f, vel[l]);   // vadd.xyz vf0+ (asm 0x29abf0)
 		vel[3] = 0.0f;
 		float speed = sqrtf(fabsf((vel[0] * vel[0] + vel[1] * vel[1]) + vel[2] * vel[2]));
 		if (5.0f < speed) {

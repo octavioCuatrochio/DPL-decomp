@@ -125,7 +125,10 @@ struct PARTICLE_EFFECT_HANDLE CParticleEffectManager::AddParticleEffect(struct C
 	uint32_t uiNumEffectsLeft = gfxMemory->NumEffectsAvailable();
 	uint32_t uiNumEmittersLeft = gfxMemory->NumEmittersAvailable();
 	uint32_t uiNumParticlesLeft = gfxMemory->NumParticlesAvailable();
-	// make room: drop continuous effects (PrioritiseEffect) until the new effect fits
+	// make room: drop continuous effects (PrioritiseEffect) until the new effect fits.
+	// PS2: a failed first test jumps to the loop-head test, which runs the same test again (its getters
+	// included) before the first PrioritiseEffect (asm 0x218fc8 -> 0x219000 -> 0x219040).
+	if (!(uiNumEffectsLeft != 0 && !(uiNumEmittersLeft < pEffect->GetNumEmitters()) && !(uiNumParticlesLeft < pEffect->GetMaxNumParticles())))
 	while (!(uiNumEffectsLeft != 0 && !(uiNumEmittersLeft < pEffect->GetNumEmitters()) && !(uiNumParticlesLeft < pEffect->GetMaxNumParticles()))) {
 		if (!PrioritiseEffect(pEffect, m4Transform)) {
 			PARTICLE_EFFECT_HANDLE none;
